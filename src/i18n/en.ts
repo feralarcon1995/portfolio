@@ -57,15 +57,12 @@ export const en = {
     copy: 'medicenferpy',
   },
   hero: {
-    label: '(00) Frontend Developer — Buenos Aires, since 2020',
+    greeting: 'Hi, they call me Ferpy.',
+    available: 'Available for new projects',
     titleLine1: 'LOOKING FOR A',
     titleLine2: 'WEB SOLUTION?',
-    subtitle:
-      'Engineering immersive digital architectures where performance meets editorial aesthetic. Crafting the next generation of visual experiences.',
-    note: "let's make this crazy idea come true, together working as a team.",
-    badge: " LET'S TALK * CONTACT *  GET IN TOUCH *",
-    goContact: 'Go to Contact',
-    scroll: 'Scroll',
+    stripLabel: 'Selected work',
+    cta: "Let's talk",
   },
   about: {
     outline1: 'Buenos Aires, 1995',

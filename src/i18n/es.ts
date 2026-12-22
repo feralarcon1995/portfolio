@@ -58,15 +58,12 @@ export const es: Dictionary = {
     copy: 'medicenferpy',
   },
   hero: {
-    label: '(00) Desarrollador Frontend — Buenos Aires, desde 2020',
+    greeting: 'Hola, me dicen Ferpy.',
+    available: 'Disponible para proyectos',
     titleLine1: '¿BUSCÁS UNA',
     titleLine2: 'SOLUCIÓN WEB?',
-    subtitle:
-      'Diseño arquitecturas digitales inmersivas donde el rendimiento se encuentra con la estética editorial. Creando la próxima generación de experiencias visuales.',
-    note: 'hagamos realidad esa idea loca, trabajando juntos como un equipo.',
-    badge: ' HABLEMOS * CONTACTO *  ESCRIBIME *',
-    goContact: 'Ir a Contacto',
-    scroll: 'Scroll',
+    stripLabel: 'Trabajo seleccionado',
+    cta: 'Escribime',
   },
   about: {
     outline1: 'Buenos Aires, 1995',

@@ -21,6 +21,9 @@ import { getSiteUrl } from '@/lib/siteUrl';
 
 export const dynamicParams = false;
 
+/** Projects shown in the hero strip (best looking hero images first). */
+const HERO_PROJECT_IDS = ['gastando', 'handcode', 'linkinpark', 'tiendablu'];
+
 const HOME_CURTAINS: CurtainPair[] = [
   { under: '#hero', over: '#about-stack' },
   { under: '#about-band', over: '#experiencie' },
@@ -47,6 +50,7 @@ export default async function HomePage({ params }: Props) {
   if (!isLocale(locale)) notFound();
 
   const projects = localizeProjects(projectData, locale);
+  const featured = HERO_PROJECT_IDS.flatMap((id) => projects.filter((project) => project.id === id));
   const covers = projects.flatMap((project) => (project.images[0] ? [project.images[0].src] : [])).slice(0, 7);
 
   const graph = buildHomeGraph({
@@ -60,7 +64,7 @@ export default async function HomePage({ params }: Props) {
     <>
       <JsonLd data={graph} />
       <Curtains pairs={HOME_CURTAINS} />
-      <Hero />
+      <Hero projects={featured} />
       <About />
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />
       <ZoomParallax images={covers} />

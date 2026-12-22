@@ -296,7 +296,7 @@ test('no horizontal overflow right after the intro (above the fold)', async ({ p
   expect(o.sw).toBeLessThanOrEqual(o.iw);
 });
 
-test('wordmarks (hero + footer) stay inside the viewport and fill their container', async ({ page }, info) => {
+test('footer wordmark stays inside the viewport and fills its container', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'sweeps its own viewport sizes');
   await openSettled(page, '/');
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
@@ -311,16 +311,15 @@ test('wordmarks (hero + footer) stay inside the viewport and fill their containe
         const style = getComputedStyle(box);
         const inner = b.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         // The visible ink spans the first copy of the text.
-        const t = (text.hasAttribute('data-hero-wm') ? (text.firstElementChild as Element) : text).getBoundingClientRect();
+        const t = text.getBoundingClientRect();
         return { left: t.left, right: t.right, fill: t.width / inner, boxRight: b.right };
       };
       return {
         footer: measure(document.querySelector('[data-footer-wordmark]'), document.querySelector('[data-footer-text]')),
-        hero: measure(document.querySelector('[data-hero-wordmark] > div'), document.querySelector('[data-hero-wm]')),
         iw: window.innerWidth,
       };
     });
-    for (const key of ['footer', 'hero'] as const) {
+    for (const key of ['footer'] as const) {
       const m = result[key];
       expect(m, `${key} wordmark present @${width}`).not.toBeNull();
       expect(m!.left, `${key} left @${width}`).toBeGreaterThanOrEqual(-1);
@@ -420,4 +419,42 @@ test('contact: API failure shows an accessible inline message with the email (mo
   // The form stays usable (not in the sent state) so the visitor can retry.
   await expect(page.locator('#contact [data-sent]')).toHaveCount(0);
   await expect(page.locator('#contact button[type="submit"]')).toBeEnabled();
+});
+
+test('hero: hook title is visible after load, no overflow, strip links to a project, CTA scrolls to contact', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openSettled(page, '/');
+  const title = page.locator('#hero h1');
+  await expect(title).toBeVisible();
+  await expect(title.locator('[data-hero-line]').first()).toBeVisible();
+  const risen = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('#hero [data-hero-line]')).every((el) => {
+      const t = getComputedStyle(el).transform;
+      return t === 'none' || Math.abs(new DOMMatrixReadOnly(t).m42) < 1;
+    }),
+  );
+  expect(risen, 'title lines risen').toBe(true);
+  const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+  expect(o.sw).toBeLessThanOrEqual(o.iw);
+  await expect(page.locator('#hero [data-hero-card]')).toHaveCount(4);
+
+  // CTA scrolls to the contact section.
+  await page.locator('#hero a[href="#contact"]').click();
+  await page.waitForTimeout(3200);
+  const top = await page.evaluate(() => document.querySelector('#contact')!.getBoundingClientRect().top);
+  expect(Math.abs(top)).toBeLessThan(200);
+  expect(errors).toEqual([]);
+});
+
+test('hero: clicking the first strip thumbnail opens its project', async ({ page }) => {
+  await openSettled(page, '/');
+  const card = page.locator('#hero [data-hero-card]').first();
+  const box = await card.boundingBox();
+  // Hovering pauses the loop (otherwise the card keeps moving under the pointer).
+  await page.mouse.move(Math.max(20, box!.x + box!.width / 2), box!.y + box!.height / 2, { steps: 4 });
+  await page.waitForTimeout(400);
+  const spot = await card.boundingBox();
+  await page.mouse.click(Math.min(Math.max(spot!.x + spot!.width / 2, 20), page.viewportSize()!.width - 20), spot!.y + spot!.height / 2);
+  await page.waitForURL(/\/projects\//, { timeout: 15_000 });
+  await expect(page.locator('main h1').first()).toBeVisible({ timeout: 10_000 });
 });
