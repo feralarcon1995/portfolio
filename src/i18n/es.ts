@@ -37,6 +37,7 @@ export const es: Dictionary = {
     home: 'MEDICENFERPY, volver al inicio',
   },
   preloader: {
+    hello: 'Hola, me dicen',
     name: 'Fernando Alarcon',
     portfolio: 'Portfolio',
     location: 'Buenos Aires, AR',

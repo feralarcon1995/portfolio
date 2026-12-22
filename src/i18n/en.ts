@@ -36,6 +36,7 @@ export const en = {
     home: 'MEDICENFERPY, back to top',
   },
   preloader: {
+    hello: 'Hi, they call me',
     name: 'Fernando Alarcon',
     portfolio: 'Portfolio',
     location: 'Buenos Aires, AR',

@@ -6,14 +6,17 @@ import { markPreloaderDone, markPreloaderReveal } from '@/lib/motion/preloader-s
 import { useT } from '@/i18n/client'
 import styles from './preloader.module.scss'
 
-const FAILSAFE_MS = 4500
+/** Hard ceiling: the intro always ends, whatever is still loading. */
+const FAILSAFE_MS = 3000
+/** Fonts are awaited (so the Monument word never flashes in a fallback face), but never longer than this. */
+const FONT_WAIT_MS = 700
+const NICKNAME = 'Ferpy'
 
 /**
- * Cream intro, one continuous ~2s choreography: a ring + plus mark is stroke-drawn while the label
- * and a red counter run alongside; then the ring itself becomes the window (CSS mask scaled by --s)
- * that grows to cover the viewport and reveals the page. Plays on every full page load
- * (PreLoaderGate skips client-side navigations); skipped under reduced motion. Always ends by firing
- * the preloader signals so the hero never waits forever.
+ * Simple personal intro (~1.5s): a small greeting, then "Ferpy" in Monument Extended rises letter by letter from a
+ * mask and the red dot pops in; after a short hold the whole cream panel slides up (rounded bottom edge) and the site
+ * is revealed. The panel is fully opaque until it moves, and the component unmounts afterwards (PreLoaderGate).
+ * Skipped under reduced motion; the failsafe always ends it.
  */
 export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: () => void }) {
   const t = useT()
@@ -46,46 +49,30 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     window.scrollTo(0, 0)
     lockScroll(true)
-
     const failsafe = window.setTimeout(finish, FAILSAFE_MS)
 
-    getGsap().then(({ gsap }) => {
+    const fontsReady = Promise.race([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT_MS)),
+    ])
+
+    Promise.all([getGsap(), fontsReady]).then(([{ gsap }]) => {
       const root = rootRef.current
-      const mark = root?.querySelector<SVGSVGElement>('[data-pl-mark]')
-      if (cancelled || !root || !mark) return
+      if (cancelled || !root) return
 
       const ctx = gsap.context(() => {
-        const count = root.querySelector<HTMLElement>('[data-pl-count]')
-        const progress = { value: 0 }
-
-        // The ring bounds define the window: scale it until its edge clears the farthest viewport corner.
-        const rect = mark.getBoundingClientRect()
-        const coverScale = (Math.hypot(window.innerWidth, window.innerHeight) / rect.width) * 1.06
+        gsap.set('[data-pl-letter]', { yPercent: 115 })
+        gsap.set('[data-pl-dot]', { scale: 0 })
+        gsap.set('[data-pl-hello]', { opacity: 0, y: 10 })
 
         gsap
           .timeline({ onComplete: finish })
-          .fromTo('[data-pl-ring]', { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' }, 0.05)
-          .fromTo('[data-pl-plus]', { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 0.3)
-          .fromTo('[data-pl-label]', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: EASE_OUT }, 0.2)
-          .fromTo('[data-pl-counter]', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE_OUT }, 0.05)
-          .to(
-            progress,
-            {
-              value: 100,
-              duration: 0.95,
-              ease: 'power2.inOut',
-              onUpdate: () => {
-                if (count) count.textContent = String(Math.round(progress.value)).padStart(2, '0')
-              },
-            },
-            0.05,
-          )
-          .to('[data-pl-label], [data-pl-counter]', { opacity: 0, y: -10, duration: 0.3, ease: 'power1.in' }, 0.9)
-          .to('[data-pl-plus]', { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.9)
-          .add(markPreloaderReveal, 1)
-          .set(root, { '--h': 1 }, 1)
-          .to(root, { '--s': coverScale, duration: 1, ease: EASE_IN_OUT }, 1)
-          .to(mark, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 1.6)
+          .to('[data-pl-hello]', { opacity: 1, y: 0, duration: 0.5, ease: EASE_OUT }, 0)
+          .to('[data-pl-letter]', { yPercent: 0, duration: 0.7, stagger: 0.06, ease: EASE_OUT }, 0.1)
+          .to('[data-pl-dot]', { scale: 1, duration: 0.45, ease: 'back.out(3)' }, 0.55)
+          // hold ~250ms, then the panel slides up and the page is revealed
+          .add(markPreloaderReveal, 1.0)
+          .to('[data-pl-panel]', { yPercent: -100, duration: 0.65, ease: EASE_IN_OUT }, 1.0)
       }, root)
 
       revert = () => ctx.revert()
@@ -104,45 +91,22 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
       <noscript>
         <style>{'[data-preloader]{display:none!important}'}</style>
       </noscript>
-      <div className={styles.mask} />
-
-      <div className={styles.stage}>
-        <svg data-pl-mark viewBox="0 0 100 100" className={styles.mark} focusable="false">
-          <circle
-            data-pl-ring
-            cx="50"
-            cy="50"
-            r="50"
-            pathLength={1000}
-            fill="none"
-            stroke="var(--red, #c8291d)"
-            strokeWidth={3}
-            strokeDasharray="1000"
-            strokeDashoffset="1000"
-            vectorEffect="non-scaling-stroke"
-            transform="rotate(-90 50 50)"
-          />
-          <path
-            data-pl-plus
-            d="M50 30V70M30 50H70"
-            pathLength={1000}
-            fill="none"
-            stroke="var(--ink, #1a1110)"
-            strokeWidth={3}
-            strokeDasharray="1000"
-            strokeDashoffset="1000"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      </div>
-
-      <p data-pl-label className={styles.label}>
-        {t.preloader.brand}
-      </p>
-
-      <div data-pl-counter className={styles.counter}>
-        <span data-pl-count>00</span>
-        <span className={styles.percent}>%</span>
+      <div data-pl-panel className={styles.panel}>
+        <p data-pl-hello className={styles.hello}>
+          {t.preloader.hello}
+        </p>
+        <p className={styles.word}>
+          {Array.from(NICKNAME).map((letter, i) => (
+            <span key={i} className={styles.mask}>
+              <span data-pl-letter className={styles.letter}>
+                {letter}
+              </span>
+            </span>
+          ))}
+          <span data-pl-dot className={styles.dot}>
+            &bull;
+          </span>
+        </p>
       </div>
     </div>
   )

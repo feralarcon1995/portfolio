@@ -1,80 +1,70 @@
-// Cream intro screen. The ring mark is stroke-drawn, then its circle becomes the hole of `.mask`:
-// the hole size is --w * --s, so animating --s grows the "window" from the ring to the whole viewport.
+// Simple personal intro: solid cream panel, small greeting, "Ferpy." in Monument Extended. The panel itself slides up to
+// reveal the page (rounded bottom edge). It is opaque from the first paint, so the page never shows through.
 .root {
-  --w: min(40vw, 30svh);
-  --s: 1;
-  // Hole opens only when the reveal starts: 0 keeps the cream layer fully opaque (no page peeking through the ring).
-  --h: 0;
-
   position: fixed;
   inset: 0;
   z-index: 100;
-  color: var(--ink, #1a1110);
   pointer-events: all;
 }
 
-.mask {
+.panel {
   position: absolute;
   inset: 0;
-  background: var(--paper, #f2e5bf);
-  -webkit-mask-image: linear-gradient(#000 0 0),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/svg%3E");
-  mask-image: linear-gradient(#000 0 0),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%, calc(var(--w) * var(--s) * var(--h)) calc(var(--w) * var(--s) * var(--h));
-  mask-size: 100% 100%, calc(var(--w) * var(--s) * var(--h)) calc(var(--w) * var(--s) * var(--h));
-  -webkit-mask-position: center, center;
-  mask-position: center, center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-.stage {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-
-.mark {
-  width: var(--w);
-  height: var(--w);
-  overflow: visible;
-  transform: scale(var(--s));
-}
-
-.label {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(50% + var(--w) / 2 + 1.75rem);
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-monument);
-  font-size: var(--fs-sm, 0.9rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0;
-}
-
-.counter {
-  position: absolute;
-  left: var(--gutter, 24px);
-  bottom: clamp(1rem, 3vw, 2rem);
   display: flex;
-  align-items: baseline;
-  font-family: var(--font-monument);
-  font-size: clamp(1.25rem, 0.8rem + 1.6vw, 2rem);
-  line-height: 1;
-  color: var(--red, #c8291d);
-  font-variant-numeric: tabular-nums;
-  opacity: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 1.6vw, 1.25rem);
+  background: var(--paper, #f2e5bf);
+  color: var(--ink, #1a1110);
+  border-bottom-left-radius: clamp(1.5rem, 5vw, 4rem);
+  border-bottom-right-radius: clamp(1.5rem, 5vw, 4rem);
+  will-change: transform;
 }
 
-.percent {
-  font-size: 0.6em;
-  margin-left: 0.15em;
+.hello {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.word {
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  font-family: var(--font-monument);
+  // ~45-55vw wide on desktop, wider share on phones.
+  font-size: clamp(3.4rem, 14.5vw, 10rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+// Spans get the body font from globals.css, so the display face is set on each span explicitly.
+.mask,
+.letter,
+.dot {
+  font-family: var(--font-monument);
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.02em 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.letter {
+  display: inline-block;
+  will-change: transform;
+}
+
+.dot {
+  display: inline-block;
+  margin-left: 0.04em;
+  color: var(--red, #c8291d);
+  transform-origin: 50% 80%;
 }
 
 @media (prefers-reduced-motion: reduce) {
