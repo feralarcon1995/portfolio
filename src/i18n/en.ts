@@ -118,7 +118,6 @@ export const en = {
     view: 'View',
     filterLabel: 'Filter projects by category',
     filterAll: 'All',
-    progressLabel: 'Scroll progress',
     listLabel: 'Selected projects',
   },
   contact: {

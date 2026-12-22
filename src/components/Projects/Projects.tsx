@@ -1,219 +1,281 @@
 'use client'
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import styles from './projects.module.scss'
-import type { Project } from '@/data/projectsData'
-import { useT } from '@/i18n/client'
-import { format } from '@/i18n'
-import Link from '@/components/LocaleLink/LocaleLink'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { SplitInline } from '@/components/SplitWordsReveal/SplitWordsReveal'
+import Link from '@/components/LocaleLink/LocaleLink'
+import RevealImage from '@/components/motion/RevealImage'
+import Shape from '@/components/motion/Shape'
+import SplitWords from '@/components/motion/SplitWords'
+import { formatProjectTechLabel, type Project } from '@/data/projectsData'
+import { format } from '@/i18n'
+import { useT } from '@/i18n/client'
+import { MQ, getLenis } from '@/lib/motion/motion'
+import { FINE_POINTER, wirePointerFx } from '@/lib/motion/pointer-fx'
+import { useGsap } from '@/lib/motion/use-gsap'
+import styles from './projects.module.scss'
 
-const Projects = React.memo(({ projects: projectData }: { projects: Project[] }) => {
+type PinState = { start: number; end: number; distance: number } | null
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function paintProgress(bar: HTMLElement | null, counter: HTMLElement | null, total: number, progress: number) {
+  const clamped = Math.min(1, Math.max(0, progress))
+  if (bar) bar.style.transform = `scaleX(${clamped})`
+  if (counter) counter.textContent = pad(Math.min(total, Math.floor(clamped * total) + 1))
+}
+
+function cardTags(project: Project): string[] {
+  const source = project.secondary.length ? project.secondary : project.technologies.map(formatProjectTechLabel)
+  return source.slice(0, 4)
+}
+
+export default function Projects({ projects }: { projects: Project[] }) {
   const t = useT()
-  const [hoveredProject, setHoveredProject] = useState<string | null>(null)
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
-  const [windowWidth, setWindowWidth] = useState<number>(0)
+  const total = projects.length
   const sectionRef = useRef<HTMLElement>(null)
-  const lastUpdateTime = useRef(0)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLSpanElement>(null)
+  const counterRef = useRef<HTMLSpanElement>(null)
+  const pinRef = useRef<PinState>(null)
+  const [filter, setFilter] = useState<string | null>(null)
 
+  const categories = useMemo(() => Array.from(new Set(projects.map((p) => p.category))), [projects])
+
+  // Mobile / reduced motion: the row scrolls natively, progress follows scrollLeft.
   useEffect(() => {
-    const updateWindowWidth = () => setWindowWidth(window.innerWidth)
-    updateWindowWidth()
-
-    let resizeTimer: NodeJS.Timeout
-    const handleResize = () => {
-      clearTimeout(resizeTimer)
-      resizeTimer = setTimeout(updateWindowWidth, 120)
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const onScroll = () => {
+      if (pinRef.current) return
+      const max = viewport.scrollWidth - viewport.clientWidth
+      paintProgress(barRef.current, counterRef.current, total, max > 0 ? viewport.scrollLeft / max : 0)
     }
+    viewport.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => viewport.removeEventListener('scroll', onScroll)
+  }, [total])
 
-    window.addEventListener('resize', handleResize)
-    return () => {
-      window.removeEventListener('resize', handleResize)
-      clearTimeout(resizeTimer)
+  useGsap(sectionRef, ({ gsap, mm, scope }) => {
+    // Desktop: pinned horizontal scroll, driven by vertical scroll.
+    mm.add(MQ.desktop, () => {
+      const track = scope.querySelector<HTMLElement>('[data-projects-track]')
+      if (!track) return
+      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
+
+      const scroll = gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: scope,
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          // Lower than the hero pin so the hero's spacing is measured first.
+          refreshPriority: -1,
+          onUpdate: (self) => paintProgress(barRef.current, counterRef.current, total, self.progress),
+          onRefresh: (self) => {
+            pinRef.current = { start: self.start, end: self.end, distance: distance() }
+          },
+        },
+      })
+
+      scope.querySelectorAll<HTMLElement>('[data-project-card]').forEach((card) => {
+        gsap.fromTo(
+          card.querySelectorAll('[data-card-text]'),
+          { opacity: 0, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            stagger: 0.07,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: card, containerAnimation: scroll, start: 'left 88%', toggleActions: 'play none none none' },
+          },
+        )
+      })
+
+      return () => {
+        pinRef.current = null
+        paintProgress(barRef.current, counterRef.current, total, 0)
+      }
+    })
+
+    // Mobile: cards slide in once.
+    mm.add(MQ.mobile, () => {
+      gsap.from('[data-project-card]', {
+        opacity: 0,
+        x: 48,
+        duration: 1,
+        ease: 'expo.out',
+        stagger: 0.08,
+        scrollTrigger: { trigger: scope, start: 'top 70%', once: true },
+      })
+    })
+
+    mm.add(MQ.motion, () => {
+      gsap.from('[data-projects-rule]', {
+        scaleX: 0,
+        transformOrigin: 'left center',
+        duration: 1.4,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: scope, start: 'top 80%', once: true },
+      })
+    })
+
+    mm.add(FINE_POINTER, () => wirePointerFx(gsap, scope))
+  })
+
+  /** Brings card `index` into view: scrubs the pinned timeline on desktop, scrolls the row natively otherwise. */
+  const revealCard = useCallback((index: number, smooth: boolean) => {
+    const viewport = viewportRef.current
+    const card = viewport?.querySelectorAll<HTMLElement>('[data-project-card]')[index]
+    if (!viewport || !card) return
+    const pin = pinRef.current
+    if (pin) {
+      const first = viewport.querySelector<HTMLElement>('[data-project-card]')
+      const offset = card.offsetLeft - (first?.offsetLeft ?? 0)
+      const fraction = pin.distance > 0 ? Math.min(1, Math.max(0, offset / pin.distance)) : 0
+      const y = pin.start + fraction * (pin.end - pin.start)
+      const lenis = getLenis()
+      if (lenis) lenis.scrollTo(y, { immediate: !smooth })
+      else window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' })
+      return
     }
+    viewport.scrollTo({
+      left: card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2,
+      behavior: smooth ? 'smooth' : 'auto',
+    })
   }, [])
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      const now = performance.now()
-      if (now - lastUpdateTime.current < 16) return
-      lastUpdateTime.current = now
-
-      if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect()
-        setMousePosition({ x: e.clientX - rect.left, y: e.clientY - rect.top })
-      }
-    },
-    [],
-  )
-
-  const cursorPosition = useMemo(() => {
-    if (windowWidth <= 768) return { x: mousePosition.x + windowWidth * 0.9, y: mousePosition.y - windowWidth * 0.1 }
-    if (windowWidth <= 1024) return { x: mousePosition.x + windowWidth * 0.7, y: mousePosition.y - windowWidth * 0.1 }
-    return { x: mousePosition.x + 50, y: mousePosition.y - 50 }
-  }, [mousePosition.x, mousePosition.y, windowWidth])
-
-  const hoveredProjectData = useMemo(
-    () => projectData.find((p) => p.id === hoveredProject),
-    [hoveredProject, projectData],
-  )
-
-  const getTileVariant = (index: number) => {
-    const variants = [
-      { col: 'span 2', mt: 0, shape: 'rectHero', overlayBox: true, mediaHeight: 'hero', sideTitle: false, centerTitle: false },
-      { col: 'span 1', mt: 18, shape: 'pill', overlayBox: false, mediaHeight: 'pill', sideTitle: false, centerTitle: false },
-      { col: 'span 1', mt: -10, shape: 'hex', overlayBox: false, mediaHeight: 'square', sideTitle: false, centerTitle: false },
-      { col: 'span 1', mt: 30, shape: 'rectStandard', overlayBox: false, mediaHeight: 'standard', sideTitle: false, centerTitle: false },
-      { col: 'span 1', mt: -20, shape: 'oct', overlayBox: false, mediaHeight: 'square', sideTitle: false, centerTitle: false },
-      { col: 'span 1', mt: 12, shape: 'rectVertical', overlayBox: false, mediaHeight: 'vertical', sideTitle: true, centerTitle: false },
-      { col: 'span 2', mt: 26, shape: 'wide', overlayBox: true, mediaHeight: 'wide', sideTitle: true, centerTitle: true },
-      { col: 'span 1', mt: 0, shape: 'rect', overlayBox: false, mediaHeight: 'squareSmall', sideTitle: false, centerTitle: false },
-    ] as const
-
-    return variants[index % variants.length]
+  const selectFilter = (next: string | null) => {
+    setFilter(next)
+    if (!next) return
+    const index = projects.findIndex((p) => p.category === next)
+    if (index >= 0) revealCard(index, true)
   }
 
-  const shapeClassByKey: Record<string, string> = {
-    rectHero: styles.shapeRectHero,
-    pill: styles.shapePill,
-    hex: styles.shapeHex,
-    rectStandard: styles.shapeRectStandard,
-    oct: styles.shapeOct,
-    rectVertical: styles.shapeRectVertical,
-    wide: styles.shapeWide,
-    rect: styles.shapeRect,
+  const onCardFocus = (index: number, event: React.FocusEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const fits = rect.left >= 0 && rect.right <= window.innerWidth
+    if (!fits) revealCard(index, false)
   }
 
   return (
-    <section id="projects" className={styles.projects_container} data-bg="ink" ref={sectionRef} onMouseMove={handleMouseMove}>
-      <div className={styles.projects_bgWords} aria-hidden="true">
-        <span className={styles.bgLeft}>{t.projects.bgWord}</span>
-      </div>
+    <section ref={sectionRef} id="projects" data-bg="paper" className={styles.container}>
+      <div className={styles.head}>
+        <div className={styles.topRow}>
+          <span className={styles.index}>{t.projects.kicker}</span>
+          <span className={styles.counter} aria-hidden="true">
+            <span ref={counterRef} className={styles.counterNow}>
+              01
+            </span>
+            <span className={styles.counterSep}> / </span>
+            <span>{pad(total)}</span>
+          </span>
+        </div>
+        <span data-projects-rule className={styles.rule} aria-hidden="true" />
 
-      <div className={styles.header}>
-        <div className={styles.kicker}>{t.projects.kicker}</div>
-        <h2 className={styles.selectedTitle}>
-          <SplitInline
-            segments={[
-              { words: [t.projects.titleStart] },
-              { words: [t.projects.titleAccent], className: styles.selectedAccent },
-            ]}
-            delayChildren={0.07}
-          />
-        </h2>
-        <div className={styles.subRow}>
-          <span className={styles.subNote}>{t.projects.layoutNote}</span>
-          <span className={styles.subCount}>{format(t.projects.count, { n: projectData.length })}</span>
+        <div className={styles.titleRow}>
+          <h2 className={styles.title}>
+            <SplitWords as="span" text={t.projects.titleStart} />{' '}
+            <SplitWords as="span" text={t.projects.titleAccent} className={styles.accent} />
+          </h2>
+          <p className={styles.note}>
+            <Shape kind="plus" size="0.9em" />
+            <span>{t.projects.layoutNote}</span>
+            <span className="sr-only">{format(t.projects.count, { n: total })}</span>
+          </p>
+        </div>
+
+        <div className={styles.filters} role="group" aria-label={t.projects.filterLabel}>
+          <button
+            type="button"
+            className={styles.chip}
+            aria-pressed={filter === null}
+            onClick={() => selectFilter(null)}
+          >
+            {t.projects.filterAll}
+          </button>
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className={styles.chip}
+              aria-pressed={filter === category}
+              onClick={() => selectFilter(filter === category ? null : category)}
+            >
+              {category}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className={styles.worksStage}>
-        <div className={styles.worksGrid}>
-          {projectData.map((project: Project, index: number) => {
-            const v = getTileVariant(index)
-            const num = String(index + 1).padStart(2, '0')
-            const shapeClass = shapeClassByKey[v.shape] ?? styles.shapeRect
-
+      <div ref={viewportRef} className={styles.viewport}>
+        <ul data-projects-track className={styles.track} aria-label={t.projects.listLabel}>
+          {projects.map((project, index) => {
+            const muted = filter !== null && project.category !== filter
+            const cover = project.images[0]
             return (
-              <motion.div
+              <li
                 key={project.id}
-                className={styles.workTileWrap}
-                initial={{ opacity: 0, y: 26 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.6, delay: index * 0.03 }}
-                onMouseEnter={() => setHoveredProject(project.id)}
-                onMouseLeave={() => setHoveredProject(null)}
-                style={{
-                  gridColumn: v.col,
-                  marginTop: `${v.mt}px`,
-                }}
+                data-project-card
+                data-muted={muted || undefined}
+                className={styles.card}
               >
-                <Link href={`/projects/${project.id}`} className={styles.workTileLink}>
-                  <div className={`${styles.workMediaMask} ${shapeClass}`} data-title={project.title}>
+                <Link
+                  href={`/projects/${project.id}`}
+                  className={styles.link}
+                  onFocus={(event) => onCardFocus(index, event)}
+                >
+                  <RevealImage from="bottom" tilt tiltLabel={t.projects.view} className={styles.media}>
                     <Image
-                      src={project.images[0].src}
-                      alt={project.images[0].alt || project.title}
+                      src={cover.src}
+                      alt={cover.alt || project.title}
                       fill
-                      sizes="(max-width: 900px) 90vw, 520px"
-                      className={styles.workImage}
-                      priority={index === 0}
+                      sizes="(max-width: 767px) 82vw, 40vw"
+                      className={styles.image}
                     />
-                    <div className={styles.workMediaOverlay} aria-hidden="true" />
+                    <span className={styles.badge} aria-hidden="true">
+                      {pad(index + 1)}
+                    </span>
+                  </RevealImage>
 
-                    {v.sideTitle && (
-                      <div className={styles.sideTitle} aria-hidden="true">
-                        {project.title}
-                      </div>
-                    )}
-
-                    {v.centerTitle && (
-                      <div className={styles.centerTitle} data-title={project.title} aria-hidden="true" />
-                    )}
-
-                    <div className={styles.tileNumber} aria-hidden="true">
-                      {num}
+                  <div className={styles.meta}>
+                    <div data-card-text className={styles.metaTop}>
+                      <span className={styles.cardNo} aria-hidden="true">
+                        {pad(index + 1)}
+                      </span>
+                      <span className={styles.year}>{project.year}</span>
                     </div>
+                    <h3 data-card-text className={styles.cardTitle}>
+                      {project.title}
+                    </h3>
+                    <p data-card-text className={styles.category}>
+                      {project.category}
+                    </p>
+                    <ul data-card-text className={styles.tags}>
+                      {cardTags(project).map((tag) => (
+                        <li key={tag} className={styles.tag}>
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
-                  {v.overlayBox && (
-                    <div className={styles.overlayBox} aria-hidden="true">
-                      <h3 className={styles.overlayTitle}>{project.title}</h3>
-                      <p className={styles.overlaySubtitle}>{project.summary.toUpperCase()}</p>
-                      <div className={styles.overlayMeta}>
-                        <span className={styles.metaTag}>{t.projects.role} {project.role.toUpperCase()}</span>
-                        <span className={styles.metaTag}>{t.projects.year} {project.year}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {!v.overlayBox && (
-                    <div className={styles.caption}>
-                      <h3 className={styles.captionTitle}>{project.title}</h3>
-                      <p className={styles.captionSubtitle}>{project.summary.toUpperCase()}</p>
-                    </div>
-                  )}
                 </Link>
-              </motion.div>
+              </li>
             )
           })}
-        </div>
+        </ul>
       </div>
 
-      {hoveredProjectData && (
-        <motion.div
-          className={styles.cursor_follower}
-          animate={{
-            x: cursorPosition.x - 320,
-            y: cursorPosition.y - 170,
-            opacity: 1,
-            scale: 1,
-          }}
-          initial={{
-            x: cursorPosition.x,
-            y: cursorPosition.y,
-            opacity: 0,
-            scale: 0.5,
-          }}
-          transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-          style={{ background: 'rgba(255,255,255,0.02)' }}
-        >
-          <Image
-            src={hoveredProjectData.images[0].src}
-            alt={hoveredProjectData.images[0].alt}
-            fill
-            sizes="260px"
-            className={styles.cursorImage}
-            priority
-          />
-        </motion.div>
-      )}
+      <div className={styles.progress} aria-hidden="true">
+        <span className={styles.progressTrack}>
+          <span ref={barRef} className={styles.progressBar} />
+        </span>
+      </div>
     </section>
   )
-})
-
-Projects.displayName = 'Projects'
-
-export default Projects
+}

@@ -119,7 +119,6 @@ export const es: Dictionary = {
     view: 'Ver',
     filterLabel: 'Filtrar proyectos por categoría',
     filterAll: 'Todos',
-    progressLabel: 'Progreso del scroll',
     listLabel: 'Proyectos selectos',
   },
   contact: {
