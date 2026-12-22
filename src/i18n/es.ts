@@ -12,6 +12,7 @@ export const es: Dictionary = {
       'desarrollo web, desarrollador frontend, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcón, desarrollador creativo',
     language: 'Spanish',
     ogLocale: 'es_AR',
+    breadcrumbHome: 'Inicio',
     journalSuffix: 'Bitácora',
   },
   nav: {

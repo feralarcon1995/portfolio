@@ -12,7 +12,10 @@ import { journalExperiences } from '@/data/journalExperiences';
 import { getDictionary } from '@/i18n';
 import { isLocale } from '@/lib/i18n/locale';
 import { localizeJournalList, localizeProjects } from '@/lib/i18n/localize';
+import JsonLd from '@/components/seo/JsonLd';
+import { getPersonInput } from '@/lib/person-data';
 import { buildPageMetadata } from '@/lib/seo';
+import { buildHomeGraph } from '@/lib/structured-data';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 export const dynamicParams = false;
@@ -40,8 +43,16 @@ export default async function HomePage({ params }: Props) {
   const projects = localizeProjects(projectData, locale);
   const covers = projects.flatMap((project) => (project.images[0] ? [project.images[0].src] : [])).slice(0, 7);
 
+  const graph = buildHomeGraph({
+    siteUrl: getSiteUrl(),
+    locale,
+    description: getDictionary(locale).meta.homeDescription,
+    person: getPersonInput(),
+  });
+
   return (
     <>
+      <JsonLd data={graph} />
       <Hero />
       <About />
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />

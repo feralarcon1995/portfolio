@@ -90,32 +90,11 @@ export async function generateMetadata({ params }: Pick<LayoutProps, 'params'>):
   };
 }
 
-function personJsonLd(siteUrl: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Fernando Alarcon',
-    alternateName: ['medicenferpy', 'MEDICENFERPY'],
-    url: `${siteUrl}/`,
-    image: `${siteUrl}/images/me.png`,
-    jobTitle: 'Creative Developer',
-    worksFor: { '@type': 'Organization', name: 'Proactive Talent Hub' },
-    alumniOf: 'CoderHouse',
-    sameAs: [
-      'https://github.com/feralarcon1995',
-      'https://linkedin.com/in/feralarcon1995',
-      'https://x.com/medicenferpy',
-    ],
-    knowsAbout: ['Web Development', 'React', 'Next.js', 'JavaScript'],
-  };
-}
-
 export default async function LocaleLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
   const dictionary = getDictionary(locale);
-  const jsonLd = JSON.stringify(personJsonLd(getSiteUrl())).replace(/</g, '\\u003c');
 
   return (
     <html lang={locale} className={`${Monument.variable} ${FounderGrotestk.variable}`}>
@@ -126,7 +105,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
           rel="stylesheet"
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       </head>
       <body>
         <I18nProvider locale={locale} dictionary={dictionary}>

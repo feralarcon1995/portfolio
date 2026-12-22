@@ -7,7 +7,10 @@ import Footer from '@/components/Footer/Footer';
 import { getDictionary } from '@/i18n';
 import { LOCALES, isLocale } from '@/lib/i18n/locale';
 import { localizeProject } from '@/lib/i18n/localize';
+import JsonLd from '@/components/seo/JsonLd';
+import { getPersonInput } from '@/lib/person-data';
 import { buildPageMetadata } from '@/lib/seo';
+import { buildProjectGraph, collectTechnologies } from '@/lib/structured-data';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 export const dynamicParams = false;
@@ -45,8 +48,22 @@ export default async function ProjectPage({ params }: Props) {
   const nextProject = next ? localizeProject(next, locale) : undefined;
   const vm = buildProjectDetailViewModel(project, { kickerSuffix: t.projectPage.kickerSuffix });
 
+  const graph = buildProjectGraph({
+    siteUrl: getSiteUrl(),
+    locale,
+    id,
+    name: project.title,
+    description: project.summary,
+    image: project.heroImage || project.images[0]?.src || undefined,
+    year: project.year,
+    technologies: collectTechnologies([project], 12),
+    homeName: t.meta.breadcrumbHome,
+    person: getPersonInput(),
+  });
+
   return (
     <>
+      <JsonLd data={graph} />
       <ProjectShowcasePage
         vm={vm}
         nextProject={nextProject}

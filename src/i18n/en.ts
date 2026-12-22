@@ -11,6 +11,7 @@ export const en = {
       'web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcón, creative developer',
     language: 'English',
     ogLocale: 'en_US',
+    breadcrumbHome: 'Home',
     journalSuffix: 'Journal',
   },
   nav: {
