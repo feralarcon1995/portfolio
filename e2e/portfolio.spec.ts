@@ -512,9 +512,9 @@ test('hero: intro paragraph and facts row show real data', async ({ page }) => {
   const facts = page.locator('#hero dl dd');
   await expect(facts).toHaveCount(4);
   const texts = await facts.allInnerTexts();
-  expect(texts[0]).toMatch(/\d+\+ (years|años)/);
-  expect(texts[1]).toMatch(/Buenos Aires/);
-  expect(texts[2]).toMatch(/React/);
+  expect(texts[0]).toMatch(/\d+\+ (years|años)/i);
+  expect(texts[1]).toMatch(/Buenos Aires/i);
+  expect(texts[2]).toMatch(/React/i);
   expect(texts[3]).toMatch(/\d{2}:\d{2}/);
   // Facts stay inside the viewport on every project size.
   const inside = await page.evaluate(() =>

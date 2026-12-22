@@ -3,6 +3,9 @@
   overflow: hidden;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
+  // Negative tracking pulls the box in under the last glyph: keep its ink from being clipped.
+  padding-right: 0.08em;
+  margin-right: -0.08em;
   vertical-align: top;
 }
 
