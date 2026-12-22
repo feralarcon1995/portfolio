@@ -83,6 +83,7 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
           .to('[data-pl-label], [data-pl-counter]', { opacity: 0, y: -10, duration: 0.3, ease: 'power1.in' }, 0.9)
           .to('[data-pl-plus]', { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.9)
           .add(markPreloaderReveal, 1)
+          .set(root, { '--h': 1 }, 1)
           .to(root, { '--s': coverScale, duration: 1, ease: EASE_IN_OUT }, 1)
           .to(mark, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 1.6)
       }, root)
