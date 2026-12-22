@@ -12,6 +12,8 @@ import { SmoothScrollProvider } from '@/components/SmoothScroll/SmoothScrollProv
 import { I18nProvider } from '@/i18n/client';
 import { getDictionary } from '@/i18n';
 import { LOCALES, isLocale } from '@/lib/i18n/locale';
+import { GEO } from '@/lib/site';
+import { AUTHOR_NAME, TITLE_SUFFIX } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 const FounderGrotestk = localFont({
@@ -39,6 +41,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: '#F2E5BF',
+  colorScheme: 'light',
 };
 
 type LayoutProps = {
@@ -50,22 +53,40 @@ export async function generateMetadata({ params }: Pick<LayoutProps, 'params'>):
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
+  const siteUrl = getSiteUrl();
   return {
-    metadataBase: new URL(getSiteUrl()),
-    authors: [{ name: 'Fernando Alarcon' }],
+    metadataBase: new URL(siteUrl),
+    applicationName: AUTHOR_NAME,
+    title: { default: `${AUTHOR_NAME} — ${t.meta.homeTitle}`, template: `%s${TITLE_SUFFIX}` },
+    description: t.meta.defaultDescription,
+    authors: [{ name: AUTHOR_NAME, url: siteUrl }],
+    creator: AUTHOR_NAME,
+    publisher: AUTHOR_NAME,
     keywords: t.meta.keywords,
-    robots: { index: true, follow: true },
+    category: 'technology',
+    formatDetection: { telephone: false, email: false, address: false },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+    },
     verification: { google: 'Rzd8SbIVpnsPU-pj-nmRWyCJ7uk70isbEulxrksaif4' },
     icons: {
       icon: [
-        { url: '/favicon.png' },
-        { url: '/favicon.png', type: 'image/png', sizes: '32x32' },
-        { url: '/favicon.png', type: 'image/png', sizes: '16x16' },
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
+        { url: '/icons/icon-512.png', type: 'image/png', sizes: '512x512' },
       ],
-      apple: [{ url: '/favicon.png', sizes: '180x180' }],
+      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
-    manifest: '/site.webmanifest',
-    other: { language: t.meta.language },
+    manifest: '/manifest.webmanifest',
+    other: {
+      language: t.meta.language,
+      'geo.region': GEO.region,
+      'geo.placename': GEO.placename,
+      'geo.position': GEO.position,
+      ICBM: GEO.icbm,
+    },
   };
 }
 

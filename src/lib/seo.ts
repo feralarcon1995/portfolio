@@ -16,13 +16,18 @@ export type PageMetaInput = {
 };
 
 export const TWITTER_HANDLE = '@medicenferpy';
+export const AUTHOR_NAME = 'Fernando Alarcón';
+export const TITLE_SUFFIX = ` — ${AUTHOR_NAME}`;
 
 export function absoluteUrl(siteUrl: string, locale: Locale, path: string): string {
   const localized = localizedPath(locale, path);
   return `${siteUrl}${localized === '/' ? '' : localized}`;
 }
 
-/** Per-page metadata: title, canonical, hreflang alternates, Open Graph and Twitter. */
+/**
+ * Per-page metadata: title, canonical, hreflang alternates, Open Graph and Twitter.
+ * Images come from the `opengraph-image` / `twitter-image` file convention unless `image` is passed.
+ */
 export function buildPageMetadata({
   siteUrl,
   locale,
@@ -33,12 +38,11 @@ export function buildPageMetadata({
   type = 'website',
   siteName,
 }: PageMetaInput): Metadata {
-  const pageTitle = `${title} | Fernando Alarcon`;
+  const pageTitle = `${title}${TITLE_SUFFIX}`;
   const url = absoluteUrl(siteUrl, locale, path);
-  const ogImage = image || `${siteUrl}/hero.png`;
 
   return {
-    title: pageTitle,
+    title: { absolute: pageTitle },
     description,
     alternates: {
       canonical: url,
@@ -52,7 +56,7 @@ export function buildPageMetadata({
       url,
       title: pageTitle,
       description,
-      images: [ogImage],
+      ...(image ? { images: [image] } : {}),
       siteName,
       locale: OG_LOCALE[locale],
       alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
@@ -63,7 +67,7 @@ export function buildPageMetadata({
       creator: TWITTER_HANDLE,
       title: pageTitle,
       description,
-      images: [ogImage],
+      ...(image ? { images: [image] } : {}),
     },
   };
 }

@@ -28,7 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/journal/${slug}`,
     title: `${entry.company} · ${t.meta.journalSuffix}`,
     description: entry.description,
-    image: `${getSiteUrl()}${entry.image}`,
     type: 'article',
     siteName: t.meta.siteName,
   });

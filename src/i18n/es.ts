@@ -2,14 +2,14 @@ import type { Dictionary } from './en';
 
 export const es: Dictionary = {
   meta: {
-    siteName: 'Fernando Alarcon | Desarrollador Creativo',
+    siteName: 'Fernando Alarcón | Desarrollador Creativo',
     defaultDescription:
-      'Portfolio de Fernando Alarcon – Desarrollador Web Frontend especializado en construir interfaces dinámicas y responsivas con React, Next.js y frameworks modernos de JavaScript.',
-    homeTitle: 'Portfolio',
+      'Portfolio de Fernando Alarcón – Desarrollador Web Frontend especializado en construir interfaces dinámicas y responsivas con React, Next.js y frameworks modernos de JavaScript.',
+    homeTitle: 'Desarrollador Frontend y Fullstack',
     homeDescription:
-      'Portfolio de Fernando Alarcon, desarrollador frontend y full stack especializado en React, Next.js, TypeScript y experiencias web de alto rendimiento.',
+      'Portfolio de Fernando Alarcón, desarrollador frontend y full stack especializado en React, Next.js, TypeScript y experiencias web de alto rendimiento.',
     keywords:
-      'desarrollo web, desarrollador frontend, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcon, desarrollador creativo',
+      'desarrollo web, desarrollador frontend, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcón, desarrollador creativo',
     language: 'Spanish',
     ogLocale: 'es_AR',
     journalSuffix: 'Bitácora',

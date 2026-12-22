@@ -29,7 +29,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: '/',
     title: t.meta.homeTitle,
     description: t.meta.homeDescription,
-    image: 'https://www.feralarcon.com.ar/hero.png',
     siteName: t.meta.siteName,
   });
 }

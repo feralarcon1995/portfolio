@@ -1,14 +1,14 @@
 /** UI strings (English is the source of truth: `es` must match this shape). */
 export const en = {
   meta: {
-    siteName: 'Fernando Alarcon | Creative Developer',
+    siteName: 'Fernando Alarcón | Creative Developer',
     defaultDescription:
-      "Fernando Alarcon's Portfolio – Frontend Web Developer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.",
-    homeTitle: 'Portfolio',
+      "Fernando Alarcón's Portfolio – Frontend Web Developer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.",
+    homeTitle: 'Frontend & Fullstack Developer',
     homeDescription:
-      "Fernando Alarcon's portfolio, a frontend and full stack developer specialized in React, Next.js, TypeScript, and high-performance web experiences.",
+      "Fernando Alarcón's portfolio, a frontend and full stack developer specialized in React, Next.js, TypeScript, and high-performance web experiences.",
     keywords:
-      'web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcon, creative developer',
+      'web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcón, creative developer',
     language: 'English',
     ogLocale: 'en_US',
     journalSuffix: 'Journal',

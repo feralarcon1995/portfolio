@@ -23,15 +23,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const original = projectData.find((item) => item.id === id);
   if (!isLocale(locale) || !original) return {};
   const project = localizeProject(original, locale);
-  const siteUrl = getSiteUrl();
-  const imagePath = project.heroImage || project.images[0]?.src || '/hero.png';
   return buildPageMetadata({
-    siteUrl,
+    siteUrl: getSiteUrl(),
     locale,
     path: `/projects/${id}`,
     title: project.title,
     description: project.summary,
-    image: `${siteUrl}${imagePath}`,
     type: 'article',
     siteName: getDictionary(locale).meta.siteName,
   });

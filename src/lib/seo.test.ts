@@ -16,7 +16,7 @@ describe('buildPageMetadata', () => {
   });
 
   it('suffixes the title and sets description', () => {
-    expect(meta.title).toBe('Alpha | Fernando Alarcon');
+    expect(meta.title).toEqual({ absolute: 'Alpha — Fernando Alarcón' });
     expect(meta.description).toBe('Desc');
   });
 
@@ -33,7 +33,7 @@ describe('buildPageMetadata', () => {
     expect(meta.openGraph).toMatchObject({
       type: 'article',
       url: 'https://example.com/es/projects/alpha',
-      title: 'Alpha | Fernando Alarcon',
+      title: 'Alpha — Fernando Alarcón',
       locale: 'es_AR',
       alternateLocale: ['en_US'],
       images: [`${base}/img.png`],
@@ -45,6 +45,12 @@ describe('buildPageMetadata', () => {
       creator: '@medicenferpy',
       images: [`${base}/img.png`],
     });
+  });
+
+  it('leaves images to the file convention when none is given', () => {
+    const m = buildPageMetadata({ siteUrl: base, locale: 'en', path: '/', title: 'T', description: 'd' });
+    expect(m.openGraph).not.toHaveProperty('images');
+    expect(m.twitter).not.toHaveProperty('images');
   });
 
   it('uses a bare origin for the home canonical in the default locale', () => {
