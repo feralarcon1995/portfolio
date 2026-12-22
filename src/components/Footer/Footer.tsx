@@ -7,12 +7,14 @@ import RollLink from '@/components/motion/RollLink'
 import { useT } from '@/i18n/client'
 import { MQ, getLenis } from '@/lib/motion/motion'
 import { useGsap } from '@/lib/motion/use-gsap'
+import { CONTACT_MAILTO } from '@/lib/site'
 import styles from './Footer.module.scss'
 
 const WORDMARK = 'MEDICENFERPY'
 const TIME_ZONE = 'America/Argentina/Buenos_Aires'
 
 const connectLinks = [
+  { id: 'email', label: 'EMAIL', url: CONTACT_MAILTO },
   { id: 'github', label: 'GITHUB', url: 'https://github.com/feralarcon1995' },
   { id: 'linkedin', label: 'LINKEDIN', url: 'https://www.linkedin.com/in/feralarcon1995/' },
   { id: 'readcv', label: 'READ.CV', url: 'https://read.cv/' },

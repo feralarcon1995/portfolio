@@ -9,6 +9,7 @@ import SplitWords from "@/components/motion/SplitWords";
 import { useT } from "@/i18n/client";
 import { getTurnstileSiteKey } from "@/lib/contact/turnstile";
 import { getGsap, prefersReducedMotion } from "@/lib/motion/motion";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/site";
 import styles from "./contact-form.module.scss";
 
 const TURNSTILE_SITE_KEY = getTurnstileSiteKey();
@@ -250,6 +251,9 @@ const ContactForm = memo(() => {
               {t.contact.ready}
             </p>
             <p className={styles.lead}>{t.contact.outline1}. {t.contact.outline2}.</p>
+            <RollLink href={CONTACT_MAILTO} className={styles.email}>
+              {CONTACT_EMAIL}
+            </RollLink>
             <div className={styles.socials}>
               <h3 className={styles.socialsTitle}>{t.contact.socialsTitle}</h3>
               <ul className={styles.socialList}>

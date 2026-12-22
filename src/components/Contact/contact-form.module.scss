@@ -120,6 +120,13 @@
   line-height: 1.3;
 }
 
+.email {
+  align-self: flex-start;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .socials {
   display: flex;
   flex-direction: column;
