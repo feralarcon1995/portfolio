@@ -83,7 +83,7 @@ export function buildProjectDetailViewModel(
 
   const kicker =
     project.heroKicker ??
-    `${project.category.toUpperCase().replace(/\s+/g, '_')} // ${options.kickerSuffix ?? 'BUILD'}`
+    `${project.category} — ${options.kickerSuffix ?? 'Build'}`
 
   const overview =
     project.overviewBody ??

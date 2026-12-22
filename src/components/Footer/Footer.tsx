@@ -102,7 +102,7 @@ export default function Footer() {
         <div className={styles.bottomLeft}>© {year} {t.footer.rights}</div>
 
         <div className={styles.bottomRight}>
-          <div className={styles.end}>{t.footer.endOfTransmission} {year}</div>
+          <div className={styles.end}>{t.footer.endOfTransmission}</div>
           <button type="button" className={styles.toTop} onClick={scrollToTop} aria-label={t.footer.backToTop}>
             <ArrowUp size={18} />
           </button>

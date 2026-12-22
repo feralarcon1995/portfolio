@@ -538,7 +538,7 @@ const ContactForm = memo(() => {
           className={styles.terminal_footer}
           style={{ y: isMobile ? 0 : smoothFooterLineY }}
         >
-          {t.contact.endOfTransmission} {currentYear}
+          {t.contact.endOfTransmission}
         </motion.div>
       </motion.div>
     </section>

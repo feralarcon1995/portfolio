@@ -99,7 +99,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
   }, [lenis, entry.slug])
 
   const period = entry.date.toUpperCase()
-  const techLine = entry.stack.map((s) => s.name).join(' // ')
+  const techLine = entry.stack.map((s) => s.name).join(' · ')
   const station = /current|actual/i.test(entry.date)
     ? t.journalPage.currentStation
     : t.journalPage.archivedRun
@@ -133,7 +133,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
         >
           <motion.div className={styles.entryTag} variants={staggerItem}>
             <div className={styles.entryTagInner}>
-              {`■ ${t.journalPage.entry}${entry.entryCode} // ${station}`}
+              {`${t.journalPage.entry}${entry.entryCode} — ${station}`}
             </div>
           </motion.div>
 

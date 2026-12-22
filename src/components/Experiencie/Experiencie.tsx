@@ -118,7 +118,7 @@ const JournalEntry = ({
     <Link
       href={`/journal/${exp.slug}`}
       className={styles.rowLink}
-      data-cursor-text={`${exp.title} // ${exp.company}`}
+      data-cursor-text={`${exp.title} — ${exp.company}`}
     >
       <motion.article
         className={`${styles.row} ${styles.image_container_link}`}

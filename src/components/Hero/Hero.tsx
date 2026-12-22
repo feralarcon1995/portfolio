@@ -198,7 +198,7 @@ export default function Hero() {
       <div className={styles.inner}>
         <div className={styles.topRow}>
           <span data-hero-fade className={styles.index}>
-            <span data-hero-out>00 &mdash; {t.hero.label}</span>
+            <span data-hero-out>{t.hero.label}</span>
           </span>
           <span data-hero-rule className={styles.rule} aria-hidden="true" />
         </div>
