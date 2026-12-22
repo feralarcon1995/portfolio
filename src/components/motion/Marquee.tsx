@@ -12,7 +12,7 @@ interface MarqueeProps {
   shapes?: readonly ShapeKind[];
   /** 1 = left (content moves left), -1 = right. */
   direction?: 1 | -1;
-  /** Seconds for one full loop at rest = base / speed. */
+  /** Multiplier of the base reading speed (about 110 px/s). */
   speed?: number;
   /** Flip direction when the user scrolls up and accelerate with scroll velocity. */
   scrub?: boolean;
@@ -21,7 +21,8 @@ interface MarqueeProps {
   label?: string;
 }
 
-const BASE_LOOP_SECONDS = 28;
+/** Resting speed in px/s: slow enough to read, never stalls. */
+const BASE_PX_PER_SECOND = 110;
 
 /** Infinite marquee. Static (single, wrapped row) under reduced motion / no JS. */
 export default function Marquee({
@@ -42,29 +43,44 @@ export default function Marquee({
       scope.setAttribute('data-marquee-live', '');
 
       // Track holds two identical halves, so moving by -50% loops seamlessly.
+      const half = track.firstElementChild as HTMLElement | null;
+      const loopSeconds = () => Math.max(8, (half?.offsetWidth ?? 2400) / (BASE_PX_PER_SECOND * speed));
       const tween = gsap.to(track, {
         xPercent: direction === 1 ? -50 : 0,
         startAt: { xPercent: direction === 1 ? 0 : -50 },
-        duration: BASE_LOOP_SECONDS / speed,
+        duration: loopSeconds(),
         ease: 'none',
         repeat: -1,
       });
 
+      // Scroll only modulates the always-running base: velocity boosts the speed (smoothed, clamped) and scrolling up
+      // flips the direction; once the page is still it eases back to the resting speed instead of stalling.
+      let velocity = 0;
+      let heading = 1;
+      let smooth = 1;
       let trigger: ReturnType<typeof ScrollTrigger.create> | undefined;
+      let tick: (() => void) | undefined;
       if (scrub) {
         trigger = ScrollTrigger.create({
           start: 0,
           end: 'max',
           onUpdate: (self) => {
-            const flip = self.direction === 1 ? 1 : -1;
-            const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 300, 5);
-            gsap.to(tween, { timeScale: flip * boost, duration: 0.2, overwrite: true });
-            gsap.to(tween, { timeScale: 1, duration: 1, delay: 0.2 });
+            velocity = self.getVelocity();
+            if (Math.abs(velocity) > 40) heading = self.direction === 1 ? 1 : -1;
           },
         });
+        tick = () => {
+          velocity *= 0.94;
+          if (Math.abs(velocity) < 40) heading = 1;
+          const target = heading * (1 + Math.min(Math.abs(velocity) / 450, 4));
+          smooth += (target - smooth) * 0.08;
+          tween.timeScale(smooth);
+        };
+        gsap.ticker.add(tick);
       }
 
       return () => {
+        if (tick) gsap.ticker.remove(tick);
         trigger?.kill();
         tween.kill();
         scope.removeAttribute('data-marquee-live');

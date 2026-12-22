@@ -23,7 +23,7 @@ export const dynamicParams = false;
 
 const HOME_CURTAINS: CurtainPair[] = [
   { under: '#hero', over: '#about-stack' },
-  { under: '#about-stack', over: '#experiencie' },
+  { under: '#about-band', over: '#experiencie' },
 ];
 
 type Props = { params: Promise<{ locale: string }> };

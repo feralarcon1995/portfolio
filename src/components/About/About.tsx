@@ -59,6 +59,7 @@ export default function About() {
   })
 
   return (
+    <>
     <div id="about-stack" data-curtain-over className={styles.stack}>
       <section id="about" data-bg="paper" className={styles.container}>
         <div ref={ref} className={styles.inner}>
@@ -138,9 +139,13 @@ export default function About() {
         </div>
       </section>
 
-      <div data-bg="red" className={styles.band}>
-        <Marquee items={tags} label={t.about.marqueeLabel} className={styles.bandMarquee} />
-      </div>
     </div>
+
+    {/* Its own full-height stage (not inside the curtain stack): the journal only starts covering it once it has been seen. */}
+    <div id="about-band" data-bg="red" className={styles.band} role="group" aria-label={t.about.marqueeLabel}>
+      <Marquee items={tags} className={`${styles.bandRow} ${styles.bandPrimary}`} />
+      <Marquee items={[...tags].reverse()} direction={-1} speed={1.25} className={`${styles.bandRow} ${styles.bandCross}`} />
+    </div>
+    </>
   )
 }
