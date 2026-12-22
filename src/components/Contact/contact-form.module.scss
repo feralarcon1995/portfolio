@@ -284,12 +284,63 @@
   gap: 1rem 1.5rem;
 }
 
+.submitWrap {
+  display: inline-flex;
+}
+
 .stage .submit {
+  min-width: 12rem;
+  transition: min-width 0.5s var(--ease), padding 0.5s var(--ease), color 0.5s var(--ease);
+
   min-height: 3.75rem;
   padding: 0 2.75rem;
   border: 2px solid var(--on);
   font-size: 0.95rem;
   box-shadow: 0 0 0 4px var(--red);
+}
+
+// Sending: the button shrinks to a circle with a spinning ring, the fields dim and lock.
+.stage[data-sending] {
+  .submit {
+    min-width: 3.75rem;
+    width: 3.75rem;
+    padding: 0;
+  }
+
+  .fields > .field,
+  .formTitle {
+    opacity: 0.45;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+}
+
+.spinner {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wordMask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+
+.word {
+  display: inline-block;
 }
 
 .status {
@@ -409,6 +460,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+
+  .stage .submit {
+    transition: none;
+  }
+
   .pulse::after {
     animation: none;
     opacity: 0;

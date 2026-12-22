@@ -7,6 +7,7 @@ import RollLink from "@/components/motion/RollLink";
 import Shape from "@/components/motion/Shape";
 import SplitWords from "@/components/motion/SplitWords";
 import { useT } from "@/i18n/client";
+import { format } from "@/i18n";
 import { getTurnstileSiteKey } from "@/lib/contact/turnstile";
 import { getGsap, prefersReducedMotion } from "@/lib/motion/motion";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/site";
@@ -47,6 +48,8 @@ const ContactForm = memo(() => {
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const againRef = useRef<HTMLButtonElement>(null);
+  const shakeRef = useRef<HTMLDivElement>(null);
+  const [errorTick, setErrorTick] = useState(0);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -63,7 +66,7 @@ const ContactForm = memo(() => {
     if (!stage) return;
     let cancelled = false;
     let timeline: { kill: () => void } | null = null;
-    const targets = "[data-contact-fields], [data-plane], [data-flight], [data-contact-confirm], [data-confirm-item]";
+    const targets = "[data-contact-fields], [data-plane], [data-flight], [data-contact-confirm], [data-confirm-item], [data-confirm-word]";
 
     getGsap().then(({ gsap }) => {
       if (cancelled) return;
@@ -78,7 +81,7 @@ const ContactForm = memo(() => {
           defaults: { ease: "expo.inOut" },
           onComplete: () => againRef.current?.focus({ preventScroll: true }),
         })
-        .to(q("[data-contact-fields]"), { autoAlpha: 0, y: -24, duration: 0.6, ease: "power2.in" }, 0)
+        .to(q("[data-contact-fields]"), { autoAlpha: 0, y: -24, scaleY: 0.4, transformOrigin: "50% 0%", duration: 0.6, ease: "power2.in" }, 0)
         .fromTo(q("[data-plane]"), { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 0.15)
         .fromTo(q("[data-flight]"), { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut" }, 0.3)
         .to(
@@ -98,7 +101,8 @@ const ContactForm = memo(() => {
           { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9 },
           1.2,
         )
-        .fromTo(q("[data-confirm-item]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "expo.out" }, 1.6);
+        .fromTo(q("[data-confirm-word]"), { yPercent: 115 }, { yPercent: 0, duration: 0.9, stagger: 0.09, ease: "expo.out" }, 1.5)
+        .fromTo(q("[data-confirm-item]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "expo.out" }, 1.7);
     });
 
     return () => {
@@ -107,6 +111,23 @@ const ContactForm = memo(() => {
       getGsap().then(({ gsap }) => gsap.set(stage.querySelectorAll(targets), { clearProps: "all" }));
     };
   }, [isSubmitted]);
+
+  // Error: the submit button shakes once (instant under reduced motion: only the inline alert shows).
+  useEffect(() => {
+    if (!errorTick || prefersReducedMotion()) return;
+    const el = shakeRef.current;
+    if (!el) return;
+    let tween: { kill: () => void } | null = null;
+    let cancelled = false;
+    getGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      tween = gsap.fromTo(el, { x: 0 }, { x: 0, duration: 0.5, ease: "none", keyframes: { x: [-8, 7, -5, 4, -2, 0] } });
+    });
+    return () => {
+      cancelled = true;
+      tween?.kill();
+    };
+  }, [errorTick]);
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -192,22 +213,22 @@ const ContactForm = memo(() => {
       });
 
       if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        // rate_limited / captcha_failed / server_misconfigured / email_failed ...: one friendly message with a way out.
         setCaptchaError(
-          response.status === 403
-            ? t.contact.captchaFailed
-            : `${t.contact.errorPrefix} ${response.status}`
+          body?.error === "invalid_body" || body?.error === "invalid_json"
+            ? `${t.contact.errorPrefix} ${response.status}`
+            : format(t.contact.errorGeneric, { email: CONTACT_EMAIL })
         );
+        setErrorTick((n) => n + 1);
         return;
       }
 
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        setCaptchaError(`${t.contact.errorPrefix} ${error.message}`);
-      } else {
-        setCaptchaError(t.contact.unknownError);
-      }
+    } catch {
+      setCaptchaError(format(t.contact.errorGeneric, { email: CONTACT_EMAIL }));
+      setErrorTick((n) => n + 1);
     } finally {
       // Turnstile tokens are single-use: always request a fresh one.
       setCaptchaValue(null);
@@ -269,7 +290,7 @@ const ContactForm = memo(() => {
             <Shape kind="half-circle" size="clamp(4rem, 9vw, 8rem)" className={styles.decor} />
           </aside>
 
-          <div ref={stageRef} className={styles.stage} data-sent={isSubmitted || undefined}>
+          <div ref={stageRef} className={styles.stage} data-sent={isSubmitted || undefined} data-sending={isSubmitting || undefined}>
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -296,6 +317,7 @@ const ContactForm = memo(() => {
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? `${uid}-name-error` : undefined}
                     disabled={isSubmitted}
+                    readOnly={isSubmitting}
                     className={fieldClass("name", styles.input)}
                   />
                   {errors.name && (
@@ -322,6 +344,7 @@ const ContactForm = memo(() => {
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? `${uid}-email-error` : undefined}
                     disabled={isSubmitted}
+                    readOnly={isSubmitting}
                     className={fieldClass("email", styles.input)}
                   />
                   {errors.email && (
@@ -346,6 +369,7 @@ const ContactForm = memo(() => {
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? `${uid}-message-error` : undefined}
                     disabled={isSubmitted}
+                    readOnly={isSubmitting}
                     className={fieldClass("message", `${styles.input} ${styles.textarea}`)}
                   />
                   {errors.message && (
@@ -367,9 +391,18 @@ const ContactForm = memo(() => {
                 />
 
                 <div className={styles.actions}>
-                  <MagneticButton type="submit" tone="paper" disabled={isSubmitting || isSubmitted} className={styles.submit}>
-                    {isSubmitting ? t.contact.sending : t.contact.send}
-                  </MagneticButton>
+                  <div ref={shakeRef} className={styles.submitWrap}>
+                    <MagneticButton type="submit" tone="paper" disabled={isSubmitting || isSubmitted} className={styles.submit}>
+                      {isSubmitting ? (
+                        <>
+                          <span className={styles.spinner} aria-hidden="true" />
+                          <span className="sr-only">{t.contact.sending}</span>
+                        </>
+                      ) : (
+                        t.contact.send
+                      )}
+                    </MagneticButton>
+                  </div>
                   <p className={styles.status} aria-hidden="true">
                     {status}
                   </p>
@@ -418,8 +451,18 @@ const ContactForm = memo(() => {
               <p data-confirm-item className={styles.confirmKicker}>
                 {t.contact.kicker}
               </p>
-              <p data-confirm-item className={styles.confirmTitle}>
-                {t.contact.statusConfirmed}
+              <p className={styles.confirmTitle}>
+                <span className="sr-only">{t.contact.statusConfirmed}</span>
+                <span aria-hidden="true">
+                  {t.contact.statusConfirmed.split(" ").map((word, i, all) => (
+                    <span key={i} className={styles.wordMask}>
+                      <span data-confirm-word className={styles.word}>
+                        {word}
+                        {i < all.length - 1 ? " " : ""}
+                      </span>
+                    </span>
+                  ))}
+                </span>
               </p>
               <p data-confirm-item className={styles.confirmBody}>
                 {t.contact.success}
