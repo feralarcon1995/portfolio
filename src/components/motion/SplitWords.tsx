@@ -12,6 +12,8 @@ interface SplitWordsProps {
   /** ScrollTrigger start. */
   start?: string;
   stagger?: number;
+  /** Optional bare data attribute on the element (e.g. "data-hero-title"). */
+  dataAttr?: string;
 }
 
 /** Word-by-word masked rise. Final state is plain visible text (SSR / no-JS / reduced motion). */
@@ -21,6 +23,7 @@ export default function SplitWords({
   className = '',
   start = 'top 88%',
   stagger = 0.06,
+  dataAttr,
 }: SplitWordsProps) {
   const ref = useRef<HTMLElement>(null);
   const words = text.split(' ');
@@ -43,7 +46,7 @@ export default function SplitWords({
   });
 
   return (
-    <Tag ref={ref as React.RefObject<HTMLHeadingElement>} className={className}>
+    <Tag ref={ref as React.RefObject<HTMLHeadingElement>} className={className} {...(dataAttr ? { [dataAttr]: '' } : {})}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((word, index) => (

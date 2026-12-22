@@ -12,6 +12,7 @@
 .hero {
   position: relative;
   isolation: isolate;
+  background: var(--paper);
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
@@ -100,6 +101,17 @@
   border: 1px solid var(--ink);
 }
 
+// Tablet/desktop: the frame bleeds edge to edge; the clip-path (GSAP) is what keeps it an inset rounded card at rest.
+@media (min-width: 900px) {
+  .frame {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    aspect-ratio: 16 / 9;
+    max-height: 92svh;
+    border: 0;
+  }
+}
+
 // Oversized so the scrubbed parallax never exposes an edge.
 .photo {
   position: absolute;
@@ -120,8 +132,59 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  margin-top: clamp(1.25rem, 3vw, 2.25rem);
   border-top: 1px solid var(--ink);
+}
+
+// ---- Story: sticky facts beside the scrolling content (desktop) ----
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 0;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.factLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.content {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .story {
+    grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .facts {
+    position: sticky;
+    top: 6rem;
+    padding: 0;
+  }
+
+  .facts .meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Inside the content column the blocks drop their own gutter and index column.
+  .content .block {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-inline: 0;
+  }
 }
 
 .metaCell {
@@ -338,11 +401,26 @@
 }
 
 .row {
+  --draw: 1;
+
+  position: relative;
   display: grid;
   grid-template-columns: 3.25rem minmax(0, 1fr);
   gap: 0.35rem 1rem;
   padding: 1.1rem 0;
-  border-bottom: 1px solid var(--line);
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--ink);
+    opacity: 0.35;
+    transform: scaleX(var(--draw));
+    transform-origin: left center;
+  }
 }
 
 .rowNo {
@@ -436,11 +514,23 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 1rem;
   width: 100%;
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: clamp(2rem, 6vw, 5rem) var(--gutter);
+  min-height: clamp(18rem, 62svh, 40rem);
+  overflow: hidden;
+  padding: clamp(2rem, 6vw, 5rem) max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  background: var(--ink);
+  color: var(--paper);
+
+  .eyebrow {
+    color: color-mix(in srgb, var(--paper) 78%, transparent);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--paper);
+    outline-offset: -6px;
+  }
 }
 
 // Stretch the link over the whole block (needs 2 classes to beat RollLink's own `position: relative`).
@@ -464,14 +554,27 @@
   letter-spacing: -0.05em;
 }
 
+// The next project's cover is a dimmed full-bleed backdrop; it warms up on hover / focus.
 .nextPreview {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   display: block;
   overflow: hidden;
-  width: min(100%, 22rem);
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--ink);
-  background: var(--paper-2);
+  opacity: 0.32;
+  filter: grayscale(1);
+  transition: opacity 0.7s var(--ease), filter 0.7s var(--ease);
+}
+
+.next:hover .nextPreview,
+.next:focus-within .nextPreview {
+  opacity: 0.6;
+  filter: grayscale(0);
+}
+
+.next > :not(.nextPreview) {
+  position: relative;
+  z-index: 1;
 }
 
 .nextImg {
@@ -482,6 +585,10 @@
 @media (min-width: 640px) {
   .meta {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .facts .meta .metaWide {
+    grid-column: 1 / -1;
   }
 
   .heroRow {
@@ -495,6 +602,12 @@
   .block {
     grid-template-columns: 8rem minmax(0, 1fr);
     gap: 2rem;
+  }
+
+  // Title overlaps the photo as it slides down: difference blend keeps it legible on both cream and photo.
+  .title {
+    position: relative;
+    z-index: 3;
   }
 
   .row {
@@ -512,31 +625,11 @@
   }
 }
 
-// Hover-reveal of the next project's cover only where hover exists; elsewhere it stays visible.
-@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
-  .nextPreview {
-    position: absolute;
-    right: var(--gutter);
-    bottom: clamp(2rem, 6vw, 5rem);
-    z-index: 1;
-    width: clamp(16rem, 26vw, 26rem);
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 0.9s var(--ease);
-  }
-
-  .nextImg {
-    transform: scale(1.25);
-    transition: transform 1.2s var(--ease);
-  }
-
-  .next:hover .nextPreview,
-  .next:focus-within .nextPreview {
-    clip-path: inset(0 0 0 0);
-  }
-
-  .next:hover .nextImg,
-  .next:focus-within .nextImg {
-    transform: scale(1);
+// Title blends over the photo while it slides down (tablet/desktop with motion only).
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .title {
+    color: var(--paper);
+    mix-blend-mode: difference;
   }
 }
 
