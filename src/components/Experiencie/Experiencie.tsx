@@ -50,52 +50,50 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
       const images = gsap.utils.toArray<HTMLElement>('[data-journal-preview-img]', scope)
       if (!list || !preview) return
 
-      gsap.set(preview, { xPercent: 0, yPercent: -50, scale: 0.6, opacity: 0, rotation: -4 })
+      // The preview never follows the pointer over the text: it docks in the row's empty "lane" column (see the grid),
+      // centred on the row, sized to the lane (max 18vw), no rotation.
+      gsap.set(preview, { xPercent: -50, yPercent: -50, scale: 0.92, opacity: 0 })
       gsap.set(images, { opacity: 0 })
-      const moveX = gsap.quickTo(preview, 'x', { duration: 0.6, ease: 'power3' })
-      const moveY = gsap.quickTo(preview, 'y', { duration: 0.6, ease: 'power3' })
-      const rotate = gsap.quickTo(preview, 'rotation', { duration: 0.6, ease: 'power3' })
-      let lastX = 0
       let visible = false
-      // The preview sits beside the pointer (never under it) and flips left near the right edge, so it does not hide the row text next to the cursor.
-      const GAP = 40
-      const side = (clientX: number) => {
-        const width = preview.offsetWidth
-        return clientX + GAP + width > window.innerWidth - 16 ? clientX - GAP - width : clientX + GAP
-      }
 
-      const show = (index: number) => {
+      const dock = (row: HTMLElement) => {
+        const lane = row.querySelector<HTMLElement>('[data-journal-lane]')
+        if (!lane || lane.offsetWidth === 0) return false
+        const laneRect = lane.getBoundingClientRect()
+        const width = Math.min(laneRect.width * 0.94, window.innerWidth * 0.18)
+        gsap.set(preview, {
+          width,
+          x: laneRect.left + laneRect.width / 2,
+          // Centred on the row HEAD (the lane), not on the whole row: the unfolded details sit below it.
+          y: Math.min(Math.max(laneRect.top + laneRect.height / 2, width * 0.375 + 8), window.innerHeight - width * 0.375 - 8),
+        })
+        return true
+      }
+      const show = (row: HTMLElement, index: number) => {
+        if (!dock(row)) return
         gsap.to(images, { opacity: (i: number) => (i === index ? 1 : 0), duration: 0.35, ease: 'power2.out', overwrite: 'auto' })
         if (!visible) {
           visible = true
-          gsap.to(preview, { scale: 1, opacity: 1, duration: 0.6, ease: 'expo.out', overwrite: 'auto' })
+          gsap.to(preview, { scale: 1, opacity: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' })
         }
       }
       const hide = () => {
         visible = false
-        gsap.to(preview, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'power2.in', overwrite: 'auto' })
-      }
-      const onMove = (event: PointerEvent) => {
-        if (!visible) {
-          gsap.set(preview, { x: side(event.clientX), y: event.clientY })
-          lastX = event.clientX
-        }
-        moveX(side(event.clientX))
-        moveY(event.clientY)
-        rotate(Math.max(-8, Math.min(8, (event.clientX - lastX) * 0.4)))
-        lastX = event.clientX
+        gsap.to(preview, { scale: 0.92, opacity: 0, duration: 0.3, ease: 'power2.in', overwrite: 'auto' })
       }
 
       const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-journal-row]'))
       const cleanups: Array<() => void> = []
       rows.forEach((row, index) => {
-        const enter = () => show(index)
+        const enter = () => show(row, index)
+        // Keep it docked while the page scrolls under a still pointer.
+        const follow = () => visible && dock(row)
         row.addEventListener('pointerenter', enter)
-        row.addEventListener('pointermove', onMove)
+        row.addEventListener('pointermove', follow)
         row.addEventListener('pointerleave', hide)
         cleanups.push(() => {
           row.removeEventListener('pointerenter', enter)
-          row.removeEventListener('pointermove', onMove)
+          row.removeEventListener('pointermove', follow)
           row.removeEventListener('pointerleave', hide)
         })
       })
@@ -136,6 +134,7 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
                     <span className={styles.linkText}>{exp.company}</span>
                   </Link>
                 </h3>
+                <span data-journal-lane className={styles.lane} aria-hidden="true" />
                 <span className={styles.role}>{exp.title}</span>
                 <span className={styles.date}>{exp.date}</span>
                 <span className={styles.place}>{exp.location}</span>

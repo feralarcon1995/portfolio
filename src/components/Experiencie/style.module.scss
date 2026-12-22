@@ -272,12 +272,13 @@
   left: 0;
   z-index: 40;
   display: none;
-  width: clamp(10rem, 16vw, 17rem);
-  max-width: 22vw;
+  width: 14vw;
+  max-width: 18vw;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--paper-2);
   border: 1px solid var(--paper);
+  border-radius: 0.5rem;
   opacity: 0;
   pointer-events: none;
 }
@@ -287,10 +288,15 @@
   opacity: 0;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+// Needs the lane column (>= 1100px) and a fine pointer.
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .preview {
     display: block;
   }
+}
+
+.lane {
+  display: none;
 }
 
 // ---- Layout ----
@@ -319,6 +325,20 @@
     &::before {
       content: '';
     }
+  }
+}
+
+// Wide screens: an empty lane column between the company and the role hosts the hover preview, so it never covers text.
+@media (min-width: 1100px) {
+  .rowHead {
+    grid-template-columns: 3.5rem minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 0.8fr) minmax(0, 0.8fr) 2.75rem;
+    grid-template-areas: 'no company lane role date place arrow';
+  }
+
+  .lane {
+    display: block;
+    grid-area: lane;
+    align-self: stretch;
   }
 }
 
