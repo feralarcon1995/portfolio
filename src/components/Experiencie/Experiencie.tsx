@@ -1,17 +1,17 @@
+'use client'
+
 import React, { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink/LocaleLink'
 import { motion, useTransform, useMotionValueEvent } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import styles from './style.module.scss'
 import { useLenisScroll } from '@/hooks/useLenisScroll'
 import { SplitLines } from '@/components/SplitWordsReveal/SplitWordsReveal'
 import type { JournalExperience } from '@/data/journalExperiences'
-import { useT } from '@/i18n'
-import { useLocalizedJournal } from '@/lib/i18n/hooks'
+import { useT } from '@/i18n/client'
 
-const Experiencie = () => {
+const Experiencie = ({ entries: journalExperiences }: { entries: JournalExperience[] }) => {
   const t = useT()
-  const journalExperiences = useLocalizedJournal()
   const experienceRef = useRef<HTMLElement | null>(null)
   const { elementProgressMotion } = useLenisScroll(experienceRef as unknown as React.RefObject<HTMLElement>)
   const [hasEntered, setHasEntered] = useState(false)

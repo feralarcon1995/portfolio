@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useMotionValue, useTransform } from "framer-motion"
 import { motion } from "framer-motion"
-import styles from "@/pages/projects/projectdetail.module.scss"
+import styles from "@/components/ProjectDetail/projectdetail.module.scss"
 import { useEffect, useState } from "react"
 import { Project } from "@/data/projectsData"
 

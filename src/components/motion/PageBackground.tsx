@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect } from 'react';
 import { MQ, getGsap } from '@/lib/motion/motion';
 

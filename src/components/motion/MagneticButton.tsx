@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { FINE_POINTER } from '@/lib/motion/pointer-fx';

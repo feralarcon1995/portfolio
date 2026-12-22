@@ -1,3 +1,5 @@
+'use client'
+
 import React, { useCallback, useRef } from 'react'
 import { motion, useTransform } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
@@ -8,8 +10,8 @@ import { SplitLines } from '@/components/SplitWordsReveal/SplitWordsReveal'
 import LinkedinIcon from '@/icons/LinkedinIcon'
 import XIcon from '@/icons/XIcon'
 import GithubIcon from '@/icons/GithubIcon'
-import Link from 'next/link'
-import { useT } from '@/i18n'
+import Link from '@/components/LocaleLink/LocaleLink'
+import { useT } from '@/i18n/client'
 
 const Hero = () => {
   const t = useT()

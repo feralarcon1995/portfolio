@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Github, ExternalLink } from "lucide-react"
-import styles from "@/pages/projects/projectdetail.module.scss"
+import styles from "@/components/ProjectDetail/projectdetail.module.scss"
 import GithubIcon from "@/icons/GithubIcon"
 
 interface ProjectLinksProps {

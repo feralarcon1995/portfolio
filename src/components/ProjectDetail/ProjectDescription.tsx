@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, type MotionValue, useTransform } from "framer-motion"
-import styles from "@/pages/projects/projectdetail.module.scss"
+import styles from "@/components/ProjectDetail/projectdetail.module.scss"
 import { Project } from "@/data/projectsData"
 
 interface ProjectDescriptionProps {

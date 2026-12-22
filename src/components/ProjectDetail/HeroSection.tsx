@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ExternalLink, Calendar, Code2, ArrowDown } from 'lucide-react';
-import styles from '../../pages/projects/projectdetail.module.scss';
+import styles from './projectdetail.module.scss';
 import GithubIcon from '@/icons/GithubIcon';
 
 interface HeroSectionProps {

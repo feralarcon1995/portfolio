@@ -1,11 +1,13 @@
+'use client'
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { opacity, slideLeft, mountAnim, rotateX } from '../anim';
 import styles from './style.module.scss';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { useT } from '@/i18n';
-import { stripLocalePrefix } from '@/lib/i18n/locale';
+import Link from '@/components/LocaleLink/LocaleLink';
+import { useRouter } from 'next/navigation';
+import { useLocale, useT } from '@/i18n/client';
+import { localizePath, stripLocalePrefix } from '@/lib/i18n/locale';
 
 export type NavItem = { key: 'about' | 'journal' | 'work' | 'contact'; href: string };
 
@@ -22,6 +24,7 @@ interface MenuProps {
 
 const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
   const router = useRouter();
+  const locale = useLocale();
   const t = useT();
   const [utcTime, setUtcTime] = useState('');
   const [activeHref, setActiveHref] = useState<string>(menuNavItems[0]?.href ?? '#about');
@@ -98,28 +101,22 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
 
       if (typeof window === 'undefined') return
 
-      const isProjectPage = stripLocalePrefix(window.location.pathname).startsWith('/projects/')
+      const isHome = stripLocalePrefix(window.location.pathname) === '/'
 
       if (path.startsWith('#')) {
-        if (router.pathname === '/') {
+        if (isHome) {
           window.setTimeout(() => goHash(path), 80)
           return
         }
-        if (isProjectPage) {
-          void router.push('/').then(() => {
-            window.setTimeout(() => goHash(path), 120)
-          })
-          return
-        }
-        void router.push(`/#${path.slice(1)}`).then(() => {
-          window.setTimeout(() => goHash(path), 120)
-        })
+        // App Router `push` is not a promise: give the home route time to mount, then scroll.
+        router.push(localizePath('/', locale))
+        window.setTimeout(() => goHash(path), 500)
         return
       }
 
-      void router.push(path)
+      router.push(localizePath(path, locale))
     },
-    [closeMenu, router]
+    [closeMenu, router, locale]
   );
 
   const onNavClick = (e: React.MouseEvent, href: string) => {

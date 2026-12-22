@@ -2,10 +2,12 @@
 
 import { motion } from "framer-motion"
 import { ArrowRight, ArrowLeft } from "lucide-react"
-import styles from "@/pages/projects/projectdetail.module.scss"
+import styles from "@/components/ProjectDetail/projectdetail.module.scss"
 import Image from "next/image"
 import { Project } from "@/data/projectsData"
-import { useRouter } from "next/router"
+import { useRouter } from "next/navigation"
+import { useLocale } from "@/i18n/client"
+import { localizePath } from "@/lib/i18n/locale"
 
 interface NextProjectProps {
   nextProject: Project
@@ -14,14 +16,10 @@ interface NextProjectProps {
 
 export default function NextProject({ nextProject, primaryColor }: NextProjectProps) {
   const router = useRouter()
+  const locale = useLocale()
 
   const handleBackClick = () => {
-    router.push("/#projects").then(() => {
-      const projectsSection = document.getElementById("projects")
-      if (projectsSection) {
-        projectsSection.scrollIntoView({ behavior: "smooth" })
-      }
-    })
+    router.push(localizePath("/#projects", locale))
   }
 
   return (
@@ -65,7 +63,7 @@ export default function NextProject({ nextProject, primaryColor }: NextProjectPr
             </span>
             <h2>{nextProject.title}</h2>
             <motion.a
-              href={`/projects/${nextProject.id}`}
+              href={localizePath(`/projects/${nextProject.id}`, locale)}
               className={styles.nextButton}
               style={{ color: primaryColor }}
               whileHover={{ x: 10 }}

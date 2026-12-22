@@ -1,7 +1,9 @@
-import Link from 'next/link';
+'use client'
+
+import Link from '@/components/LocaleLink/LocaleLink';
 import styles from './style.module.scss';
 import LanguageSwitcher from '../LanguageSwitcher';
-import { useT } from '@/i18n';
+import { useT } from '@/i18n/client';
 
 interface BurgerProps {
   openMenu: () => void;

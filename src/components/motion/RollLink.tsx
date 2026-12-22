@@ -1,5 +1,7 @@
+'use client'
+
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocaleLink/LocaleLink';
 import styles from './RollLink.module.scss';
 
 /** Two stacked copies of the label; hovering the parent `.group` (or RollLink itself) rolls them up. */

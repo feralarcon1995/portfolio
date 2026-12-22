@@ -192,6 +192,12 @@ export const en = {
     nextProject: 'NEXT_PROJECT',
     allWork: 'ALL WORK',
   },
+  notFound: {
+    code: '404',
+    title: 'PAGE_NOT_FOUND',
+    body: 'The page you are looking for does not exist or has moved.',
+    back: 'RETURN HOME',
+  },
 };
 
 export type DeepStringify<T> = T extends string

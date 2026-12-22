@@ -1,16 +1,17 @@
+'use client'
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './projects.module.scss'
 import type { Project } from '@/data/projectsData'
-import { useT, format } from '@/i18n'
-import { useLocalizedProjects } from '@/lib/i18n/hooks'
-import Link from 'next/link'
+import { useT } from '@/i18n/client'
+import { format } from '@/i18n'
+import Link from '@/components/LocaleLink/LocaleLink'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { SplitInline } from '@/components/SplitWordsReveal/SplitWordsReveal'
 
-const Projects = React.memo(() => {
+const Projects = React.memo(({ projects: projectData }: { projects: Project[] }) => {
   const t = useT()
-  const projectData = useLocalizedProjects()
   const [hoveredProject, setHoveredProject] = useState<string | null>(null)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const [windowWidth, setWindowWidth] = useState<number>(0)

@@ -1,10 +1,12 @@
+'use client'
+
 import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { motion, useSpring, useTransform } from 'framer-motion'
 import { useLenisScroll } from '@/hooks/useLenisScroll'
 import { SplitInline } from '@/components/SplitWordsReveal/SplitWordsReveal'
 import styles from './about.module.scss'
-import { useT } from '@/i18n'
+import { useT } from '@/i18n/client'
 
 const About = React.memo(() => {
   const t = useT()

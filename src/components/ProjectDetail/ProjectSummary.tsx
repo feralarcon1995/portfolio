@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Calendar, Code2, Users, Target, Code } from 'lucide-react';
-import styles from '../../pages/projects/projectdetail.module.scss';
+import styles from './projectdetail.module.scss';
 import { Project } from '@/data/projectsData';
 
 interface ProjectSummaryProps {

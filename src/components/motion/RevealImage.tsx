@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, useRef } from 'react';
 import { MQ } from '@/lib/motion/motion';
 import { useGsap } from '@/lib/motion/use-gsap';

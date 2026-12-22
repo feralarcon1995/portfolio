@@ -3,11 +3,11 @@
 import React, { useRef } from 'react'
 import { motion, useSpring, useTransform } from 'framer-motion'
 import styles from './Footer.module.scss'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink/LocaleLink'
 import { ArrowUp } from 'lucide-react'
 import Magnet from '../Magnet/Magnet'
 import { useLenisScroll } from '@/hooks/useLenisScroll'
-import { useT } from '@/i18n'
+import { useT } from '@/i18n/client'
 
 const connectLinks = [
   { id: 'github', label: 'GITHUB', url: 'https://github.com/feralarcon1995' },

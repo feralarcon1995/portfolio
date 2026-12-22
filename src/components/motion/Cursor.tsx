@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef } from 'react';
 import { FINE_POINTER } from '@/lib/motion/pointer-fx';
 import { useGsap } from '@/lib/motion/use-gsap';

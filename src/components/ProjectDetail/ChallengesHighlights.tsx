@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import styles from "@/pages/projects/projectdetail.module.scss"
+import styles from "@/components/ProjectDetail/projectdetail.module.scss"
 import { AlertTriangle, Star } from "lucide-react"
 
 interface ChallengesHighlightsProps {

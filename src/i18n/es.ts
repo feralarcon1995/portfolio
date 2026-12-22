@@ -193,4 +193,10 @@ export const es: Dictionary = {
     nextProject: 'PROXIMO_PROYECTO',
     allWork: 'TODOS LOS TRABAJOS',
   },
+  notFound: {
+    code: '404',
+    title: 'PAGINA_NO_ENCONTRADA',
+    body: 'La pagina que buscas no existe o fue movida.',
+    back: 'VOLVER AL INICIO',
+  },
 };

@@ -1,3 +1,5 @@
+'use client'
+
 import React, { useRef } from 'react';
 import { motion, useTransform, useSpring } from 'framer-motion';
 import { useLenisScroll } from '@/hooks/useLenisScroll';

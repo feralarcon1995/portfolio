@@ -9,7 +9,7 @@ import ReCAPTCHA from "react-google-recaptcha";
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 import { SplitInline } from "@/components/SplitWordsReveal/SplitWordsReveal";
-import { useT } from "@/i18n";
+import { useT } from "@/i18n/client";
 
 interface FormData {
   name: string;

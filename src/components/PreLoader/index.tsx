@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Space_Grotesk, Manrope } from 'next/font/google'
 import { useState, useEffect, useRef } from 'react'
 import styles from './preloader.module.scss'
-import { useT } from '@/i18n'
+import { useT } from '@/i18n/client'
 
 const preHead = Space_Grotesk({
   subsets: ['latin'],

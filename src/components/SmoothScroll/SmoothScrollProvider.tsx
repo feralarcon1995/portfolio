@@ -1,3 +1,5 @@
+'use client'
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { getGsap, prefersReducedMotion, scheduleRefresh, setLenis as registerLenis } from '@/lib/motion/motion';

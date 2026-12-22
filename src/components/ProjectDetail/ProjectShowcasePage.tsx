@@ -1,13 +1,13 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink/LocaleLink'
 import { Space_Grotesk, Manrope } from 'next/font/google'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import type { Project } from '@/data/projectsData'
 import type { ProjectDetailViewModel } from '@/lib/projectDetailViewModel'
 import styles from './projectShowcase.module.scss'
-import { useT } from '@/i18n'
+import { useT } from '@/i18n/client'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],

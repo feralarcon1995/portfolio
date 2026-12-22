@@ -1,3 +1,5 @@
+'use client'
+
 import type { CSSProperties } from 'react';
 
 export type ShapeKind = 'circle' | 'half-circle' | 'plus' | 'ring';

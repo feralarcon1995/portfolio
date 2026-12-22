@@ -40,29 +40,26 @@ function urlFor(base: string, locale: Locale, path: string): string {
   return `${base}${localized === '/' ? '' : localized}`;
 }
 
-export function buildSitemapXml(input: SitemapInput): string {
-  const entries = buildSitemapEntries(input);
-  const body = entries
-    .map((entry) => {
-      const alternates = [
-        ...LOCALES.map(
-          (locale) =>
-            `    <xhtml:link rel="alternate" hreflang="${locale}" href="${urlFor(input.base, locale, entry.path)}" />`,
-        ),
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(input.base, DEFAULT_LOCALE, entry.path)}" />`,
-      ].join('\n');
-      return `  <url>
-    <loc>${entry.loc}</loc>
-${alternates}
-    <changefreq>monthly</changefreq>
-    <lastmod>${input.lastmod}</lastmod>
-    <priority>${entry.priority}</priority>
-  </url>`;
-    })
-    .join('\n');
+/** Shape compatible with Next's `MetadataRoute.Sitemap` (`app/sitemap.ts`). */
+export type SitemapRoute = {
+  url: string;
+  lastModified: string;
+  changeFrequency: 'monthly';
+  priority: number;
+  alternates: { languages: Record<string, string> };
+};
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${body}
-</urlset>`;
+export function buildSitemapRoutes(input: SitemapInput): SitemapRoute[] {
+  return buildSitemapEntries(input).map((entry) => ({
+    url: entry.loc,
+    lastModified: input.lastmod,
+    changeFrequency: 'monthly',
+    priority: Number(entry.priority),
+    alternates: {
+      languages: {
+        ...Object.fromEntries(LOCALES.map((l) => [l, urlFor(input.base, l, entry.path)])),
+        'x-default': urlFor(input.base, DEFAULT_LOCALE, entry.path),
+      },
+    },
+  }));
 }

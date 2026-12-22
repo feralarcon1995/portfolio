@@ -1,8 +1,10 @@
+'use client'
+
 import React, { useEffect, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 
 import styles from "./CircularText.module.scss";
-import Link from "next/link";
+import Link from "@/components/LocaleLink/LocaleLink";
 import EmailIcon from "@/icons/EmailIcon";
 interface CircularTextProps {
   text: string;

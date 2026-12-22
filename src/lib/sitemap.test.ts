@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSitemapEntries, buildSitemapXml } from './sitemap';
+import { buildSitemapEntries, buildSitemapRoutes } from './sitemap';
 
 const input = {
   base: 'https://example.com',
@@ -33,13 +33,22 @@ describe('sitemap builder', () => {
     expect(entries.find((e) => e.loc.endsWith('/journal/one'))?.priority).toBe('0.7');
   });
 
-  it('renders valid xml with hreflang alternates', () => {
-    const xml = buildSitemapXml(input);
-    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-    expect(xml).toContain('<loc>https://example.com/es/projects/beta</loc>');
-    expect(xml).toContain('hreflang="es" href="https://example.com/es/projects/beta"');
-    expect(xml).toContain('hreflang="en" href="https://example.com/projects/beta"');
-    expect(xml).toContain('hreflang="x-default" href="https://example.com/projects/beta"');
-    expect((xml.match(/<url>/g) ?? []).length).toBe(10);
+  it('maps to Next sitemap routes with hreflang alternates', () => {
+    const routes = buildSitemapRoutes(input);
+    expect(routes).toHaveLength(10);
+    const es = routes.find((r) => r.url === 'https://example.com/es/projects/beta');
+    expect(es).toMatchObject({
+      changeFrequency: 'monthly',
+      priority: 0.8,
+      alternates: {
+        languages: {
+          en: 'https://example.com/projects/beta',
+          es: 'https://example.com/es/projects/beta',
+          'x-default': 'https://example.com/projects/beta',
+        },
+      },
+    });
+    expect(es?.lastModified).toBe('2026-01-01T00:00:00.000Z');
+    expect(routes.find((r) => r.url === 'https://example.com')?.priority).toBe(1);
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink/LocaleLink'
 import { motion, useReducedMotion, type MotionStyle } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
 import Footer from '@/components/Footer/Footer'
@@ -11,8 +11,8 @@ import {
   JOURNAL_STACK_CARD_LABELS,
   type JournalExperience,
 } from '@/data/journalExperiences'
-import styles from '@/pages/journal/journalEntry.module.scss'
-import { useT } from '@/i18n'
+import styles from './journalEntry.module.scss'
+import { useT } from '@/i18n/client'
 
 const ease = [0.22, 1, 0.36, 1] as const
 

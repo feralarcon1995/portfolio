@@ -1,10 +1,12 @@
+'use client'
+
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import { localizedPath, normalizeLocale, stripLocalePrefix } from '@/lib/i18n/locale';
+import { useLocale } from '@/i18n/client';
+import { localizedPath, stripLocalePrefix } from '@/lib/i18n/locale';
 
 export const useActiveSection = () => {
   const [activeSection, setActiveSection] = useState('Home');
-  const { locale } = useRouter();
+  const locale = useLocale();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -12,7 +14,7 @@ export const useActiveSection = () => {
       const scrollPosition = window.scrollY;
       const windowHeight = window.innerHeight;
       const path = stripLocalePrefix(window.location.pathname);
-      const homePath = localizedPath(normalizeLocale(locale), '/');
+      const homePath = localizedPath(locale, '/');
       const skipHomeHashSync =
         path.startsWith('/projects/') || path.startsWith('/journal/');
 

@@ -1,5 +1,7 @@
+'use client'
+
 import { type PointerEvent, type ReactNode, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocaleLink/LocaleLink';
 import styles from './SweepButton.module.scss';
 
 export type SweepTone = 'outline' | 'ink' | 'red' | 'paper';
