@@ -1,0 +1,19 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+}
+
+// Oversized so parallax never exposes an edge.
+.photoParallax {
+  inset: -7% 0;
+}
+
+.inner {
+  position: absolute;
+  inset: 0;
+}

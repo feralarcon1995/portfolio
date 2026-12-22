@@ -3,6 +3,31 @@
   --black: #171717;
   --light-grey: #c4c4c41f;
   --main-color: #F2E5BF;
+
+  /* ---- Design tokens (cream + red, Swiss grid) ---- */
+  --paper: #F2E5BF;
+  --paper-2: #EADBB0;
+  --ink: #1A1110;
+  --ink-soft: #4A3A36;
+  --line: rgba(26, 17, 16, 0.18);
+  --red: #C8291D;
+  --red-deep: #8E1B13;
+
+  --max: 1440px;
+  --gutter: clamp(16px, 4vw, 56px);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Fluid type scale */
+  --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.8rem);
+  --fs-sm: clamp(0.85rem, 0.82rem + 0.15vw, 0.95rem);
+  --fs-base: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.75vw, 1.75rem);
+  --fs-xl: clamp(1.75rem, 1.3rem + 2.2vw, 3rem);
+  --fs-2xl: clamp(2.5rem, 1.6rem + 4.5vw, 5.5rem);
+  --fs-display: clamp(3.5rem, 1.5rem + 10vw, 11rem);
+  --fs-mega: clamp(5rem, 2rem + 17vw, 20rem);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -138,5 +163,41 @@ html.is-locked body {
   .fx-lens,
   [data-fx-reveal] {
     display: none;
+  }
+}
+
+/* ---- Utilities ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Native cursor is hidden only while the custom <Cursor /> is active (fine pointer + motion allowed). */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* Sections let <PageBackground /> paint the body while it is active. */
+.bg-driven [data-bg]:not([data-hero]):not(footer) {
+  background-color: transparent;
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

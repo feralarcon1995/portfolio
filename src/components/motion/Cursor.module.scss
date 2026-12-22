@@ -1,0 +1,47 @@
+.root {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.dot,
+.ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: var(--red, #c8291d);
+}
+
+.ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--red, #c8291d);
+}
+
+.label {
+  font-family: var(--font-bricolage);
+  font-size: 0.3rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink, #1a1110);
+}
+
+// Hidden entirely on touch / non-hover devices and under reduced motion.
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .root {
+    display: none;
+  }
+}

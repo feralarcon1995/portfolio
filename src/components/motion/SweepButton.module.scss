@@ -1,0 +1,97 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-family: var(--font-bricolage);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.5s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transition: transform 0.5s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.fromLeft {
+  transform-origin: left;
+}
+
+.fromRight {
+  transform-origin: right;
+}
+
+.button:hover .fill,
+.button:focus-visible .fill {
+  transform: scaleX(1);
+}
+
+.label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Tones: base colors + sweep fill + hover text color.
+.outline {
+  border-color: var(--line, rgba(26, 17, 16, 0.18));
+  color: var(--ink, #1a1110);
+
+  .fill {
+    background: var(--ink, #1a1110);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--paper, #f2e5bf);
+  }
+}
+
+.ink {
+  background: var(--ink, #1a1110);
+  color: var(--paper, #f2e5bf);
+
+  .fill {
+    background: var(--red, #c8291d);
+  }
+}
+
+.red {
+  background: var(--red, #c8291d);
+  color: var(--paper, #f2e5bf);
+
+  .fill {
+    background: var(--ink, #1a1110);
+  }
+}
+
+.paper {
+  background: var(--paper, #f2e5bf);
+  color: var(--ink, #1a1110);
+
+  .fill {
+    background: var(--ink, #1a1110);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--paper, #f2e5bf);
+  }
+}
