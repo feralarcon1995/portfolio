@@ -1,8 +1,9 @@
-import { Html, Head, Main, NextScript } from "next/document";
+import Document, { Html, Head, Main, NextScript } from "next/document";
 
-export default function Document() {
+export default class MyDocument extends Document {
+  render() {
   return (
-    <Html lang="en">
+    <Html lang={this.props.__NEXT_DATA__.locale ?? "en"}>
       <Head>
         <meta
           name="google-site-verification"
@@ -21,4 +22,5 @@ export default function Document() {
       </body>
     </Html>
   );
+  }
 }

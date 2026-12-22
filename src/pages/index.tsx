@@ -1,6 +1,7 @@
 import { Layout } from "@/layouts/Layout";
 import Hero from "@/components/Hero/Hero";
 import dynamic from "next/dynamic";
+import { useT } from "@/i18n";
 
 
 const About = dynamic(() => import("@/components/About/About"), {
@@ -29,10 +30,11 @@ const Contact = dynamic(() => import("@/components/Footer/Footer"), {
 });
 
 export default function Home() {
+  const t = useT();
   return (
     <Layout
-      title="Portfolio"
-      description="Fernando Alarcon's portfolio, a frontend and full stack developer specialized in React, Next.js, TypeScript, and high-performance web experiences."
+      title={t.meta.homeTitle}
+      description={t.meta.homeDescription}
       image="https://www.feralarcon.com.ar/hero.png"
       showCircularText={false}
     >

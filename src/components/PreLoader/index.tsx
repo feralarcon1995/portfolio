@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Space_Grotesk, Manrope } from 'next/font/google'
 import { useState, useEffect, useRef } from 'react'
 import styles from './preloader.module.scss'
+import { useT } from '@/i18n'
 
 const preHead = Space_Grotesk({
   subsets: ['latin'],
@@ -36,6 +37,7 @@ const processItem = {
 const ease = [0.22, 1, 0.36, 1] as const
 
 export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: () => void }) {
+  const t = useT()
   const [progress, setProgress] = useState(0)
   const [exiting, setExiting] = useState(false)
   const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -111,12 +113,12 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
 
       <main className={styles.main}>
         <div className={styles.metaLeft}>
-          <span className={styles.metaAccent}>BOOT_SEQUENCE: INITIALIZED</span>
-          <span className={styles.metaMuted}>KERNEL_VERSION: 4.2.0-MEDICEN</span>
+          <span className={styles.metaAccent}>{t.preloader.bootSequence}</span>
+          <span className={styles.metaMuted}>{t.preloader.kernel}</span>
         </div>
         <div className={styles.metaRight}>
-          <span className={styles.metaDim}>LATENCY: 12MS</span>
-          <span className={styles.metaDim}>ENCRYPTION: AES-256</span>
+          <span className={styles.metaDim}>{t.preloader.latency}</span>
+          <span className={styles.metaDim}>{t.preloader.encryption}</span>
         </div>
 
         <div className={styles.centerWrap}>
@@ -145,16 +147,16 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
 
           <motion.div className={styles.processGrid} variants={stagger} initial="hidden" animate="visible">
             <motion.div className={styles.process} variants={processItem}>
-              <span className={styles.processLabel}>Process 01</span>
-              <span className={styles.processValue}>SYSTEM_BOOT: OK</span>
+              <span className={styles.processLabel}>{t.preloader.process1}</span>
+              <span className={styles.processValue}>{t.preloader.process1Value}</span>
             </motion.div>
             <motion.div className={styles.process} variants={processItem}>
-              <span className={styles.processLabel}>Process 02</span>
-              <span className={styles.processValue}>CORE_READY</span>
+              <span className={styles.processLabel}>{t.preloader.process2}</span>
+              <span className={styles.processValue}>{t.preloader.process2Value}</span>
             </motion.div>
             <motion.div className={styles.process} variants={processItem}>
-              <span className={styles.processLabel}>Process 03</span>
-              <span className={styles.processValue}>STABLE_CONNECTION</span>
+              <span className={styles.processLabel}>{t.preloader.process3}</span>
+              <span className={styles.processValue}>{t.preloader.process3Value}</span>
             </motion.div>
           </motion.div>
         </div>
@@ -164,7 +166,7 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
             <div className={styles.progressTrack}>
               <div className={styles.progressFill} style={{ width: `${pct}%` }} />
             </div>
-            <span className={styles.progressLabel}>INITIALIZING... {pct}%</span>
+            <span className={styles.progressLabel}>{t.preloader.initializing} {pct}%</span>
           </div>
           <button
             type="button"
@@ -174,15 +176,15 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
           >
             <span className={styles.btnCornerTl} aria-hidden />
             <span className={styles.btnCornerBr} aria-hidden />
-            ENTER_SYSTEM
+            {t.preloader.enter}
           </button>
         </div>
       </main>
 
       <footer className={styles.footer}>
         <div className={styles.footerLeft}>
-          <span className={styles.footerBrand}>OS_INTERFACE_v.2.4</span>
-          <span className={styles.footerCopy}>©{year} MEDICEN_FERPY_OS</span>
+          <span className={styles.footerBrand}>{t.preloader.brand}</span>
+          <span className={styles.footerCopy}>©{year} {t.preloader.copy}</span>
         </div>
         <div className={styles.footerLinks}>
           <a className={styles.footerLink} href="https://github.com/feralarcon1995" target="_blank" rel="noopener noreferrer">

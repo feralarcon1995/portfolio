@@ -4,14 +4,16 @@ import { opacity, slideLeft, mountAnim, rotateX } from '../anim';
 import styles from './style.module.scss';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { useT } from '@/i18n';
+import { stripLocalePrefix } from '@/lib/i18n/locale';
 
-export type NavItem = { label: string; href: string };
+export type NavItem = { key: 'about' | 'journal' | 'work' | 'contact'; href: string };
 
 export const menuNavItems: NavItem[] = [
-  { label: 'ABOUT', href: '#about' },
-  { label: 'JOURNAL', href: '#experiencie' },
-  { label: 'WORK', href: '#projects' },
-  { label: 'CONTACT', href: '#contact' },
+  { key: 'about', href: '#about' },
+  { key: 'journal', href: '#experiencie' },
+  { key: 'work', href: '#projects' },
+  { key: 'contact', href: '#contact' },
 ];
 
 interface MenuProps {
@@ -20,6 +22,7 @@ interface MenuProps {
 
 const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
   const router = useRouter();
+  const t = useT();
   const [utcTime, setUtcTime] = useState('');
   const [activeHref, setActiveHref] = useState<string>(menuNavItems[0]?.href ?? '#about');
 
@@ -40,7 +43,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
         .filter(Boolean) as Array<{ href: string; offsetTop: number }>;
 
       if (items.length === 0) {
-        const isProjectPage = window.location.pathname.startsWith('/projects/');
+        const isProjectPage = stripLocalePrefix(window.location.pathname).startsWith('/projects/');
         setActiveHref(isProjectPage ? '#projects' : '#about');
         return;
       }
@@ -95,7 +98,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
 
       if (typeof window === 'undefined') return
 
-      const isProjectPage = window.location.pathname.startsWith('/projects/')
+      const isProjectPage = stripLocalePrefix(window.location.pathname).startsWith('/projects/')
 
       if (path.startsWith('#')) {
         if (router.pathname === '/') {
@@ -136,10 +139,10 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
         <div className={`${styles.driftSquare} ${styles.driftD}`} />
       </div>
       <div className={styles.ghostSystem} aria-hidden>
-        SYSTEM_STABLE
+        {t.nav.systemStable}
       </div>
       <div className={styles.ghostLatency} aria-hidden>
-        LATENCY: 14MS
+        {t.nav.latency}
       </div>
 
       <nav className={styles.topNav}>
@@ -155,7 +158,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
                 className={styles.topNavLink}
                 onClick={(e) => onNavClick(e, item.href)}
               >
-                {item.label}
+                {t.nav[item.key]}
               </a>
             ))}
           </div>
@@ -165,7 +168,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
             {...mountAnim}
             className={styles.iconButton}
             onClick={closeMenu}
-            aria-label="Close menu"
+            aria-label={t.nav.closeMenu}
           >
             <span className={`material-symbols-outlined ${styles.materialIcon}`}>close</span>
           </motion.button>
@@ -175,7 +178,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
       <div className={styles.mobileHeader}>
         <div className={styles.mobileStatus}>
           <span className={styles.mobileStatusPrimary}>MEDICENFERPY</span>
-          <span className={styles.mobileStatusMuted}>SYSTEM_STATUS: ACTIVE</span>
+          <span className={styles.mobileStatusMuted}>{t.nav.systemStatus}</span>
         </div>
         <motion.button
           type="button"
@@ -183,7 +186,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
           {...mountAnim}
           className={styles.mobileClose}
           onClick={closeMenu}
-          aria-label="Close menu"
+          aria-label={t.nav.closeMenu}
         >
           <span className={`material-symbols-outlined ${styles.materialIconLarge}`}>close</span>
         </motion.button>
@@ -191,9 +194,9 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
 
       <main className={styles.main}>
         <motion.div variants={opacity} {...mountAnim} custom={0.08} className={styles.meta}>
-          <div className={styles.metaPrimary}>EDITORIAL_V1</div>
+          <div className={styles.metaPrimary}>{t.nav.editorial}</div>
           <div className={styles.metaSecondary}>
-            SYSTEM_STATUS: ACTIVE // OVERLAY_MODE: FULL
+            {t.nav.overlayMode}
           </div>
         </motion.div>
 
@@ -214,7 +217,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
                 className={`${styles.linkAnchor} ${activeHref === item.href ? styles.linkAnchorActive : ''}`}
                 onClick={(e) => onNavClick(e, item.href)}
               >
-                {item.label}
+                {t.nav[item.key]}
               </a>
             </motion.div>
           ))}
@@ -226,7 +229,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
             className={styles.cta}
             onClick={() => navigateTo('#contact')}
           >
-            START_PROJECT
+            {t.nav.startProject}
           </button>
         </motion.div>
       </main>
@@ -240,7 +243,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
         <div className={styles.footerLeft}>
           <div className={styles.footerMeta}>
             <span className={`material-symbols-outlined ${styles.footerIcon}`}>location_on</span>
-            <span className={styles.footerMetaText}>ARG_BUE</span>
+            <span className={styles.footerMetaText}>{t.nav.location}</span>
           </div>
         </div>
         <div className={styles.footerSocial}>
@@ -289,7 +292,7 @@ const Menu: React.FC<MenuProps> = ({ closeMenu }) => {
         <div className={styles.mobileFooterMeta}>
           <div className={styles.mobileMetaRow}>
             <span className={`material-symbols-outlined ${styles.footerIcon}`}>location_on</span>
-            <span className={styles.mobileMetaText}>ARG_BUE</span>
+            <span className={styles.mobileMetaText}>{t.nav.location}</span>
           </div>
         </div>
       </div>

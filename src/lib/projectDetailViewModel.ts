@@ -68,14 +68,22 @@ function decoFromTitle(title: string): string {
   return chunk || 'PRJ'
 }
 
-export function buildProjectDetailViewModel(project: Project): ProjectDetailViewModel {
+export type ProjectDetailViewModelOptions = {
+  /** Suffix of the auto-generated hero kicker (e.g. BUILD). */
+  kickerSuffix?: string
+}
+
+export function buildProjectDetailViewModel(
+  project: Project,
+  options: ProjectDetailViewModelOptions = {},
+): ProjectDetailViewModel {
   const [d1, d2] = project.heroTitleLines ?? splitTitle(project.title)
   const titleLine1 = d1
   const titleLine2 = d2
 
   const kicker =
     project.heroKicker ??
-    `${project.category.toUpperCase().replace(/\s+/g, '_')} // BUILD`
+    `${project.category.toUpperCase().replace(/\s+/g, '_')} // ${options.kickerSuffix ?? 'BUILD'}`
 
   const overview =
     project.overviewBody ??

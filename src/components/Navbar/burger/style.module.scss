@@ -47,3 +47,9 @@
   line-height: 1;
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

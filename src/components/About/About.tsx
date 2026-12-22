@@ -4,8 +4,10 @@ import { motion, useSpring, useTransform } from 'framer-motion'
 import { useLenisScroll } from '@/hooks/useLenisScroll'
 import { SplitInline } from '@/components/SplitWordsReveal/SplitWordsReveal'
 import styles from './about.module.scss'
+import { useT } from '@/i18n'
 
 const About = React.memo(() => {
+  const t = useT()
   const sectionRef = useRef<HTMLElement | null>(null)
   const { elementProgressMotion } = useLenisScroll(sectionRef as unknown as React.RefObject<HTMLElement>)
   const [isMobile, setIsMobile] = useState(() => {
@@ -49,7 +51,7 @@ const About = React.memo(() => {
             y: isMobile ? 0 : outline1Y,
           }}
         >
-          BUENOS AIRES // 1995
+          {t.about.outline1}
         </motion.div>
         <motion.div
           className={styles.outline2}
@@ -58,7 +60,7 @@ const About = React.memo(() => {
             y: isMobile ? 0 : outline2Y,
           }}
         >
-          CREATIVE_SYSTEMS
+          {t.about.outline2}
         </motion.div>
       </div>
 
@@ -72,7 +74,7 @@ const About = React.memo(() => {
         >
           <Image
             src="/images/me.png"
-            alt="Fernando Alarcon"
+            alt={t.about.imageAlt}
             fill
             sizes="(max-width: 768px) 100vw, 42vw"
             className={styles.image}
@@ -80,7 +82,7 @@ const About = React.memo(() => {
           />
           <div className={styles.imageBorder} aria-hidden="true" />
           <div className={styles.profileLabel} aria-hidden="true">
-            DEV_PROFILE
+            {t.about.profileLabel}
           </div>
         </motion.div>
 
@@ -90,7 +92,7 @@ const About = React.memo(() => {
         >
           <div className={styles.kicker}>
             <span className={styles.kickerLine} />
-            <span className={styles.kickerText}>IDENTITY_MANIFESTO</span>
+            <span className={styles.kickerText}>{t.about.kicker}</span>
           </div>
 
           <motion.h2
@@ -102,45 +104,41 @@ const About = React.memo(() => {
           >
             <SplitInline
               segments={[
-                { words: ['Born', 'in'] },
-                { words: ['Buenos', 'Aires'], className: styles.italic },
-                { words: [', 1995.'] },
+                { words: t.about.headlineStart },
+                { words: t.about.headlineAccent, className: styles.italic },
+                { words: t.about.headlineEnd },
               ]}
               delayChildren={0.06}
             />
           </motion.h2>
 
           <p className={styles.lead}>
-            My name&apos;s Fernando Alarcon, and I&apos;m all about giving my best in everything I do. I believe that
-            in today&apos;s digital world, there&apos;s always a need for more solutions to make the customer experience
-            even better. That&apos;s where I come in.
+            {t.about.lead1}
           </p>
 
           <p className={styles.lead}>
-            I&apos;m passionate about contributing everything I know in my field to meet those demands and help push
-            things forward.
+            {t.about.lead2}
           </p>
 
           <div className={styles.blocks}>
             <div className={styles.block}>
               <div className={styles.blockTitleRow}>
                 <span className={styles.dot} />
-                <span className={styles.blockTitle}>Core Tech Stack</span>
+                <span className={styles.blockTitle}>{t.about.coreTitle}</span>
               </div>
-              <div className={styles.blockValue}>React, Next.js, TypeScript</div>
-              <div className={styles.blockValue}>Framer Motion, GSAP, Lenis</div>
-              <div className={styles.blockValue}>Tailwind, Bootstrap, SCSS</div>
-              <div className={styles.blockValue}>HTML, CSS, JavaScript</div>
-              <div className={styles.blockValue}>Figma, Photoshop, Illustrator</div>
+              {t.about.coreStack.map((item) => (
+                <div key={item} className={styles.blockValue}>{item}</div>
+              ))}
 
             </div>
             <div className={styles.block}>
               <div className={styles.blockTitleRow}>
                 <span className={styles.dot} />
-                <span className={styles.blockTitle}>Primary Focus</span>
+                <span className={styles.blockTitle}>{t.about.focusTitle}</span>
               </div>
-              <div className={styles.blockValue}>Interactive systems &amp; Pixel Perfect UI</div>
-              <div className={styles.blockValue}>Responsive UI &amp; Crafting</div>
+              {t.about.focus.map((item) => (
+                <div key={item} className={styles.blockValue}>{item}</div>
+              ))}
             </div>
           </div>
         </motion.div>

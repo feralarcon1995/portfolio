@@ -12,6 +12,7 @@ import {
   type JournalExperience,
 } from '@/data/journalExperiences'
 import styles from '@/pages/journal/journalEntry.module.scss'
+import { useT } from '@/i18n'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -65,6 +66,7 @@ const stackCellReveal = {
 }
 
 export default function JournalArticle({ entry }: { entry: JournalExperience }) {
+  const t = useT()
   const { lenis } = useSmoothScroll()
   const prefersReducedMotion = useReducedMotion()
   const [isMobile, setIsMobile] = useState(() => {
@@ -98,9 +100,9 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
 
   const period = entry.date.toUpperCase()
   const techLine = entry.stack.map((s) => s.name).join(' // ')
-  const station = entry.date.toLowerCase().includes('current')
-    ? 'CURRENT_STATION'
-    : 'ARCHIVED_RUN'
+  const station = /current|actual/i.test(entry.date)
+    ? t.journalPage.currentStation
+    : t.journalPage.archivedRun
 
   return (
     <>
@@ -114,7 +116,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
         >
           <Link href="/#experiencie" className={styles.back} scroll={false}>
             <ArrowLeft size={14} strokeWidth={2} aria-hidden />
-            BACK_TO_JOURNAL
+            {t.journalPage.back}
           </Link>
         </motion.div>
 
@@ -131,7 +133,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
         >
           <motion.div className={styles.entryTag} variants={staggerItem}>
             <div className={styles.entryTagInner}>
-              {`■ ENTRY_${entry.entryCode} // ${station}`}
+              {`■ ${t.journalPage.entry}${entry.entryCode} // ${station}`}
             </div>
           </motion.div>
 
@@ -155,22 +157,22 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  OPEN_ORG_NODE →
+                  {t.journalPage.openOrg}
                 </a>
               )}
             </motion.div>
 
             <motion.div className={styles.meta} variants={staggerItem}>
               <div className={styles.metaBlock}>
-                <span className={styles.metaLabel}>PERIOD</span>
+                <span className={styles.metaLabel}>{t.journalPage.period}</span>
                 <span className={styles.metaValue}>{period}</span>
               </div>
               <div className={styles.metaBlock}>
-                <span className={styles.metaLabel}>LOCATION</span>
+                <span className={styles.metaLabel}>{t.journalPage.location}</span>
                 <span className={styles.metaValue}>{entry.location}</span>
               </div>
               <div className={styles.metaBlock}>
-                <span className={styles.metaLabel}>TECHNOLOGY</span>
+                <span className={styles.metaLabel}>{t.journalPage.technology}</span>
                 <span className={styles.metaValueAccent}>{techLine}</span>
               </div>
             </motion.div>
@@ -212,7 +214,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
                 priority
               />
             </div>
-            <div className={styles.visualCaption}>VISUAL_PROBE_{entry.entryCode}</div>
+            <div className={styles.visualCaption}>{t.journalPage.visualProbe}{entry.entryCode}</div>
           </motion.div>
         </div>
 
@@ -230,18 +232,18 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
         >
           <motion.div className={styles.stackHead} variants={staggerItem}>
             <h2 id="stack-heading" className={styles.stackTitle}>
-              STACK_COMPOSITION
+              {t.journalPage.stackComposition}
             </h2>
             <span className={styles.stackCount}>
-              {`${String(entry.stack.length).padStart(2, '0')} // NODES`}
+              {`${String(entry.stack.length).padStart(2, '0')} ${t.journalPage.nodes}`}
             </span>
           </motion.div>
           <motion.div className={styles.stackRow} variants={staggerContainer}>
             {entry.stack.map((item, i) => {
               const label =
                 i < JOURNAL_STACK_CARD_LABELS.length
-                  ? JOURNAL_STACK_CARD_LABELS[i]
-                  : `LAYER_${String(i + 1).padStart(2, '0')}`
+                  ? t.journalPage.stackLabels[i] ?? JOURNAL_STACK_CARD_LABELS[i]
+                  : `${t.journalPage.layer}${String(i + 1).padStart(2, '0')}`
               return (
                 <motion.div key={item.id} className={styles.stackCell} variants={stackCellReveal}>
                   <div className={styles.stackLabel}>{label}</div>
@@ -270,30 +272,30 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
             }}
           >
             <motion.h2 id="testimonials-heading" className={styles.testimonialsTitle} variants={staggerItem}>
-              SIGNALS_RECEIVED
+              {t.journalPage.signals}
             </motion.h2>
-            {entry.testimonials.map((t) => (
+            {entry.testimonials.map((tm) => (
               <motion.figure
-                key={t.id}
+                key={tm.id}
                 className={styles.testimonialCard}
                 style={
                   {
-                    ['--card-accent' as string]: t.color,
+                    ['--card-accent' as string]: tm.color,
                   } as CSSProperties
                 }
                 variants={staggerItem}
               >
-                <blockquote className={styles.testimonialQuote}>{t.quote}</blockquote>
+                <blockquote className={styles.testimonialQuote}>{tm.quote}</blockquote>
                 <figcaption className={styles.testimonialFooter}>
-                  <span className={styles.testimonialAuthor}>{t.author}</span>
-                  <span className={styles.testimonialRole}>{t.position}</span>
+                  <span className={styles.testimonialAuthor}>{tm.author}</span>
+                  <span className={styles.testimonialRole}>{tm.position}</span>
                   <a
                     className={styles.testimonialLink}
-                    href={t.linkedin}
+                    href={tm.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    LINKEDIN_PROFILE
+                    {t.journalPage.linkedin}
                   </a>
                 </figcaption>
               </motion.figure>

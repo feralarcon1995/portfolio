@@ -1,12 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './projects.module.scss'
-import { projectData, Project } from '@/data/projectsData'
+import type { Project } from '@/data/projectsData'
+import { useT, format } from '@/i18n'
+import { useLocalizedProjects } from '@/lib/i18n/hooks'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { SplitInline } from '@/components/SplitWordsReveal/SplitWordsReveal'
 
 const Projects = React.memo(() => {
+  const t = useT()
+  const projectData = useLocalizedProjects()
   const [hoveredProject, setHoveredProject] = useState<string | null>(null)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const [windowWidth, setWindowWidth] = useState<number>(0)
@@ -52,7 +56,7 @@ const Projects = React.memo(() => {
 
   const hoveredProjectData = useMemo(
     () => projectData.find((p) => p.id === hoveredProject),
-    [hoveredProject],
+    [hoveredProject, projectData],
   )
 
   const getTileVariant = (index: number) => {
@@ -84,23 +88,23 @@ const Projects = React.memo(() => {
   return (
     <section id="projects" className={styles.projects_container} ref={sectionRef} onMouseMove={handleMouseMove}>
       <div className={styles.projects_bgWords} aria-hidden="true">
-        <span className={styles.bgLeft}>WORKS</span>
+        <span className={styles.bgLeft}>{t.projects.bgWord}</span>
       </div>
 
       <div className={styles.header}>
-        <div className={styles.kicker}>PROJECT_RESOURCES_V1.0</div>
+        <div className={styles.kicker}>{t.projects.kicker}</div>
         <h2 className={styles.selectedTitle}>
           <SplitInline
             segments={[
-              { words: ['SELECTED_'] },
-              { words: ['WORKS'], className: styles.selectedAccent },
+              { words: [t.projects.titleStart] },
+              { words: [t.projects.titleAccent], className: styles.selectedAccent },
             ]}
             delayChildren={0.07}
           />
         </h2>
         <div className={styles.subRow}>
-          <span className={styles.subNote}>Scattered Layout Mode: ACTIVE</span>
-          <span className={styles.subCount}>CNT: {projectData.length}_UNITS</span>
+          <span className={styles.subNote}>{t.projects.layoutNote}</span>
+          <span className={styles.subCount}>{format(t.projects.count, { n: projectData.length })}</span>
         </div>
       </div>
 
@@ -158,8 +162,8 @@ const Projects = React.memo(() => {
                       <h3 className={styles.overlayTitle}>{project.title}</h3>
                       <p className={styles.overlaySubtitle}>{project.summary.toUpperCase()}</p>
                       <div className={styles.overlayMeta}>
-                        <span className={styles.metaTag}>ROLE: {project.role.toUpperCase()}</span>
-                        <span className={styles.metaTag}>YEAR: {project.year}</span>
+                        <span className={styles.metaTag}>{t.projects.role} {project.role.toUpperCase()}</span>
+                        <span className={styles.metaTag}>{t.projects.year} {project.year}</span>
                       </div>
                     </div>
                   )}

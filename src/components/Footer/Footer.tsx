@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { ArrowUp } from 'lucide-react'
 import Magnet from '../Magnet/Magnet'
 import { useLenisScroll } from '@/hooks/useLenisScroll'
+import { useT } from '@/i18n'
 
 const connectLinks = [
   { id: 'github', label: 'GITHUB', url: 'https://github.com/feralarcon1995' },
@@ -14,13 +15,13 @@ const connectLinks = [
   { id: 'readcv', label: 'READ.CV', url: 'https://read.cv/' }
 ]
 
-const navigateLinks = [
-  { id: 'selected', label: 'SELECTED_WORKS', url: '/#projects' },
-  { id: 'manifesto', label: 'MANIFESTO', url: '/#about' },
-  { id: 'init', label: 'INIT_SYNC', url: '/#contact' },
-]
-
 export default function Footer() {
+  const t = useT()
+  const navigateLinks = [
+    { id: 'selected', label: t.footer.selectedWorks, url: '/#projects' },
+    { id: 'manifesto', label: t.footer.manifesto, url: '/#about' },
+    { id: 'init', label: t.footer.initSync, url: '/#contact' },
+  ]
   const year = new Date().getFullYear()
   const footerRef = useRef<HTMLElement | null>(null)
   const { elementProgressMotion } = useLenisScroll(footerRef)
@@ -57,20 +58,20 @@ export default function Footer() {
     <footer ref={footerRef} id="footer" className={styles.footer}>
       <div className={styles.footerBgLines} aria-hidden="true">
         <motion.div className={styles.footerOutline1} style={{ y: smoothOutline1Y, opacity: 0.08 }}>
-          SYSTEM_FOOTER
+          {t.footer.outline1}
         </motion.div>
         <motion.div className={styles.footerOutline2} style={{ y: smoothOutline2Y, opacity: 0.06 }}>
-          END_NODE
+          {t.footer.outline2}
         </motion.div>
       </div>
       <motion.div className={styles.grid} style={{ x: smoothGridX, opacity: smoothGridOpacity }}>
         <motion.div className={styles.brand} style={{ y: smoothBrandY, opacity: smoothBrandOpacity }}>
           <div className={styles.brandTitle}>MEDICENFERPY</div>
-          <div className={styles.brandSub}>FULLSTACK DEVELOPER &amp; VISUAL LOGIC ENGINEERING.</div>
+          <div className={styles.brandSub}>{t.footer.brandSub}</div>
         </motion.div>
 
         <motion.div className={styles.col} style={{ x: smoothColShift }}>
-          <div className={styles.colTitle}>CONNECT_</div>
+          <div className={styles.colTitle}>{t.footer.connect}</div>
           <nav className={styles.nav}>
             {connectLinks.map((item) => (
               <Magnet key={item.id} padding={70} disabled={false} magnetStrength={35}>
@@ -83,7 +84,7 @@ export default function Footer() {
         </motion.div>
 
         <motion.div className={styles.col} style={{ x: smoothColShift }}>
-          <div className={styles.colTitle}>NAVIGATE_</div>
+          <div className={styles.colTitle}>{t.footer.navigate}</div>
           <nav className={styles.nav}>
             {navigateLinks.map((item) => (
               <Link key={item.id} className={styles.navItemMuted} href={item.url}>
@@ -98,11 +99,11 @@ export default function Footer() {
         className={styles.bottom}
         style={{ y: smoothBottomY, opacity: smoothBottomOpacity }}
       >
-        <div className={styles.bottomLeft}>© {year} MEDICENFERPY. ALL RIGHTS RESERVED.</div>
+        <div className={styles.bottomLeft}>© {year} {t.footer.rights}</div>
 
         <div className={styles.bottomRight}>
-          <div className={styles.end}>END_OF_TRANSMISSION // {year}</div>
-          <button type="button" className={styles.toTop} onClick={scrollToTop} aria-label="Back to top">
+          <div className={styles.end}>{t.footer.endOfTransmission} {year}</div>
+          <button type="button" className={styles.toTop} onClick={scrollToTop} aria-label={t.footer.backToTop}>
             <ArrowUp size={18} />
           </button>
         </div>

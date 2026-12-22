@@ -5,9 +5,13 @@ import { ArrowRight } from 'lucide-react'
 import styles from './style.module.scss'
 import { useLenisScroll } from '@/hooks/useLenisScroll'
 import { SplitLines } from '@/components/SplitWordsReveal/SplitWordsReveal'
-import { journalExperiences, type JournalExperience } from '@/data/journalExperiences'
+import type { JournalExperience } from '@/data/journalExperiences'
+import { useT } from '@/i18n'
+import { useLocalizedJournal } from '@/lib/i18n/hooks'
 
 const Experiencie = () => {
+  const t = useT()
+  const journalExperiences = useLocalizedJournal()
   const experienceRef = useRef<HTMLElement | null>(null)
   const { elementProgressMotion } = useLenisScroll(experienceRef as unknown as React.RefObject<HTMLElement>)
   const [hasEntered, setHasEntered] = useState(false)
@@ -45,13 +49,13 @@ const Experiencie = () => {
           className={styles.journalOutline1}
           style={{ y: outline1Y, opacity: 0.09 }}
         >
-          ARCHIVE_LOG
+          {t.journal.outline1}
         </motion.div>
         <motion.div
           className={styles.journalOutline2}
           style={{ y: outline2Y, opacity: 0.06 }}
         >
-          TIMELINE_SYNC
+          {t.journal.outline2}
         </motion.div>
       </div>
 
@@ -60,18 +64,18 @@ const Experiencie = () => {
         aria-hidden="true"
         style={{ y: isMobile ? 0 : bgTickerY }}
       >
-        JOURNAL_
+        {t.journal.ticker}
       </motion.div>
 
       <motion.header className={styles.header} style={{ x: isMobile ? 0 : headerX, opacity: isMobile ? 1 : headerOpacity }}>
         <motion.h2 className={styles.title} style={{ y: isMobile ? 0 : titleY, opacity: isMobile ? 1 : titleOpacity }}>
-          <SplitLines rootBlock lines={[{ text: 'Journal_' }]} delayChildren={0.08} />
+          <SplitLines rootBlock lines={[{ text: t.journal.title }]} delayChildren={0.08} />
         </motion.h2>
         <motion.div
           className={styles.path}
           style={{ x: isMobile ? 0 : pathX, opacity: isMobile ? 1 : pathOpacity }}
         >
-          PATH: /USER/FERNANDO/HISTORY
+          {t.journal.path}
         </motion.div>
       </motion.header>
 

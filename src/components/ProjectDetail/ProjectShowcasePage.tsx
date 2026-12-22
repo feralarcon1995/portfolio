@@ -7,6 +7,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import type { Project } from '@/data/projectsData'
 import type { ProjectDetailViewModel } from '@/lib/projectDetailViewModel'
 import styles from './projectShowcase.module.scss'
+import { useT } from '@/i18n'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -91,6 +92,7 @@ type Props = {
 }
 
 export default function ProjectShowcasePage({ vm, nextProject }: Props) {
+  const t = useT()
   const g = vm.gallery
   const img0 = g[0]
   const img1 = g[1]
@@ -109,7 +111,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
 
   const quoteBlock = (
     <div className={styles.quoteBlock}>
-      <h3 className={styles.quoteTitle}>THE_VISUAL_LANGUAGE</h3>
+      <h3 className={styles.quoteTitle}>{t.projectPage.visualLanguage}</h3>
       <p className={styles.quoteText}>&ldquo;{vm.visualQuote}&rdquo;</p>
     </div>
   )
@@ -222,7 +224,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
               <div className={styles.heroAside}>
                 <span className={styles.yearGhost}>{vm.yearDisplay}</span>
                 <div className={styles.scrollHint}>
-                  <span className={styles.scrollLabel}>SCROLL_TO_EXPLORE</span>
+                  <span className={styles.scrollLabel}>{t.projectPage.scrollToExplore}</span>
                   <span className={`material-symbols-outlined ${styles.scrollIcon}`} aria-hidden>
                     arrow_downward
                   </span>
@@ -250,7 +252,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
           <div className={styles.overviewGrid}>
             <div>
               <h2 id="overview-heading" className={styles.sectionTitle}>
-                PROJECT OVERVIEW
+                {t.projectPage.overview}
               </h2>
               <p className={styles.overviewText}>{vm.overview}</p>
               <div className={styles.tags}>
@@ -263,26 +265,26 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
             </div>
             <div className={styles.metaGrid}>
               <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>Year</p>
+                <p className={styles.metaLabel}>{t.projectPage.year}</p>
                 <p className={styles.metaValue}>{vm.meta.year}</p>
               </div>
               <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>Role</p>
+                <p className={styles.metaLabel}>{t.projectPage.role}</p>
                 <p className={styles.metaValue}>{vm.meta.role}</p>
               </div>
               <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>Duration</p>
+                <p className={styles.metaLabel}>{t.projectPage.duration}</p>
                 <p className={styles.metaValue}>{vm.meta.duration}</p>
               </div>
               <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>Client</p>
+                <p className={styles.metaLabel}>{t.projectPage.client}</p>
                 <p className={styles.metaValue}>{vm.meta.client}</p>
               </div>
             </div>
           </div>
         </motion.section>
 
-        <section className={styles.gallery} aria-label="Project gallery">
+        <section className={styles.gallery} aria-label={t.projectPage.gallery}>
           {renderGallery()}
         </section>
 
@@ -298,7 +300,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
           <div className={styles.narrativeInner}>
             <div className={styles.narrativeRule} aria-hidden />
             <h2 id="solution-heading" className={styles.narrativeTitle}>
-              THE_SOLUTION
+              {t.projectPage.solution}
             </h2>
             <div className={styles.narrativeStack}>
               {vm.solutionParagraphs[0] ? (
@@ -331,7 +333,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
             viewport={{ once: true, amount: 0.9 }}
             transition={{ duration: 0.65, ease: easeOut }}
           >
-            KEY FEATURES
+            {t.projectPage.keyFeatures}
           </motion.h2>
           <motion.div
             className={styles.featuresGrid}
@@ -355,7 +357,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
         {(vm.liveUrl || vm.githubUrl) && (
           <motion.section
             className={styles.linksSection}
-            aria-label="Project links"
+            aria-label={t.projectPage.links}
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.35 }}
@@ -369,7 +371,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  LIVE_DEMO
+                  {t.projectPage.liveDemo}
                   <span className="material-symbols-outlined">open_in_new</span>
                 </a>
               ) : null}
@@ -380,7 +382,7 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  VIEW_ON_GITHUB
+                  {t.projectPage.viewOnGithub}
                   <span className="material-symbols-outlined">terminal</span>
                 </a>
               ) : null}
@@ -398,15 +400,15 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
           <div className={styles.closureInner}>
             <motion.div className={styles.closureCol} variants={closureLeft}>
               <Link href="/#projects" className={styles.closureBack}>
-                <p className={styles.closureEyebrow}>BACK_TO_INDEX</p>
-                <span className={styles.closureBackTitle}>RETURN HOME</span>
+                <p className={styles.closureEyebrow}>{t.projectPage.backToIndex}</p>
+                <span className={styles.closureBackTitle}>{t.projectPage.returnHome}</span>
               </Link>
             </motion.div>
             <motion.div className={styles.closureCol} variants={closureRight}>
               {nextProject ? (
                 <Link href={`/projects/${nextProject.id}`} className={styles.closureNext}>
                   <p className={`${styles.closureEyebrow} ${styles.closureEyebrowAccent}`}>
-                    NEXT_PROJECT
+                    {t.projectPage.nextProject}
                   </p>
                   <span className={styles.closureNextRow}>
                     <h3 className={styles.closureNextTitle}>
@@ -421,10 +423,10 @@ export default function ProjectShowcasePage({ vm, nextProject }: Props) {
               ) : (
                 <Link href="/#projects" className={styles.closureNext}>
                   <p className={`${styles.closureEyebrow} ${styles.closureEyebrowAccent}`}>
-                    NEXT_PROJECT
+                    {t.projectPage.nextProject}
                   </p>
                   <span className={styles.closureNextRow}>
-                    <h3 className={styles.closureNextTitle}>ALL WORK</h3>
+                    <h3 className={styles.closureNextTitle}>{t.projectPage.allWork}</h3>
                     <span className={styles.closureNextArrow} aria-hidden>
                       →
                     </span>

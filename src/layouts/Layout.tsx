@@ -8,6 +8,8 @@ import { useRouter } from 'next/router';
 import { SmoothScrollProvider } from '@/components/SmoothScroll/SmoothScrollProvider';
 import CustomCursor from '@/components/Experiencie/CustomCursor';
 import { getSiteUrl } from '@/lib/siteUrl';
+import { useT } from '@/i18n';
+import { LOCALES, DEFAULT_LOCALE, localizedPath, normalizeLocale } from '@/lib/i18n/locale';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -51,12 +53,18 @@ export const Layout = ({
   const activeSection = useActiveSection();
   const router = useRouter();
   const siteUrl = getSiteUrl();
+  const t = useT();
+  const locale = normalizeLocale(router.locale);
 
-  const metaDescription = description || "Fernando Alarcon's Portfolio – Frontend Web Developer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.";
+  const metaDescription = description || t.meta.defaultDescription;
 
   const pageTitle = title ? `${title} | Fernando Alarcon` : `Fernando Alarcon | ${activeSection}`;
   const currentPath = router.asPath.split('?')[0].split('#')[0];
-  const pageUrl = `${siteUrl}${currentPath === '/' ? '' : currentPath}`;
+  const urlFor = (l: (typeof LOCALES)[number]) => {
+    const p = localizedPath(l, currentPath);
+    return `${siteUrl}${p === '/' ? '' : p}`;
+  };
+  const pageUrl = urlFor(locale);
   const ogImage = image || `${siteUrl}/hero.png`;
   const robotsContent = noIndex ? 'noindex, nofollow' : 'index, follow';
   return (
@@ -69,12 +77,16 @@ export const Layout = ({
         <meta name="description" content={metaDescription} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="author" content="Fernando Alarcon" />
-        <meta name="keywords" content="web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcon, creative developer" />
+        <meta name="keywords" content={t.meta.keywords} />
 
         <meta name="robots" content={robotsContent} />
-        <meta name="language" content="English" />
+        <meta name="language" content={t.meta.language} />
         <meta name="google-site-verification" content="Rzd8SbIVpnsPU-pj-nmRWyCJ7uk70isbEulxrksaif4" />
         <link rel="canonical" href={pageUrl} />
+        {LOCALES.map((l) => (
+          <link key={`hreflang-${l}`} rel="alternate" hrefLang={l} href={urlFor(l)} />
+        ))}
+        <link rel="alternate" hrefLang="x-default" href={urlFor(DEFAULT_LOCALE)} />
 
         <meta property="og:type" content={type} />
         <meta property="og:url" content={pageUrl} />
@@ -82,8 +94,11 @@ export const Layout = ({
         />
         <meta property="og:description" content={metaDescription} />
         <meta property="og:image" content={ogImage} />
-        <meta property="og:site_name" content="Fernando Alarcon | Creative Developer" />
-        <meta property="og:locale" content="en_US" />
+        <meta property="og:site_name" content={t.meta.siteName} />
+        <meta property="og:locale" content={t.meta.ogLocale} />
+        {LOCALES.filter((l) => l !== locale).map((l) => (
+          <meta key={`og-alt-${l}`} property="og:locale:alternate" content={l === 'es' ? 'es_AR' : 'en_US'} />
+        ))}
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@medicenferpy" />

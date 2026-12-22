@@ -7,6 +7,7 @@ import emailjs from "@emailjs/browser";
 import ReCAPTCHA from "react-google-recaptcha";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 import { SplitInline } from "@/components/SplitWordsReveal/SplitWordsReveal";
+import { useT } from "@/i18n";
 
 interface FormData {
   name: string;
@@ -15,6 +16,7 @@ interface FormData {
 }
 
 const ContactForm = memo(() => {
+  const t = useT();
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -96,22 +98,22 @@ const ContactForm = memo(() => {
     const newErrors: Partial<FormData> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
+      newErrors.name = t.contact.errorName;
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = "Email is required";
+      newErrors.email = t.contact.errorEmailRequired;
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Email is invalid";
+      newErrors.email = t.contact.errorEmailInvalid;
     }
 
     if (!formData.message.trim()) {
-      newErrors.message = "Message is required";
+      newErrors.message = t.contact.errorMessage;
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [formData]);
+  }, [formData, t]);
 
   const handleCaptchaChange = (value: string | null) => {
     setCaptchaValue(value);
@@ -136,7 +138,7 @@ const ContactForm = memo(() => {
         verificationValue = captchaValue || recaptchaRef.current?.getValue();
 
         if (!verificationValue) {
-          setCaptchaError("Please check the reCAPTCHA box");
+          setCaptchaError(t.contact.captchaCheck);
           setIsSubmitting(false);
           return;
         }
@@ -144,14 +146,14 @@ const ContactForm = memo(() => {
         try {
           verificationValue = await recaptchaRef.current?.executeAsync();
         } catch (error) {
-          setCaptchaError("Failed to verify reCAPTCHA. Please try again.");
+          setCaptchaError(t.contact.captchaFailedRetry);
           setIsSubmitting(false);
           return;
         }
       }
 
       if (!verificationValue) {
-        setCaptchaError("reCAPTCHA verification failed. Please try again.");
+        setCaptchaError(t.contact.captchaFailed);
         setIsSubmitting(false);
         return;
       }
@@ -186,14 +188,14 @@ const ContactForm = memo(() => {
       }, 5000);
     } catch (error: unknown) {
       if (error instanceof Error) {
-        setCaptchaError(`Error: ${error.message}`);
+        setCaptchaError(`${t.contact.errorPrefix} ${error.message}`);
       } else {
-        setCaptchaError("An unknown error occurred. Please try again later.");
+        setCaptchaError(t.contact.unknownError);
       }
     } finally {
       setIsSubmitting(false);
     }
-  }, [validateForm, formData, isMobile, captchaValue]);
+  }, [validateForm, formData, isMobile, captchaValue, t]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -270,13 +272,13 @@ const ContactForm = memo(() => {
           className={styles.contactOutline1}
           style={{ y: isMobile ? 0 : smoothContactOutline1Y, opacity: 0.08 }}
         >
-          COMMS_RELAY
+          {t.contact.outline1}
         </motion.div>
         <motion.div
           className={styles.contactOutline2}
           style={{ y: isMobile ? 0 : smoothContactOutline2Y, opacity: 0.05 }}
         >
-          SIGNAL_READY
+          {t.contact.outline2}
         </motion.div>
       </div>
       <motion.div
@@ -287,17 +289,17 @@ const ContactForm = memo(() => {
           className={styles.contact_section_header}
           style={{ y: isMobile ? 0 : smoothTitleY, opacity: isMobile ? 1 : smoothTitleOpacity }}
         >
-          <div className={styles.section_kicker}>CONTACT_RESOURCES_V1.0</div>
+          <div className={styles.section_kicker}>{t.contact.kicker}</div>
           <h2 className={styles.section_title}>
             <SplitInline
               segments={[
-                { words: ["CONTACT_"] },
-                { words: ["TERMINAL"], className: styles.section_accent },
+                { words: [t.contact.titleStart] },
+                { words: [t.contact.titleAccent], className: styles.section_accent },
               ]}
               delayChildren={0.06}
             />
           </h2>
-          <div className={styles.section_path}>PATH: /USER/FERNANDO/TRANSMISSIONS</div>
+          <div className={styles.section_path}>{t.contact.path}</div>
         </motion.header>
 
         <div className={styles.terminal_topbar}>
@@ -306,7 +308,7 @@ const ContactForm = memo(() => {
             <div className={styles.dot_yellow} />
             <div className={styles.dot_green} />
           </div>
-          <h2 className={styles.terminal_title}>Terminal — v2.4.0-contact</h2>
+          <h2 className={styles.terminal_title}>{t.contact.terminalTitle}</h2>
         </div>
 
         <motion.div
@@ -326,19 +328,19 @@ const ContactForm = memo(() => {
             <div className={styles.terminal_infobar}>
               <div className={styles.infobar_left}>
                 <span className={styles.pulse_dot} aria-hidden="true" />
-                <span className={styles.infobar_text}>CONNECTION_STABLE</span>
+                <span className={styles.infobar_text}>{t.contact.connection}</span>
               </div>
               <div className={styles.infobar_right}>
-                <span className={styles.infobar_k}>ENC_TYPE:</span> AES-256-GCM
+                <span className={styles.infobar_k}>{t.contact.encType}</span> AES-256-GCM
               </div>
-              <div className={styles.infobar_ready}>READY_FOR_INPUT</div>
+              <div className={styles.infobar_ready}>{t.contact.ready}</div>
             </div>
 
             <div className={styles.terminal_grid}>
               <div className={styles.terminal_inputs_col}>
                 <motion.div className={styles.terminal_field} variants={itemVariants}>
                   <label className={styles.terminal_label} htmlFor="name">
-                    01. USER_NAME
+                    {t.contact.nameLabel}
                   </label>
                   <input
                     type="text"
@@ -346,7 +348,7 @@ const ContactForm = memo(() => {
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="ENTER_IDENTITY"
+                    placeholder={t.contact.namePlaceholder}
                     className={`${styles.terminal_input} ${errors.name ? styles.terminal_error_input : ""}`}
                   />
                   {errors.name && <span className={styles.error_message}>{errors.name}</span>}
@@ -354,7 +356,7 @@ const ContactForm = memo(() => {
 
                 <motion.div className={styles.terminal_field} variants={itemVariants}>
                   <label className={styles.terminal_label} htmlFor="email">
-                    02. USER_EMAIL
+                    {t.contact.emailLabel}
                   </label>
                   <input
                     type="email"
@@ -362,7 +364,7 @@ const ContactForm = memo(() => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="ENTER_COMMS_ENDPOINT"
+                    placeholder={t.contact.emailPlaceholder}
                     className={`${styles.terminal_input} ${errors.email ? styles.terminal_error_input : ""}`}
                   />
                   {errors.email && <span className={styles.error_message}>{errors.email}</span>}
@@ -372,14 +374,14 @@ const ContactForm = memo(() => {
               <div className={styles.terminal_textarea_col}>
                 <motion.div className={styles.terminal_field} variants={itemVariants}>
                   <label className={styles.terminal_label} htmlFor="message">
-                    03. INITIALIZE_BRIEF
+                    {t.contact.messageLabel}
                   </label>
                   <textarea
                     id="message"
                     name="message"
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="SYSTEM_AWAITING_DATA..."
+                    placeholder={t.contact.messagePlaceholder}
                     rows={5}
                     className={`${styles.terminal_textarea} ${errors.message ? styles.terminal_error_input : ""}`}
                   />
@@ -391,15 +393,15 @@ const ContactForm = memo(() => {
             <div className={styles.terminal_execute_row}>
               <div className={styles.terminal_status}>
                 <div className={styles.terminal_prompt}>
-                  <span className={styles.prompt_root}>ROOT@MEDICENFERPY:~#</span>
+                  <span className={styles.prompt_root}>{t.contact.prompt}</span>
                   <span className={styles.prompt_cursor} aria-hidden="true" />
                 </div>
                 <div className={styles.status_text}>
                   {isSubmitting
-                    ? "EXECUTE_RUNNING..."
+                    ? t.contact.statusRunning
                     : isSubmitted
-                      ? "TRANSMISSION_CONFIRMED"
-                      : "Awaiting Command Execute..."}
+                      ? t.contact.statusConfirmed
+                      : t.contact.statusIdle}
                 </div>
               </div>
 
@@ -425,7 +427,7 @@ const ContactForm = memo(() => {
                       }}
                     />
                     <motion.div className={styles.sending_text}>
-                      <span>Sending</span>
+                      <span>{t.contact.sending}</span>
                       <motion.span
                         className={styles.loading_dot}
                         initial={{ opacity: 0, y: 0 }}
@@ -453,7 +455,7 @@ const ContactForm = memo(() => {
                     </motion.div>
                   </motion.div>
                 ) : (
-                  "EXECUTE_SEND"
+                  t.contact.send
                 )}
               </motion.button>
             </div>
@@ -511,7 +513,7 @@ const ContactForm = memo(() => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.28, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      Thank you! Your message has been sent successfully.
+                      {t.contact.success}
                     </motion.p>
                   </div>
                 </motion.div>
@@ -524,7 +526,7 @@ const ContactForm = memo(() => {
           className={styles.terminal_footer}
           style={{ y: isMobile ? 0 : smoothFooterLineY }}
         >
-          END_OF_TRANSMISSION // {currentYear}
+          {t.contact.endOfTransmission} {currentYear}
         </motion.div>
       </motion.div>
     </section>

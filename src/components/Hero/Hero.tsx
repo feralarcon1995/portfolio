@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useRef } from 'react'
 import { motion, useTransform } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
 import styles from './hero.module.scss'
@@ -9,8 +9,10 @@ import LinkedinIcon from '@/icons/LinkedinIcon'
 import XIcon from '@/icons/XIcon'
 import GithubIcon from '@/icons/GithubIcon'
 import Link from 'next/link'
+import { useT } from '@/i18n'
 
 const Hero = () => {
+  const t = useT()
   const heroRef = useRef<HTMLElement>(null)
   const { elementProgressMotion, lenis } = useLenisScroll(heroRef as React.RefObject<HTMLElement>)
 
@@ -18,10 +20,7 @@ const Hero = () => {
   const bgY = useTransform(elementProgressMotion, [0, 1], [0, -80])
   const arrowOpacity = useTransform(elementProgressMotion, [0, 0.6], [1, 0])
 
-  const circularText = useMemo(
-    () => ' LET\'S TALK * CONTACT *  GET IN TOUCH *',
-    [],
-  )
+  const circularText = t.hero.badge
 
   const goContact = useCallback(() => {
     if (typeof window === 'undefined') return
@@ -49,7 +48,7 @@ const Hero = () => {
         <div className={styles.heroText}>
           <div className={styles.label}>
             <SplitLines
-              lines={[{ text: 'SYSTEM_INIT_SUCCESS // 2020' }]}
+              lines={[{ text: t.hero.label }]}
               stagger={0.028}
               delayChildren={0.05}
             />
@@ -59,8 +58,8 @@ const Hero = () => {
             <SplitLines
               rootBlock
               lines={[
-                { text: 'LOOKING FOR A' },
-                { text: 'WEB SOLUTION?', className: styles.titleAccent },
+                { text: t.hero.titleLine1 },
+                { text: t.hero.titleLine2, className: styles.titleAccent },
               ]}
               stagger={0.055}
               delayChildren={0.12}
@@ -73,7 +72,7 @@ const Hero = () => {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.65, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
           >
-            Engineering immersive digital architectures where performance meets editorial aesthetic. Crafting the next generation of visual experiences.
+            {t.hero.subtitle}
           </motion.p>
 
           <motion.div
@@ -99,7 +98,7 @@ const Hero = () => {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.74, ease: [0.22, 1, 0.36, 1] }}
           >
-            let&apos;s make this crazy idea come true, together working as a team.
+            {t.hero.note}
           </motion.p>
         </div>
 
@@ -107,7 +106,7 @@ const Hero = () => {
           type="button"
           className={styles.badge}
           onClick={goContact}
-          aria-label="Ir a Contact"
+          aria-label={t.hero.goContact}
         >
           <div className={styles.badgeSpin} aria-hidden="true">
             <svg viewBox="0 0 100 100" className={styles.badgeSvg}>
@@ -130,7 +129,7 @@ const Hero = () => {
         </motion.button>
 
         <motion.div className={styles.arrowPrompt} style={{ opacity: arrowOpacity }}>
-          <span>Scroll</span>
+          <span>{t.hero.scroll}</span>
           <ArrowDown size={18} />
         </motion.div>
       </div>
