@@ -12,21 +12,11 @@ export function wirePointerFx(gsap: GsapApi["gsap"], root: Document | HTMLElemen
   root.querySelectorAll<HTMLElement>("[data-fx='tilt']").forEach((el) => {
     const inner = el.querySelector<HTMLElement>("[data-fx-inner]");
     if (!inner) return;
-    const text = el.dataset.fxLabel;
-    const label = document.createElement("span");
-    label.textContent = text ?? "";
-    if (!text) label.style.display = "none";
-    label.setAttribute("aria-hidden", "true");
-    label.className = "fx-tilt-label";
-    el.appendChild(label);
-    gsap.set(label, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
     gsap.set(inner, { transformPerspective: 900 });
     const ix = gsap.quickTo(inner, "x", { duration: 0.6, ease: "power3" });
     const iy = gsap.quickTo(inner, "y", { duration: 0.6, ease: "power3" });
     const rx = gsap.quickTo(inner, "rotationX", { duration: 0.6, ease: "power3" });
     const ry = gsap.quickTo(inner, "rotationY", { duration: 0.6, ease: "power3" });
-    const lx = gsap.quickTo(label, "x", { duration: 0.35, ease: "power3" });
-    const ly = gsap.quickTo(label, "y", { duration: 0.35, ease: "power3" });
     const move = (event: PointerEvent) => {
       const r = el.getBoundingClientRect();
       const nx = (event.clientX - r.left) / r.width - 0.5;
@@ -35,26 +25,17 @@ export function wirePointerFx(gsap: GsapApi["gsap"], root: Document | HTMLElemen
       iy(ny * -16);
       ry(nx * 6);
       rx(ny * -6);
-      lx(event.clientX - r.left);
-      ly(event.clientY - r.top);
     };
-    const enter = (event: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      gsap.set(label, { x: event.clientX - r.left, y: event.clientY - r.top });
-      gsap.to(label, { scale: 1, opacity: 1, duration: 0.45, ease: "expo.out" });
-    };
+    // The pointer label is the global <Cursor /> (data-cursor-label on the element): one label system only.
     const leave = () => {
       ix(0);
       iy(0);
       rx(0);
       ry(0);
-      gsap.to(label, { scale: 0, opacity: 0, duration: 0.3, ease: "power2.in" });
     };
-    listen(el, "pointerenter", enter);
     listen(el, "pointermove", move);
     listen(el, "pointerleave", leave);
     cleanups.push(() => {
-      label.remove();
       gsap.set(inner, { clearProps: "x,y,rotationX,rotationY,transformPerspective" });
     });
     cleanups.push(() => window.removeEventListener("blur", leave));

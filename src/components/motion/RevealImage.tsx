@@ -74,7 +74,8 @@ export default function RevealImage({
       ref={ref}
       className={`${styles.frame} ${className}`}
       data-fx={tilt ? 'tilt' : undefined}
-      data-fx-label={tilt ? tiltLabel : undefined}
+      data-cursor={tilt && tiltLabel ? '' : undefined}
+      data-cursor-label={tilt ? tiltLabel : undefined}
     >
       <div data-reveal-photo className={`${styles.photo} ${parallax ? styles.photoParallax : ''}`}>
         <div data-reveal-inner data-fx-inner={tilt ? '' : undefined} className={styles.inner}>

@@ -42,6 +42,8 @@ export default function Cursor() {
       };
 
       const onMove = (event: PointerEvent) => {
+        lastX = event.clientX;
+        lastY = event.clientY;
         if (!shown) {
           gsap.set([dot, ring], { x: event.clientX, y: event.clientY });
           show();
@@ -52,8 +54,9 @@ export default function Cursor() {
         ringY(event.clientY);
       };
 
-      const onOver = (event: PointerEvent) => {
-        const origin = event.target as Element | null;
+      let lastX = -1;
+      let lastY = -1;
+      const apply = (origin: Element | null) => {
         const target = origin?.closest<HTMLElement>(HOVERABLE);
         const text = target?.dataset.cursorLabel;
         if (label) label.textContent = text ?? '';
@@ -73,15 +76,30 @@ export default function Cursor() {
         });
         gsap.to(dot, { scale: target ? 0.4 : 1, duration: 0.3, overwrite: 'auto' });
       };
+      const onOver = (event: PointerEvent) => apply(event.target as Element | null);
+
+      // Content moving under a still pointer (pinned horizontal track, smooth scroll) fires no pointer events:
+      // re-hit-test at the last pointer position so the label always matches what is actually under the cursor.
+      let rehit = 0;
+      const onScroll = () => {
+        if (rehit || lastX < 0) return;
+        rehit = requestAnimationFrame(() => {
+          rehit = 0;
+          apply(document.elementFromPoint(lastX, lastY));
+        });
+      };
 
       document.addEventListener('pointermove', onMove);
       document.addEventListener('pointerover', onOver);
+      window.addEventListener('scroll', onScroll, { passive: true });
       document.documentElement.addEventListener('pointerleave', hide);
       window.addEventListener('blur', hide);
 
       return () => {
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerover', onOver);
+        window.removeEventListener('scroll', onScroll);
+        cancelAnimationFrame(rehit);
         document.documentElement.removeEventListener('pointerleave', hide);
         window.removeEventListener('blur', hide);
         document.documentElement.classList.remove('has-custom-cursor');

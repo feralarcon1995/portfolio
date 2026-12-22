@@ -248,6 +248,8 @@ export default function Projects({ projects }: { projects: Project[] }) {
                 <Link
                   href={`/projects/${project.id}`}
                   className={styles.link}
+                  data-cursor
+                  data-cursor-label={t.projects.view}
                   onFocus={(event) => onCardFocus(index, event)}
                 >
                   <RevealImage from="bottom" tilt tiltLabel={t.projects.view} className={styles.media}>
