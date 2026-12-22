@@ -1,11 +1,14 @@
-// Contact: red band, huge "Get in / touch", cream underline inputs, paper-plane send state.
-// Contrast rule: cream text on red is always >= 1.2rem and semibold.
+// Contact: ink band (cream on ink = 14:1), huge "Get in / touch", boxed inputs on a lifted panel, paper-plane send state.
+// Red is kept for accents only (never text on ink: 2.8:1).
 .container {
   --on: var(--paper);
+  --field-bg: rgba(242, 229, 191, 0.07);
+  --field-border: rgba(242, 229, 191, 0.7);
+  --danger: #ff8f80;
 
   position: relative;
   overflow: clip;
-  background: var(--red);
+  background: var(--ink);
   color: var(--on);
 }
 
@@ -34,8 +37,8 @@
 .rule {
   display: block;
   width: 100%;
-  height: 1px;
-  background: var(--on);
+  height: 3px;
+  background: var(--red);
 }
 
 .title {
@@ -56,6 +59,7 @@
 .lineOutline {
   color: transparent;
   -webkit-text-stroke: 2px var(--on);
+  paint-order: stroke fill;
 }
 
 .grid {
@@ -173,6 +177,10 @@
 
 .form {
   position: relative;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 2px solid var(--field-border);
+  border-radius: 1.25rem;
+  background: var(--field-bg);
 }
 
 .fields {
@@ -205,27 +213,28 @@
 
 .input {
   width: 100%;
-  min-height: 3.25rem;
-  padding: 0.4rem 0 0.65rem;
-  border: 0;
-  border-bottom: 1px solid var(--on);
-  border-radius: 0;
-  background: transparent;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--field-border);
+  border-radius: 0.75rem;
+  background: rgba(242, 229, 191, 0.1);
   color: var(--on);
   font-family: var(--font-body);
-  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
-  font-weight: 500;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  font-weight: 600;
   line-height: 1.25;
   outline: none;
   transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
 
   &::placeholder {
-    color: color-mix(in srgb, var(--on) 88%, transparent);
+    color: color-mix(in srgb, var(--on) 72%, transparent);
     font-weight: 400;
   }
 
   &:focus-visible {
-    box-shadow: 0 2px 0 0 var(--on);
+    border-color: var(--on);
+    background: rgba(242, 229, 191, 0.16);
+    box-shadow: 0 0 0 3px var(--red);
   }
 
   &:disabled {
@@ -239,8 +248,8 @@
 }
 
 .invalid {
-  border-bottom-width: 3px;
-  border-bottom-style: dashed;
+  border-color: var(--danger);
+  border-style: dashed;
 }
 
 .error {
@@ -248,7 +257,8 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font-size: 1.2rem;
+  color: var(--danger);
+  font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.3;
 
@@ -260,8 +270,8 @@
     width: 1.4rem;
     height: 1.4rem;
     border-radius: 50%;
-    background: var(--on);
-    color: var(--red);
+    background: var(--danger);
+    color: var(--ink);
     font-size: 0.9rem;
     font-weight: 900;
   }
@@ -276,9 +286,10 @@
 
 .stage .submit {
   min-height: 3.75rem;
-  padding: 0 2.5rem;
-  border-color: var(--on);
-  font-size: 0.85rem;
+  padding: 0 2.75rem;
+  border: 2px solid var(--on);
+  font-size: 0.95rem;
+  box-shadow: 0 0 0 4px var(--red);
 }
 
 .status {
@@ -361,7 +372,7 @@
   &:hover,
   &:focus-visible {
     background: var(--on);
-    color: var(--red);
+    color: var(--ink);
   }
 }
 

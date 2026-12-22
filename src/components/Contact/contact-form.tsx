@@ -231,7 +231,7 @@ const ContactForm = memo(() => {
     `${base} ${errors[field] ? styles.invalid : ""}`;
 
   return (
-    <section className={styles.container} id="contact" data-bg="red">
+    <section className={styles.container} id="contact" data-bg="ink">
       <div className={styles.inner}>
         <div className={styles.header}>
           <span className={styles.index}>{t.contact.kicker}</span>
