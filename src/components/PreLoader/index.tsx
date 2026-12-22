@@ -7,29 +7,13 @@ import Shape from '@/components/motion/Shape'
 import { useT } from '@/i18n/client'
 import styles from './preloader.module.scss'
 
-const SEEN_KEY = 'portfolio:preloader-seen'
 const FAILSAFE_MS = 4500
-
-function wasSeen(): boolean {
-  try {
-    return window.sessionStorage.getItem(SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function markSeen(): void {
-  try {
-    window.sessionStorage.setItem(SEEN_KEY, '1')
-  } catch {
-    /* storage unavailable: the preloader simply plays again next visit */
-  }
-}
 
 /**
  * Cream intro screen: red counter 0 -> 100, then a circular "window" opens over the page.
- * Plays once per browser session; skipped under reduced motion. Always ends by firing the
- * preloader signals so the hero never waits forever.
+ * Plays on every full page load (PreLoaderGate skips it on client-side navigations);
+ * skipped under reduced motion. Always ends by firing the preloader signals so the hero
+ * never waits forever.
  */
 export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: () => void }) {
   const t = useT()
@@ -49,13 +33,12 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
       if (finished) return
       finished = true
       lockScroll(false)
-      markSeen()
       markPreloaderDone()
       scheduleRefresh(0)
       completeRef.current?.()
     }
 
-    if (prefersReducedMotion() || wasSeen()) {
+    if (prefersReducedMotion()) {
       finish()
       return
     }

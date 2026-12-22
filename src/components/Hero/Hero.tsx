@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { ArrowDown } from 'lucide-react'
 import Link from '@/components/LocaleLink/LocaleLink'
 import MagneticButton from '@/components/motion/MagneticButton'
@@ -9,7 +9,7 @@ import LinkedinIcon from '@/icons/LinkedinIcon'
 import XIcon from '@/icons/XIcon'
 import GithubIcon from '@/icons/GithubIcon'
 import { useT } from '@/i18n/client'
-import { EASE_OUT, MQ, getLenis } from '@/lib/motion/motion'
+import { EASE_OUT, MQ, getLenis, scheduleRefresh } from '@/lib/motion/motion'
 import { onPreloaderReveal } from '@/lib/motion/preloader-signal'
 import { FINE_POINTER } from '@/lib/motion/pointer-fx'
 import { useGsap } from '@/lib/motion/use-gsap'
@@ -39,6 +39,32 @@ export default function Hero() {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
   const badgePathId = `badge-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const wmBoxRef = useRef<HTMLDivElement>(null)
+  const wmTextRef = useRef<HTMLSpanElement>(null)
+
+  // Fit the MEDICENFERPY wordmark exactly to its container width (Monument Extended is very wide,
+  // so a fixed vw size overflows on some viewports). Re-fits on resize and once fonts are loaded.
+  useEffect(() => {
+    const box = wmBoxRef.current
+    const text = wmTextRef.current
+    if (!box || !text) return
+
+    const BASE = 100
+    const fit = () => {
+      text.style.fontSize = `${BASE}px`
+      const natural = text.scrollWidth
+      const available = box.clientWidth
+      if (!natural || !available) return
+      text.style.fontSize = `${(BASE * available) / natural}px`
+      scheduleRefresh()
+    }
+
+    fit()
+    document.fonts?.ready.then(fit).catch(() => {})
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [])
 
   const goContact = () => {
     const el = document.getElementById('contact')
@@ -143,7 +169,7 @@ export default function Hero() {
       if (wordmark) {
         tl.to(
           wordmark,
-          { y: () => scope.clientHeight / 2 - centerWithin(wordmark, scope), scale: 1.06, duration: 0.9, ease: 'power2.inOut' },
+          { y: () => scope.clientHeight / 2 - centerWithin(wordmark, scope), duration: 0.9, ease: 'power2.inOut' },
           0.1,
         )
       }
@@ -278,8 +304,8 @@ export default function Hero() {
             </span>
           </div>
           <div data-hero-wordmark className={styles.wordmark} aria-hidden="true">
-            <div className={styles.wmMask}>
-              <span data-hero-wm className={styles.wmText}>
+            <div ref={wmBoxRef} className={styles.wmMask}>
+              <span ref={wmTextRef} data-hero-wm className={styles.wmText}>
                 MEDICENFERPY
               </span>
             </div>

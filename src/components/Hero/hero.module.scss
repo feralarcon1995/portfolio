@@ -250,6 +250,7 @@
 }
 
 .wmMask {
+  width: 100%;
   overflow: hidden;
   padding: 0.04em 0 0.1em;
 }
@@ -257,7 +258,8 @@
 .wmText {
   display: block;
   font-family: var(--font-monument);
-  font-size: clamp(1.75rem, 8.4vw, 11rem);
+  // SSR/no-JS fallback; Hero.tsx fits the exact size to the container at runtime.
+  font-size: clamp(1.5rem, 6.4vw, 8.5rem);
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.04em;
