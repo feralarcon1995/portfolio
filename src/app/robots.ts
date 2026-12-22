@@ -1,9 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { buildRobots } from '@/lib/robots';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: '*', allow: '/' },
-    sitemap: `${getSiteUrl()}/sitemap.xml`,
-  };
+  return buildRobots(getSiteUrl());
 }

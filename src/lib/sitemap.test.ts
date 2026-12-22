@@ -51,4 +51,15 @@ describe('sitemap builder', () => {
     expect(es?.lastModified).toBe('2026-01-01T00:00:00.000Z');
     expect(routes.find((r) => r.url === 'https://example.com')?.priority).toBe(1);
   });
+
+  it('attaches images only to paths that have them', () => {
+    const routes = buildSitemapRoutes({
+      ...input,
+      imagesByPath: { '/projects/alpha': ['https://example.com/a.png'] },
+    });
+    expect(routes.find((r) => r.url === 'https://example.com/es/projects/alpha')?.images).toEqual([
+      'https://example.com/a.png',
+    ]);
+    expect(routes.find((r) => r.url === 'https://example.com')).not.toHaveProperty('images');
+  });
 });

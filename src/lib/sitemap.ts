@@ -5,6 +5,8 @@ export type SitemapInput = {
   lastmod: string;
   projectIds: string[];
   journalSlugs: string[];
+  /** Absolute image URLs per locale-free path, listed as `<image:image>` entries. */
+  imagesByPath?: Record<string, string[]>;
 };
 
 export type SitemapEntry = {
@@ -47,6 +49,7 @@ export type SitemapRoute = {
   changeFrequency: 'monthly';
   priority: number;
   alternates: { languages: Record<string, string> };
+  images?: string[];
 };
 
 export function buildSitemapRoutes(input: SitemapInput): SitemapRoute[] {
@@ -61,5 +64,6 @@ export function buildSitemapRoutes(input: SitemapInput): SitemapRoute[] {
         'x-default': urlFor(input.base, DEFAULT_LOCALE, entry.path),
       },
     },
+    ...(input.imagesByPath?.[entry.path]?.length ? { images: input.imagesByPath[entry.path] } : {}),
   }));
 }
