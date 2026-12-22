@@ -3,17 +3,17 @@
 import { useEffect, useRef } from 'react'
 import { EASE_IN_OUT, EASE_OUT, getGsap, lockScroll, prefersReducedMotion, scheduleRefresh } from '@/lib/motion/motion'
 import { markPreloaderDone, markPreloaderReveal } from '@/lib/motion/preloader-signal'
-import Shape from '@/components/motion/Shape'
 import { useT } from '@/i18n/client'
 import styles from './preloader.module.scss'
 
 const FAILSAFE_MS = 4500
 
 /**
- * Cream intro screen: red counter 0 -> 100, then a circular "window" opens over the page.
- * Plays on every full page load (PreLoaderGate skips it on client-side navigations);
- * skipped under reduced motion. Always ends by firing the preloader signals so the hero
- * never waits forever.
+ * Cream intro, one continuous ~2s choreography: a ring + plus mark is stroke-drawn while the label
+ * and a red counter run alongside; then the ring itself becomes the window (CSS mask scaled by --s)
+ * that grows to cover the viewport and reveals the page. Plays on every full page load
+ * (PreLoaderGate skips client-side navigations); skipped under reduced motion. Always ends by firing
+ * the preloader signals so the hero never waits forever.
  */
 export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: () => void }) {
   const t = useT()
@@ -51,36 +51,40 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
 
     getGsap().then(({ gsap }) => {
       const root = rootRef.current
-      if (cancelled || !root) return
+      const mark = root?.querySelector<SVGSVGElement>('[data-pl-mark]')
+      if (cancelled || !root || !mark) return
 
       const ctx = gsap.context(() => {
         const count = root.querySelector<HTMLElement>('[data-pl-count]')
-        const bar = root.querySelector<HTMLElement>('[data-pl-bar]')
         const progress = { value: 0 }
 
-        gsap.set('[data-pl-in]', { opacity: 0, yPercent: 40 })
-        gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' })
+        // The ring bounds define the window: scale it until its edge clears the farthest viewport corner.
+        const rect = mark.getBoundingClientRect()
+        const coverScale = (Math.hypot(window.innerWidth, window.innerHeight) / rect.width) * 1.06
 
         gsap
           .timeline({ onComplete: finish })
-          .to('[data-pl-in]', { opacity: 1, yPercent: 0, duration: 0.8, ease: EASE_OUT, stagger: 0.08 }, 0)
+          .fromTo('[data-pl-ring]', { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' }, 0.05)
+          .fromTo('[data-pl-plus]', { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 0.3)
+          .fromTo('[data-pl-label]', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: EASE_OUT }, 0.2)
+          .fromTo('[data-pl-counter]', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE_OUT }, 0.05)
           .to(
             progress,
             {
               value: 100,
-              duration: 1.7,
+              duration: 0.95,
               ease: 'power2.inOut',
               onUpdate: () => {
                 if (count) count.textContent = String(Math.round(progress.value)).padStart(2, '0')
-                if (bar) gsap.set(bar, { scaleX: progress.value / 100 })
               },
             },
-            0.1,
+            0.05,
           )
-          .to('[data-pl-spin]', { rotation: 360, duration: 3, ease: 'none' }, 0)
-          .to('[data-pl-in]', { opacity: 0, yPercent: -30, duration: 0.45, ease: 'power2.in', stagger: 0.04 }, 1.95)
-          .add(markPreloaderReveal, 2.3)
-          .to(root, { '--r': 150, duration: 1.15, ease: EASE_IN_OUT }, 2.2)
+          .to('[data-pl-label], [data-pl-counter]', { opacity: 0, y: -10, duration: 0.3, ease: 'power1.in' }, 0.9)
+          .to('[data-pl-plus]', { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.9)
+          .add(markPreloaderReveal, 1)
+          .to(root, { '--s': coverScale, duration: 1, ease: EASE_IN_OUT }, 1)
+          .to(mark, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 1.6)
       }, root)
 
       revert = () => ctx.revert()
@@ -94,8 +98,6 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
     }
   }, [])
 
-  const year = new Date().getFullYear()
-
   return (
     <div ref={rootRef} data-preloader className={styles.root} aria-hidden="true">
       <noscript>
@@ -103,41 +105,43 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
       </noscript>
       <div className={styles.mask} />
 
-      <div className={styles.content}>
-        <div className={styles.top}>
-          <span data-pl-in className={styles.brand}>
-            MEDICENFERPY
-          </span>
-          <span data-pl-in className={styles.status}>
-            {t.preloader.initializing}
-          </span>
-        </div>
+      <div className={styles.stage}>
+        <svg data-pl-mark viewBox="0 0 100 100" className={styles.mark} focusable="false">
+          <circle
+            data-pl-ring
+            cx="50"
+            cy="50"
+            r="50"
+            pathLength={1000}
+            fill="none"
+            stroke="var(--red, #c8291d)"
+            strokeWidth={3}
+            strokeDasharray="1000"
+            strokeDashoffset="1000"
+            vectorEffect="non-scaling-stroke"
+            transform="rotate(-90 50 50)"
+          />
+          <path
+            data-pl-plus
+            d="M50 30V70M30 50H70"
+            pathLength={1000}
+            fill="none"
+            stroke="var(--ink, #1a1110)"
+            strokeWidth={3}
+            strokeDasharray="1000"
+            strokeDashoffset="1000"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </div>
 
-        <div data-pl-in className={styles.shapes}>
-          <Shape kind="plus" size="clamp(2rem, 6vw, 4.5rem)" className={styles.shapeInk} />
-          <span data-pl-spin className={styles.spin}>
-            <Shape kind="ring" size="clamp(2rem, 6vw, 4.5rem)" className={styles.shapeRed} />
-          </span>
-          <Shape kind="half-circle" size="clamp(2rem, 6vw, 4.5rem)" className={styles.shapeInk} />
-        </div>
+      <p data-pl-label className={styles.label}>
+        {t.preloader.brand}
+      </p>
 
-        <div className={styles.bottom}>
-          <div data-pl-in className={styles.counter}>
-            <span data-pl-count>00</span>
-            <span className={styles.percent}>%</span>
-          </div>
-          <div className={styles.meta}>
-            <div data-pl-in className={styles.rule}>
-              <span data-pl-bar className={styles.bar} />
-            </div>
-            <div data-pl-in className={styles.footnote}>
-              <span>{t.preloader.brand}</span>
-              <span>
-                &copy;{year} {t.preloader.copy}
-              </span>
-            </div>
-          </div>
-        </div>
+      <div data-pl-counter className={styles.counter}>
+        <span data-pl-count>00</span>
+        <span className={styles.percent}>%</span>
       </div>
     </div>
   )

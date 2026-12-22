@@ -291,7 +291,7 @@
 .shapeCircle {
   top: calc(var(--nav) + 3.5rem);
   right: var(--gutter);
-  width: clamp(3.25rem, 8vw, 8.5rem);
+  width: clamp(5rem, 14vw, 15rem);
   aspect-ratio: 1;
   color: var(--red);
 }

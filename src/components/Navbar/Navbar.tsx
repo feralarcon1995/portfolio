@@ -32,7 +32,9 @@ export default function Navbar() {
       let failsafe = 0
       if (bar) {
         gsap.set(bar, { yPercent: -100, opacity: 0 })
-        const play = () => gsap.to(bar, { yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out', overwrite: true })
+        // Chrome joins ~0.5s into the hero intro (which starts at the same reveal signal).
+        const play = () =>
+          gsap.to(bar, { yPercent: 0, opacity: 1, duration: 1, delay: 0.5, ease: 'expo.out', overwrite: true })
         failsafe = window.setTimeout(play, 3600)
         unsubscribe = onPreloaderReveal(play)
       }
@@ -70,7 +72,7 @@ export default function Navbar() {
   return (
     <>
       <header ref={headerRef} className={`${styles.header} ${hidden && !open ? styles.hidden : ''}`}>
-        <nav data-nav-bar className={styles.bar} aria-label={t.nav.primary}>
+        <nav data-nav-bar data-intro-chrome className={styles.bar} aria-label={t.nav.primary}>
           <Link href="/" className={styles.logo} aria-label={t.nav.home}>
             <Shape kind="circle" size="0.7em" className={styles.logoDot} />
             <span>MEDICENFERPY</span>
