@@ -5,6 +5,7 @@ import '@/styles/globals.css';
 import Navbar from '@/components/Navbar/Navbar';
 import Cursor from '@/components/motion/Cursor';
 import PageBackground from '@/components/motion/PageBackground';
+import PageTransitionOverlay from '@/components/PageTransition/PageTransitionOverlay';
 import PreLoaderGate from '@/components/PreLoader/PreLoaderGate';
 import ActiveSectionSync from '@/components/ActiveSection/ActiveSectionSync';
 import { SmoothScrollProvider } from '@/components/SmoothScroll/SmoothScrollProvider';
@@ -115,6 +116,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             <PageBackground />
             <Navbar />
             <main>{children}</main>
+            <PageTransitionOverlay />
           </SmoothScrollProvider>
         </I18nProvider>
       </body>

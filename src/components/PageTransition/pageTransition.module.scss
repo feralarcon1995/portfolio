@@ -1,0 +1,36 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.col {
+  flex: 1 1 0;
+  height: 100%;
+  // Overlap by a hair so no sub-pixel seams show between columns.
+  margin-right: -1px;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.ink {
+  background: var(--ink);
+}
+
+.red {
+  background: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    display: none;
+  }
+}

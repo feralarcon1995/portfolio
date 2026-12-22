@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale } from '@/i18n/client'
 import { localizePath, stripLocalePrefix } from '@/lib/i18n/locale'
 import { getLenis } from '@/lib/motion/motion'
+import { runTransition } from '@/lib/motion/page-transition'
 
 export type NavItem = { key: 'about' | 'journal' | 'work' | 'contact'; href: string }
 
@@ -48,13 +49,17 @@ export function useNavigateTo(): (path: string) => void {
           goHash(path)
           return
         }
+        // The transition scrolls to the hash once home has mounted; without it, wait for the route manually.
+        const home = localizePath('/', locale)
+        if (runTransition(() => router.push(home), { hash: path })) return
         // App Router `push` is not a promise: give the home route time to mount, then scroll.
-        router.push(localizePath('/', locale))
+        router.push(home)
         window.setTimeout(() => goHash(path), 500)
         return
       }
 
-      router.push(localizePath(path, locale))
+      const target = localizePath(path, locale)
+      if (!runTransition(() => router.push(target))) router.push(target)
     },
     [router, locale],
   )
