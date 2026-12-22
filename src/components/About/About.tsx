@@ -59,7 +59,7 @@ export default function About() {
   })
 
   return (
-    <>
+    <div id="about-stack" data-curtain-over className={styles.stack}>
       <section id="about" data-bg="paper" className={styles.container}>
         <div ref={ref} className={styles.inner}>
           <div className={styles.header}>
@@ -141,6 +141,6 @@ export default function About() {
       <div data-bg="red" className={styles.band}>
         <Marquee items={tags} label={t.about.marqueeLabel} className={styles.bandMarquee} />
       </div>
-    </>
+    </div>
   )
 }

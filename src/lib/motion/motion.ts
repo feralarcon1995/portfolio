@@ -76,3 +76,14 @@ export function lockScroll(locked: boolean): void {
   if (locked) lenisInstance.stop();
   else lenisInstance.start();
 }
+
+/** Document-space top of an element, ignoring transforms (offsetTop chain), so scroll ranges stay stable while it is animated. */
+export function docTop(el: HTMLElement): number {
+  let y = 0;
+  let node: HTMLElement | null = el;
+  while (node) {
+    y += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return y;
+}

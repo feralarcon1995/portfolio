@@ -7,6 +7,7 @@ import Projects from '@/components/Projects/Projects';
 import ZoomParallax from '@/components/ZoomParallax/ZoomParallax';
 import ContactForm from '@/components/Contact/contact-form';
 import Footer from '@/components/Footer/Footer';
+import Curtains, { type CurtainPair } from '@/components/motion/Curtains';
 import { projectData } from '@/data/projectsData';
 import { journalExperiences } from '@/data/journalExperiences';
 import { getDictionary } from '@/i18n';
@@ -19,6 +20,11 @@ import { buildHomeGraph } from '@/lib/structured-data';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 export const dynamicParams = false;
+
+const HOME_CURTAINS: CurtainPair[] = [
+  { under: '#hero', over: '#about-stack' },
+  { under: '#about-stack', over: '#experiencie' },
+];
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -53,6 +59,7 @@ export default async function HomePage({ params }: Props) {
   return (
     <>
       <JsonLd data={graph} />
+      <Curtains pairs={HOME_CURTAINS} />
       <Hero />
       <About />
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />

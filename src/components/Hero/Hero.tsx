@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef } from 'react'
+import { useId, useRef } from 'react'
 import { ArrowDown } from 'lucide-react'
 import Link from '@/components/LocaleLink/LocaleLink'
 import MagneticButton from '@/components/motion/MagneticButton'
@@ -9,9 +9,10 @@ import LinkedinIcon from '@/icons/LinkedinIcon'
 import XIcon from '@/icons/XIcon'
 import GithubIcon from '@/icons/GithubIcon'
 import { useT } from '@/i18n/client'
-import { EASE_IN_OUT, EASE_OUT, MQ, getLenis, scheduleRefresh } from '@/lib/motion/motion'
+import { EASE_IN_OUT, EASE_OUT, MQ, docTop, getLenis, scheduleRefresh } from '@/lib/motion/motion'
 import { onPreloaderReveal } from '@/lib/motion/preloader-signal'
 import { FINE_POINTER } from '@/lib/motion/pointer-fx'
+import { useFitText } from '@/hooks/useFitText'
 import { useGsap } from '@/lib/motion/use-gsap'
 import styles from './hero.module.scss'
 
@@ -24,47 +25,19 @@ const SHAPES: HeroShape[] = [
   { kind: 'ring', className: styles.shapeRing, depth: 1.2, spin: 45 },
 ]
 
-/** Distance from the top of `root` to the vertical center of `el`, ignoring transforms. */
-function centerWithin(el: HTMLElement, root: HTMLElement): number {
-  let y = el.offsetHeight / 2
-  let node: HTMLElement | null = el
-  while (node && node !== root) {
-    y += node.offsetTop
-    node = node.offsetParent as HTMLElement | null
-  }
-  return y
-}
-
 export default function Hero() {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
   const badgePathId = `badge-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const wmBoxRef = useRef<HTMLDivElement>(null)
-  const wmTextRef = useRef<HTMLSpanElement>(null)
+  const wmTrackRef = useRef<HTMLDivElement>(null)
 
-  // Fit the MEDICENFERPY wordmark exactly to its container width (Monument Extended is very wide,
-  // so a fixed vw size overflows on some viewports). Re-fits on resize and once fonts are loaded.
-  useEffect(() => {
-    const box = wmBoxRef.current
-    const text = wmTextRef.current
-    if (!box || !text) return
-
-    const BASE = 100
-    const fit = () => {
-      text.style.fontSize = `${BASE}px`
-      const natural = text.scrollWidth
-      const available = box.clientWidth
-      if (!natural || !available) return
-      text.style.fontSize = `${(BASE * available) / natural}px`
-      scheduleRefresh()
-    }
-
-    fit()
-    document.fonts?.ready.then(fit).catch(() => {})
-    const ro = new ResizeObserver(fit)
-    ro.observe(box)
-    return () => ro.disconnect()
-  }, [])
+  // Fit the MEDICENFERPY wordmark exactly to its container (Monument Extended is very wide, so a fixed vw size
+  // overflows on some viewports). The track holds two copies for the scroll-out drift; one copy is measured.
+  useFitText(wmBoxRef, wmTrackRef, {
+    measure: () => wmTrackRef.current?.firstElementChild as HTMLElement | null,
+    onFit: () => scheduleRefresh(),
+  })
 
   const goContact = () => {
     const el = document.getElementById('contact')
@@ -143,48 +116,37 @@ export default function Hero() {
       }
     })
 
-    // Desktop: pinned scrub. Title clips away while the MEDICENFERPY wordmark scales to the center.
+    // Tablet/desktop scroll-out (no pin): the next section curtains over the hero (see <Curtains />) while the title
+    // lines rise at different speeds, the wordmark drifts sideways like a slow marquee and the disc grows and drifts.
     mm.add(MQ.desktop, () => {
-      const wordmark = scope.querySelector<HTMLElement>('[data-hero-wordmark]')
+      const lines = gsap.utils.toArray<HTMLElement>('[data-hero-line]').map((el) => el.parentElement as HTMLElement)
+      const track = scope.querySelector<HTMLElement>('[data-hero-wm]')
       const shapes = gsap.utils.toArray<HTMLElement>('[data-hero-shape]')
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: scope,
-          start: 'top top',
-          end: '+=125%',
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
+          start: () => docTop(scope),
+          end: () => docTop(scope) + scope.offsetHeight,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       })
 
-      tl.fromTo(
-        '[data-hero-title]',
-        { yPercent: 0, clipPath: 'inset(-30% -5% -30% -5%)' },
-        { yPercent: -45, clipPath: 'inset(-30% -5% 130% -5%)', duration: 0.35, ease: 'power2.in' },
-        0.02,
-      )
-        .to('[data-hero-out]', { opacity: 0, y: -40, duration: 0.25, stagger: 0.03 }, 0)
-        .to('[data-hero-badge-out]', { opacity: 0, scale: 0.7, duration: 0.25 }, 0)
+      lines.forEach((line, i) => tl.to(line, { y: -(190 - i * 110), duration: 1 }, 0))
+      tl.to('[data-hero-out]', { opacity: 0, y: -40, duration: 0.4, stagger: 0.04 }, 0)
+        .to('[data-hero-badge-out]', { opacity: 0, scale: 0.7, duration: 0.4 }, 0)
 
-      if (wordmark) {
-        tl.to(
-          wordmark,
-          { y: () => scope.clientHeight / 2 - centerWithin(wordmark, scope), duration: 0.9, ease: 'power2.inOut' },
-          0.1,
-        )
+      if (track) {
+        tl.to(track, { x: () => -(track.firstElementChild as HTMLElement).offsetWidth * 0.55, duration: 1 }, 0)
       }
 
-      shapes.forEach((el) => {
+      shapes.forEach((el, i) => {
         const depth = Number(el.dataset.depth ?? 1)
         const spin = Number(el.dataset.spin ?? 0)
-        tl.to(el, { y: -depth * 220, rotation: spin, duration: 1 }, 0)
+        if (i === 0) tl.to(el, { scale: 1.9, x: -60, y: 110, duration: 1 }, 0)
+        else tl.to(el, { y: -depth * 160, rotation: spin, duration: 1 }, 0)
       })
-
-      tl.to({}, { duration: 0.15 })
 
       return () => {
         tl.scrollTrigger?.kill()
@@ -206,7 +168,7 @@ export default function Hero() {
   })
 
   return (
-    <section ref={ref} data-hero data-bg="paper" className={styles.hero}>
+    <section ref={ref} id="hero" data-hero data-bg="paper" className={styles.hero}>
       <div className={styles.shapes} aria-hidden="true">
         {SHAPES.map((shape) => (
           <span
@@ -312,9 +274,10 @@ export default function Hero() {
           </div>
           <div data-hero-wordmark className={styles.wordmark} aria-hidden="true">
             <div ref={wmBoxRef} className={styles.wmMask}>
-              <span ref={wmTextRef} data-hero-wm className={styles.wmText}>
-                MEDICENFERPY
-              </span>
+              <div ref={wmTrackRef} data-hero-wm className={styles.wmTrack}>
+                <span className={styles.wmText}>MEDICENFERPY</span>
+                <span className={styles.wmText}>MEDICENFERPY</span>
+              </div>
             </div>
           </div>
         </div>

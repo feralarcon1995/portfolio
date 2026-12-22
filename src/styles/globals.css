@@ -81,7 +81,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Section tones: text color follows the section background (see <PageBackground />). */
+/* Section tones: text color follows the section background (each section paints its own background). */
 [data-bg='paper'],
 [data-bg='paper-2'] {
   color: var(--ink);
@@ -200,9 +200,21 @@ html.has-custom-cursor * {
   cursor: none !important;
 }
 
-/* Sections let <PageBackground /> paint the body while it is active. */
-.bg-driven [data-bg]:not([data-hero]):not(footer) {
-  background-color: transparent;
+/* ---- Curtain stacking (see <Curtains />): the next section slides over the previous one ---- */
+[data-curtain-over] {
+  position: relative;
+  border-top-left-radius: clamp(1rem, 2.5vw, 2rem);
+  border-top-right-radius: clamp(1rem, 2.5vw, 2rem);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.curtain-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---- Reduced motion ---- */

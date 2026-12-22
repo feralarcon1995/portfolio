@@ -1,4 +1,10 @@
 // About: cream Swiss grid, numbered facts, tag list, tinted portrait, then a red marquee band.
+// The stack wrapper is the curtain that slides over the hero and is itself covered by the journal.
+.stack {
+  background: var(--paper);
+  overflow: clip;
+}
+
 .container {
   position: relative;
   background: var(--paper);
