@@ -4,6 +4,7 @@ import Hero from '@/components/Hero/Hero';
 import About from '@/components/About/About';
 import Experiencie from '@/components/Experiencie/Experiencie';
 import Projects from '@/components/Projects/Projects';
+import ZoomParallax from '@/components/ZoomParallax/ZoomParallax';
 import ContactForm from '@/components/Contact/contact-form';
 import Footer from '@/components/Footer/Footer';
 import { projectData } from '@/data/projectsData';
@@ -37,12 +38,16 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  const projects = localizeProjects(projectData, locale);
+  const covers = projects.flatMap((project) => (project.images[0] ? [project.images[0].src] : [])).slice(0, 7);
+
   return (
     <>
       <Hero />
       <About />
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />
-      <Projects projects={localizeProjects(projectData, locale)} />
+      <ZoomParallax images={covers} />
+      <Projects projects={projects} />
       <ContactForm />
       <Footer />
     </>
