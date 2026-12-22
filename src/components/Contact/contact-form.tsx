@@ -3,10 +3,10 @@
 import React, { useRef, useState, useCallback, memo, useEffect } from "react";
 import { motion, AnimatePresence, useSpring, useTransform, useMotionValueEvent } from "framer-motion";
 import styles from "./contact-form.module.scss";
-import emailjs from "@emailjs/browser";
-import ReCAPTCHA from "react-google-recaptcha";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { getTurnstileSiteKey } from "@/lib/contact/turnstile";
 
-const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
+const TURNSTILE_SITE_KEY = getTurnstileSiteKey();
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 import { SplitInline } from "@/components/SplitWordsReveal/SplitWordsReveal";
 import { useT } from "@/i18n/client";
@@ -29,8 +29,9 @@ const ContactForm = memo(() => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [captchaError, setCaptchaError] = useState<string>("");
   const [captchaValue, setCaptchaValue] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const recaptchaRef = useRef<ReCAPTCHA>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const { elementProgressMotion } = useLenisScroll(sectionRef as unknown as React.RefObject<HTMLElement>);
   const [isMobile, setIsMobile] = useState(() => {
@@ -134,63 +135,49 @@ const ContactForm = memo(() => {
     setIsSubmitting(true);
 
     try {
-      let verificationValue;
-
-      if (!RECAPTCHA_SITE_KEY) {
-        if (process.env.NODE_ENV === "production") {
-          setCaptchaError(t.contact.captchaFailed);
-          setIsSubmitting(false);
-          return;
-        }
-        verificationValue = "dev-no-captcha";
-      } else if (isMobile) {
-        verificationValue = captchaValue || recaptchaRef.current?.getValue();
-
-        if (!verificationValue) {
-          setCaptchaError(t.contact.captchaCheck);
-          setIsSubmitting(false);
-          return;
-        }
-      } else {
-        try {
-          verificationValue = await recaptchaRef.current?.executeAsync();
-        } catch (error) {
-          setCaptchaError(t.contact.captchaFailedRetry);
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      if (!verificationValue) {
+      if (!TURNSTILE_SITE_KEY) {
         setCaptchaError(t.contact.captchaFailed);
-        setIsSubmitting(false);
         return;
       }
 
-      if (!formRef.current) {
-        setIsSubmitting(false);
+      let token = captchaValue;
+      if (!token) {
+        try {
+          token = (await turnstileRef.current?.getResponsePromise()) ?? null;
+        } catch {
+          setCaptchaError(t.contact.captchaFailedRetry);
+          return;
+        }
+      }
+
+      if (!token) {
+        setCaptchaError(isMobile ? t.contact.captchaCheck : t.contact.captchaFailed);
         return;
       }
 
-      const templateParams = {
-        name: formData.name,
-        email: formData.email,
-        message: formData.message,
-        "g-recaptcha-response": verificationValue
-      };
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          token,
+          website: honeypot,
+        }),
+      });
 
-
-      await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "",
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "",
-        templateParams,
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || ""
-      );
+      if (!response.ok) {
+        setCaptchaError(
+          response.status === 403
+            ? t.contact.captchaFailed
+            : `${t.contact.errorPrefix} ${response.status}`
+        );
+        return;
+      }
 
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
-      setCaptchaValue(null);
-      recaptchaRef.current?.reset();
 
       setTimeout(() => {
         setIsSubmitted(false);
@@ -202,9 +189,12 @@ const ContactForm = memo(() => {
         setCaptchaError(t.contact.unknownError);
       }
     } finally {
+      // Turnstile tokens are single-use: always request a fresh one.
+      setCaptchaValue(null);
+      turnstileRef.current?.reset();
       setIsSubmitting(false);
     }
-  }, [validateForm, formData, isMobile, captchaValue, t]);
+  }, [validateForm, formData, isMobile, captchaValue, honeypot, t]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -399,6 +389,17 @@ const ContactForm = memo(() => {
               </div>
             </div>
 
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+            />
+
             <div className={styles.terminal_execute_row}>
               <div className={styles.terminal_status}>
                 <div className={styles.terminal_prompt}>
@@ -470,13 +471,14 @@ const ContactForm = memo(() => {
             </div>
 
             <div className={styles.recaptcha_container}>
-              {RECAPTCHA_SITE_KEY && (
-                <ReCAPTCHA
-                  ref={recaptchaRef}
-                  sitekey={RECAPTCHA_SITE_KEY}
-                  size={isMobile ? "compact" : "invisible"}
-                  badge="bottomright"
-                  onChange={handleCaptchaChange}
+              {TURNSTILE_SITE_KEY && (
+                <Turnstile
+                  ref={turnstileRef}
+                  siteKey={TURNSTILE_SITE_KEY}
+                  onSuccess={handleCaptchaChange}
+                  onExpire={() => setCaptchaValue(null)}
+                  onError={() => setCaptchaValue(null)}
+                  options={{ appearance: "interaction-only", size: isMobile ? "compact" : "normal" }}
                 />
               )}
             </div>
