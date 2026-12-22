@@ -102,6 +102,9 @@ export const en = {
     swipeHorizontal: 'Swipe left/right to navigate testimonials',
     swipeVertical: 'Swipe up/down to navigate testimonials',
     logoAlt: '{company} logo',
+    readEntry: 'Read entry',
+    location: 'Location',
+    entriesLabel: 'Work history',
   },
   projects: {
     bgWord: 'WORKS',
@@ -112,6 +115,11 @@ export const en = {
     count: '{n} projects',
     role: 'Role',
     year: 'Year',
+    view: 'View',
+    filterLabel: 'Filter projects by category',
+    filterAll: 'All',
+    progressLabel: 'Scroll progress',
+    listLabel: 'Selected projects',
   },
   contact: {
     outline1: 'Let\'s talk',
@@ -147,6 +155,10 @@ export const en = {
     unknownError: 'An unknown error occurred. Please try again later.',
     errorPrefix: 'Error:',
     endOfTransmission: 'Thanks for reading',
+    socialsTitle: 'Elsewhere',
+    sendAnother: 'Send another message',
+    errorSummary: 'Please fix the highlighted fields.',
+    formLabel: 'Contact form',
   },
   footer: {
     outline1: 'Fernando Alarcón',
@@ -160,6 +172,9 @@ export const en = {
     rights: 'medicenferpy. All rights reserved.',
     endOfTransmission: 'Thanks for reading',
     backToTop: 'Back to top',
+    location: 'Location',
+    localTime: 'Local time',
+    badgeText: "Available for work · Let's talk · ",
   },
   journalPage: {
     back: '← Back to journal',

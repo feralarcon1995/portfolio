@@ -103,6 +103,9 @@ export const es: Dictionary = {
     swipeHorizontal: 'Deslizá a izquierda/derecha para navegar los testimonios',
     swipeVertical: 'Deslizá hacia arriba/abajo para navegar los testimonios',
     logoAlt: 'Logo de {company}',
+    readEntry: 'Leer entrada',
+    location: 'Ubicación',
+    entriesLabel: 'Trayectoria laboral',
   },
   projects: {
     bgWord: 'TRABAJOS',
@@ -113,6 +116,11 @@ export const es: Dictionary = {
     count: '{n} proyectos',
     role: 'Rol',
     year: 'Año',
+    view: 'Ver',
+    filterLabel: 'Filtrar proyectos por categoría',
+    filterAll: 'Todos',
+    progressLabel: 'Progreso del scroll',
+    listLabel: 'Proyectos selectos',
   },
   contact: {
     outline1: 'Hablemos',
@@ -148,6 +156,10 @@ export const es: Dictionary = {
     unknownError: 'Ocurrió un error desconocido. Intentá de nuevo más tarde.',
     errorPrefix: 'Error:',
     endOfTransmission: 'Gracias por leer',
+    socialsTitle: 'En otros lados',
+    sendAnother: 'Enviar otro mensaje',
+    errorSummary: 'Revisá los campos marcados.',
+    formLabel: 'Formulario de contacto',
   },
   footer: {
     outline1: 'Fernando Alarcón',
@@ -161,6 +173,9 @@ export const es: Dictionary = {
     rights: 'medicenferpy. Todos los derechos reservados.',
     endOfTransmission: 'Gracias por leer',
     backToTop: 'Volver arriba',
+    location: 'Ubicación',
+    localTime: 'Hora local',
+    badgeText: 'Disponible para trabajar · Hablemos · ',
   },
   journalPage: {
     back: '← Volver al journal',
