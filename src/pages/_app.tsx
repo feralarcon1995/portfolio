@@ -4,7 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import '@/styles/globals.css';
 import PreLoader from '@/components/PreLoader';
 
-function MyApp({ Component, pageProps }: AppProps): JSX.Element {
+function MyApp({ Component, pageProps }: AppProps): React.JSX.Element {
   const [showPreloader, setShowPreloader] = useState<boolean>(true);
 
   const handleLoadingComplete = (): void => {

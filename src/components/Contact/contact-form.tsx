@@ -502,8 +502,7 @@ const ContactForm = memo(() => {
                           strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          initial={{ pathLength: 0 }}
-                          animate={{ pathLength: 1 }}
+                          {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 } } as object)}
                           transition={{ duration: 0.45, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
                         />
                       </svg>

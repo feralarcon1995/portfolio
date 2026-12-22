@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useMotionValue } from 'framer-motion';
 import { useSmoothScroll } from '@/components/SmoothScroll/SmoothScrollProvider';
 
-export const useLenisScroll = (targetRef: React.RefObject<HTMLElement>) => {
+export const useLenisScroll = (targetRef: React.RefObject<HTMLElement | null>) => {
   const { lenis } = useSmoothScroll();
   const elementProgressMotion = useMotionValue(0);
 

@@ -3,6 +3,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  transpilePackages: ['framer-motion'],
   i18n: {
     locales: ['en', 'es'],
     defaultLocale: 'en',

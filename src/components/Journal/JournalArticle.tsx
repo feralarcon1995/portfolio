@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion, type MotionStyle } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
 import Footer from '@/components/Footer/Footer'
 import { useSmoothScroll } from '@/components/SmoothScroll/SmoothScrollProvider'
@@ -281,7 +281,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
                 style={
                   {
                     ['--card-accent' as string]: tm.color,
-                  } as CSSProperties
+                  } as unknown as MotionStyle
                 }
                 variants={staggerItem}
               >
