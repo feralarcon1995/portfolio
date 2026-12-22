@@ -55,7 +55,7 @@ function personNode(siteUrl: string, person: PersonInput): Node {
     '@id': personId(siteUrl),
     name: PERSON_NAME,
     alternateName: 'medicenferpy',
-    jobTitle: 'Frontend & Fullstack Developer',
+    jobTitle: 'Frontend Engineer',
     email: person.email,
     url: `${siteUrl}/`,
     image: `${siteUrl}/images/me.png`,

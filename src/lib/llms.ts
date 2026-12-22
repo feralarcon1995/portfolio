@@ -14,7 +14,7 @@ export function buildLlmsTxt({ siteUrl, email, projects, experiences }: LlmsInpu
   const lines = [
     '# Fernando Alarcon',
     '',
-    '> Frontend and Fullstack Developer based in Buenos Aires, Argentina (born 1995). Builds fast, accessible web products with React, Next.js, TypeScript and AWS serverless. Also known online as medicenferpy.',
+    '> Frontend Engineer based in Buenos Aires, Argentina (born 1995). Builds fast, accessible web products with React, Next.js, TypeScript and AWS serverless. Also known online as medicenferpy.',
     '',
     'This is the personal portfolio of Fernando Alarcon. Content is available in English and Spanish (`/es`).',
     '',

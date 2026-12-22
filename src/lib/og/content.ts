@@ -16,8 +16,8 @@ export type OgInput =
   | { kind: 'journal'; locale: Locale; title: string; company: string; date: string };
 
 const COPY: Record<Locale, { portfolio: string; role: string; journal: string }> = {
-  en: { portfolio: 'Portfolio', role: 'Frontend & Fullstack Developer — Buenos Aires, Argentina', journal: 'Journal' },
-  es: { portfolio: 'Portfolio', role: 'Desarrollador Frontend y Fullstack — Buenos Aires, Argentina', journal: 'Bitácora' },
+  en: { portfolio: 'Portfolio', role: 'Frontend Engineer — Buenos Aires, Argentina', journal: 'Journal' },
+  es: { portfolio: 'Portfolio', role: 'Frontend Engineer — Buenos Aires, Argentina', journal: 'Bitácora' },
 };
 
 /** Cuts on a word boundary and appends an ellipsis; the result never exceeds `max` characters. */
