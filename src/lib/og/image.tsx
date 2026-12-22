@@ -18,10 +18,50 @@ function loadFonts() {
   return fontsPromise;
 }
 
-/** 1200x630 brand card: cream background, ink type, red disc accent. */
-export async function renderOgImage(input: OgInput): Promise<ImageResponse> {
+/** Captured screenshot (scripts/capture-og.mjs) as a data URL, or null when this page has none yet. */
+async function loadCapture(locale: string, slug: string): Promise<string | null> {
+  try {
+    const file = await readFile(path.join(process.cwd(), 'public', 'og', locale, `${slug}.jpg`));
+    return `data:image/jpeg;base64,${file.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 1200x630 share image. With a captured screenshot: a cream frame around the real page plus a name/title strip.
+ * Without one (or when the capture is missing): the generated brand card (cream, ink type, red disc).
+ */
+export async function renderOgImage(input: OgInput, slug?: string): Promise<ImageResponse> {
   const content = buildOgContent(input);
   const [monument, founders] = await loadFonts();
+  const capture = slug ? await loadCapture(input.locale, slug) : null;
+  if (capture) {
+    return new ImageResponse(
+      (
+        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: CREAM, padding: 24, fontFamily: 'Founders' }}>
+          <div style={{ display: 'flex', flex: 1, position: 'relative', overflow: 'hidden', borderRadius: 18, border: `3px solid ${INK}` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={capture} alt="" width={1146} height={500} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 66, color: INK, fontSize: 26 }}>
+            <div style={{ display: 'flex', alignItems: 'center', letterSpacing: 1 }}>
+              <div style={{ width: 18, height: 18, borderRadius: 9999, background: RED, marginRight: 14, display: 'flex' }} />
+              Fernando Alarcon — Frontend Engineer
+            </div>
+            <div style={{ display: 'flex', fontFamily: 'Monument', fontSize: 28, textTransform: 'uppercase' }}>{content.title}</div>
+          </div>
+        </div>
+      ),
+      {
+        ...OG_SIZE,
+        fonts: [
+          { name: 'Monument', data: monument, weight: 700, style: 'normal' },
+          { name: 'Founders', data: founders, weight: 600, style: 'normal' },
+        ],
+      },
+    );
+  }
   const titleSize = content.title.length > 28 ? 64 : content.title.length > 16 ? 84 : 104;
 
   return new ImageResponse(
