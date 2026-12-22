@@ -17,7 +17,7 @@ export type PageMetaInput = {
 };
 
 export const TWITTER_HANDLE = '@medicenferpy';
-export const AUTHOR_NAME = 'Fernando Alarcón';
+export const AUTHOR_NAME = 'Fernando Alarcon';
 export const TITLE_SUFFIX = ` — ${AUTHOR_NAME}`;
 
 export function absoluteUrl(siteUrl: string, locale: Locale, path: string): string {

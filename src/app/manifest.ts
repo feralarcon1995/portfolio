@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Fernando Alarcón — Frontend & Fullstack Developer',
-    short_name: 'Fernando Alarcón',
-    description: 'Portfolio of Fernando Alarcón, frontend and fullstack developer based in Buenos Aires, Argentina.',
+    name: 'Fernando Alarcon — Frontend & Fullstack Developer',
+    short_name: 'Fernando Alarcon',
+    description: 'Portfolio of Fernando Alarcon, frontend and fullstack developer based in Buenos Aires, Argentina.',
     start_url: '/',
     display: 'standalone',
     background_color: '#F2E5BF',

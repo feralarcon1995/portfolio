@@ -1,7 +1,7 @@
 import { LOCALES, type Locale } from '@/lib/i18n/locale';
 import { absoluteUrl } from '@/lib/seo';
 
-export const PERSON_NAME = 'Fernando Alarcón';
+export const PERSON_NAME = 'Fernando Alarcon';
 export const SOCIAL_PROFILES = [
   'https://github.com/feralarcon1995',
   'https://www.linkedin.com/in/feralarcon1995',

@@ -5,7 +5,7 @@ import { renderOgImage } from '@/lib/og/image';
 import { LOCALES, isLocale } from '@/lib/i18n/locale';
 import { localizeJournal } from '@/lib/i18n/localize';
 
-export const alt = 'Fernando Alarcón — professional experience';
+export const alt = 'Fernando Alarcon — professional experience';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 

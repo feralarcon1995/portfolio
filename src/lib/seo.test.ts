@@ -16,7 +16,7 @@ describe('buildPageMetadata', () => {
   });
 
   it('suffixes the title and sets description', () => {
-    expect(meta.title).toEqual({ absolute: 'Alpha — Fernando Alarcón' });
+    expect(meta.title).toEqual({ absolute: 'Alpha — Fernando Alarcon' });
     expect(meta.description).toBe('Desc');
   });
 
@@ -33,7 +33,7 @@ describe('buildPageMetadata', () => {
     expect(meta.openGraph).toMatchObject({
       type: 'article',
       url: 'https://example.com/es/projects/alpha',
-      title: 'Alpha — Fernando Alarcón',
+      title: 'Alpha — Fernando Alarcon',
       locale: 'es_AR',
       alternateLocale: ['en_US'],
       images: [`${base}/img.png`],

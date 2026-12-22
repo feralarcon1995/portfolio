@@ -11,7 +11,7 @@ const out = buildLlmsTxt({
 describe('buildLlmsTxt', () => {
   it('follows the llmstxt.org shape: H1, blockquote summary, H2 sections with link lists', () => {
     const lines = out.split('\n');
-    expect(lines[0]).toBe('# Fernando Alarcón');
+    expect(lines[0]).toBe('# Fernando Alarcon');
     expect(lines[2].startsWith('> ')).toBe(true);
     expect(out).toContain('## Projects');
     expect(out).toContain('- [Alpha](https://example.com/projects/alpha): First app (Web, 2025)');

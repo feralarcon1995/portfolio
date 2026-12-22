@@ -1,14 +1,14 @@
 /** UI strings (English is the source of truth: `es` must match this shape). */
 export const en = {
   meta: {
-    siteName: 'Fernando Alarcón | Creative Developer',
+    siteName: 'Fernando Alarcon | Creative Developer',
     defaultDescription:
-      "Fernando Alarcón's Portfolio – Frontend Web Developer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.",
+      "Fernando Alarcon's Portfolio – Frontend Web Developer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.",
     homeTitle: 'Frontend & Fullstack Developer',
     homeDescription:
-      "Fernando Alarcón's portfolio, a frontend and full stack developer specialized in React, Next.js, TypeScript, and high-performance web experiences.",
+      "Fernando Alarcon's portfolio, a frontend and full stack developer specialized in React, Next.js, TypeScript, and high-performance web experiences.",
     keywords:
-      'web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcón, creative developer',
+      'web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcon, creative developer',
     language: 'English',
     ogLocale: 'en_US',
     breadcrumbHome: 'Home',
@@ -48,7 +48,7 @@ export const en = {
     process3Value: 'Connected',
     initializing: 'Loading',
     enter: 'Enter',
-    brand: 'Fernando Alarcón — Portfolio',
+    brand: 'Fernando Alarcon — Portfolio',
     copy: 'medicenferpy',
   },
   hero: {
@@ -161,7 +161,7 @@ export const en = {
     formLabel: 'Contact form',
   },
   footer: {
-    outline1: 'Fernando Alarcón',
+    outline1: 'Fernando Alarcon',
     outline2: 'Buenos Aires',
     brandSub: 'Fullstack developer & visual logic engineering.',
     connect: 'Connect',

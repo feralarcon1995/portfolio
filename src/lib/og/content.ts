@@ -33,7 +33,7 @@ export function buildOgContent(input: OgInput): OgContent {
   const copy = COPY[input.locale];
   switch (input.kind) {
     case 'home':
-      return { eyebrow: copy.portfolio, title: 'Fernando Alarcón', subtitle: copy.role, domain: OG_DOMAIN };
+      return { eyebrow: copy.portfolio, title: 'Fernando Alarcon', subtitle: copy.role, domain: OG_DOMAIN };
     case 'project':
       return {
         eyebrow: truncate(input.category, 40),

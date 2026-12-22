@@ -3,7 +3,7 @@ import { OG_SIZE } from '@/lib/og/content';
 import { renderOgImage } from '@/lib/og/image';
 import { LOCALES, isLocale } from '@/lib/i18n/locale';
 
-export const alt = 'Fernando Alarcón — Frontend & Fullstack Developer, Buenos Aires';
+export const alt = 'Fernando Alarcon — Frontend & Fullstack Developer, Buenos Aires';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 

@@ -12,11 +12,11 @@ const firstSentence = (text: string) => (text.match(/^.*?[.!?](?=\s|$)/)?.[0] ??
 /** llms.txt (https://llmstxt.org): a concise, link-first summary of the site for LLM crawlers. */
 export function buildLlmsTxt({ siteUrl, email, projects, experiences }: LlmsInput): string {
   const lines = [
-    '# Fernando Alarcón',
+    '# Fernando Alarcon',
     '',
     '> Frontend and Fullstack Developer based in Buenos Aires, Argentina (born 1995). Builds fast, accessible web products with React, Next.js, TypeScript and AWS serverless. Also known online as medicenferpy.',
     '',
-    'This is the personal portfolio of Fernando Alarcón. Content is available in English and Spanish (`/es`).',
+    'This is the personal portfolio of Fernando Alarcon. Content is available in English and Spanish (`/es`).',
     '',
     '## About',
     '',

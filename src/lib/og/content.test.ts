@@ -15,7 +15,7 @@ describe('buildOgContent', () => {
   it('builds locale-specific home copy', () => {
     const en = buildOgContent({ kind: 'home', locale: 'en' });
     const es = buildOgContent({ kind: 'home', locale: 'es' });
-    expect(en.title).toBe('Fernando Alarcón');
+    expect(en.title).toBe('Fernando Alarcon');
     expect(en.eyebrow).toBe('Portfolio');
     expect(en.subtitle).toBe('Frontend & Fullstack Developer — Buenos Aires, Argentina');
     expect(es.subtitle).toBe('Desarrollador Frontend y Fullstack — Buenos Aires, Argentina');

@@ -49,7 +49,7 @@ describe('buildHomeGraph', () => {
     const p = find(graph, 'Person')!;
     expect(p).toMatchObject({
       '@id': 'https://example.com/#person',
-      name: 'Fernando Alarcón',
+      name: 'Fernando Alarcon',
       alternateName: 'medicenferpy',
       email: 'me@example.com',
       address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },

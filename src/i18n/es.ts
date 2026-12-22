@@ -2,14 +2,14 @@ import type { Dictionary } from './en';
 
 export const es: Dictionary = {
   meta: {
-    siteName: 'Fernando Alarcón | Desarrollador Creativo',
+    siteName: 'Fernando Alarcon | Desarrollador Creativo',
     defaultDescription:
-      'Portfolio de Fernando Alarcón – Desarrollador Web Frontend especializado en construir interfaces dinámicas y responsivas con React, Next.js y frameworks modernos de JavaScript.',
+      'Portfolio de Fernando Alarcon – Desarrollador Web Frontend especializado en construir interfaces dinámicas y responsivas con React, Next.js y frameworks modernos de JavaScript.',
     homeTitle: 'Desarrollador Frontend y Fullstack',
     homeDescription:
-      'Portfolio de Fernando Alarcón, desarrollador frontend y full stack especializado en React, Next.js, TypeScript y experiencias web de alto rendimiento.',
+      'Portfolio de Fernando Alarcon, desarrollador frontend y full stack especializado en React, Next.js, TypeScript y experiencias web de alto rendimiento.',
     keywords:
-      'desarrollo web, desarrollador frontend, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcón, desarrollador creativo',
+      'desarrollo web, desarrollador frontend, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcon, desarrollador creativo',
     language: 'Spanish',
     ogLocale: 'es_AR',
     breadcrumbHome: 'Inicio',
@@ -49,7 +49,7 @@ export const es: Dictionary = {
     process3Value: 'Conectado',
     initializing: 'Cargando',
     enter: 'Entrar',
-    brand: 'Fernando Alarcón — Portfolio',
+    brand: 'Fernando Alarcon — Portfolio',
     copy: 'medicenferpy',
   },
   hero: {
@@ -162,7 +162,7 @@ export const es: Dictionary = {
     formLabel: 'Formulario de contacto',
   },
   footer: {
-    outline1: 'Fernando Alarcón',
+    outline1: 'Fernando Alarcon',
     outline2: 'Buenos Aires',
     brandSub: 'Desarrollador fullstack e ingeniería de lógica visual.',
     connect: 'Conectar',
