@@ -5,6 +5,8 @@ import { motion, AnimatePresence, useSpring, useTransform, useMotionValueEvent }
 import styles from "./contact-form.module.scss";
 import emailjs from "@emailjs/browser";
 import ReCAPTCHA from "react-google-recaptcha";
+
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 import { SplitInline } from "@/components/SplitWordsReveal/SplitWordsReveal";
 import { useT } from "@/i18n";
@@ -134,7 +136,14 @@ const ContactForm = memo(() => {
     try {
       let verificationValue;
 
-      if (isMobile) {
+      if (!RECAPTCHA_SITE_KEY) {
+        if (process.env.NODE_ENV === "production") {
+          setCaptchaError(t.contact.captchaFailed);
+          setIsSubmitting(false);
+          return;
+        }
+        verificationValue = "dev-no-captcha";
+      } else if (isMobile) {
         verificationValue = captchaValue || recaptchaRef.current?.getValue();
 
         if (!verificationValue) {
@@ -461,13 +470,15 @@ const ContactForm = memo(() => {
             </div>
 
             <div className={styles.recaptcha_container}>
-              <ReCAPTCHA
-                ref={recaptchaRef}
-                sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ""}
-                size={isMobile ? "compact" : "invisible"}
-                badge="bottomright"
-                onChange={handleCaptchaChange}
-              />
+              {RECAPTCHA_SITE_KEY && (
+                <ReCAPTCHA
+                  ref={recaptchaRef}
+                  sitekey={RECAPTCHA_SITE_KEY}
+                  size={isMobile ? "compact" : "invisible"}
+                  badge="bottomright"
+                  onChange={handleCaptchaChange}
+                />
+              )}
             </div>
 
             {captchaError && (
