@@ -7,7 +7,17 @@
   pointer-events: all;
 }
 
+// The cream panel only paints the background; the words live in .stage above it so they can leave the panel.
 .panel {
+  position: absolute;
+  inset: 0;
+  background: var(--paper, #f2e5bf);
+  border-bottom-left-radius: clamp(1.5rem, 5vw, 4rem);
+  border-bottom-right-radius: clamp(1.5rem, 5vw, 4rem);
+  will-change: transform;
+}
+
+.stage {
   position: absolute;
   inset: 0;
   display: flex;
@@ -15,11 +25,13 @@
   align-items: center;
   justify-content: center;
   gap: clamp(0.5rem, 1.6vw, 1.25rem);
-  background: var(--paper, #f2e5bf);
   color: var(--ink, #1a1110);
-  border-bottom-left-radius: clamp(1.5rem, 5vw, 4rem);
-  border-bottom-right-radius: clamp(1.5rem, 5vw, 4rem);
-  will-change: transform;
+  pointer-events: none;
+}
+
+.letters {
+  display: inline-flex;
+  align-items: flex-end;
 }
 
 .hello {
@@ -51,7 +63,8 @@
 .mask {
   display: inline-block;
   overflow: hidden;
-  padding: 0.04em 0.02em 0.14em;
+  // No horizontal/top padding: the letters group must measure exactly like the hero word it flies to.
+  padding: 0 0 0.14em;
   margin-bottom: -0.14em;
 }
 

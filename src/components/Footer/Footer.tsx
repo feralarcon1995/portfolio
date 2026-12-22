@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 import MagneticButton from '@/components/motion/MagneticButton'
 import RollLink from '@/components/motion/RollLink'
+import { useBuenosAiresTime } from '@/hooks/useBuenosAiresTime'
 import { useFitText } from '@/hooks/useFitText'
 import { useT } from '@/i18n/client'
 import { MQ, getLenis } from '@/lib/motion/motion'
@@ -12,25 +13,11 @@ import { CONTACT_MAILTO } from '@/lib/site'
 import styles from './Footer.module.scss'
 
 const WORDMARK = 'MEDICENFERPY'
-const TIME_ZONE = 'America/Argentina/Buenos_Aires'
-
 const connectLinks = [
   { id: 'email', label: 'EMAIL', url: CONTACT_MAILTO },
   { id: 'github', label: 'GITHUB', url: 'https://github.com/feralarcon1995' },
   { id: 'linkedin', label: 'LINKEDIN', url: 'https://www.linkedin.com/in/feralarcon1995/' },
 ]
-
-function useBuenosAiresTime(): string {
-  const [time, setTime] = useState('')
-  useEffect(() => {
-    const formatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE })
-    const tick = () => setTime(formatter.format(new Date()))
-    tick()
-    const id = window.setInterval(tick, 15_000)
-    return () => window.clearInterval(id)
-  }, [])
-  return time
-}
 
 export default function Footer() {
   const t = useT()

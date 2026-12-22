@@ -35,6 +35,23 @@
   text-transform: uppercase;
 }
 
+// The word shared with the preloader: same face, tracking and colour, so the flying word lands without a jump.
+// The preloader hides it (html[data-handoff]) until the flight ends.
+.ferpy {
+  font-family: var(--font-monument);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  text-transform: none;
+  font-size: 1.35em;
+  // A 1em box, like the preloader letters group, so the two rects line up exactly.
+  display: inline-block;
+  line-height: 1;
+}
+
+:global(html[data-handoff='pending']) .ferpy {
+  visibility: hidden;
+}
+
 // ---- Headline (each line fitted to the container width by useFitText) ----
 .title {
   display: flex;
@@ -134,28 +151,54 @@
   text-transform: uppercase;
 }
 
-.now {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  align-items: center;
-  color: var(--ink-soft);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--red);
-  }
+// ---- Intro + facts (calm, Swiss: small caps with hairline separators) ----
+.lead {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.1rem, 3vh, 2rem);
 }
 
-.nowName {
-  font-family: var(--font-monument);
+.intro {
+  max-width: 42rem;
+  margin: 0;
   font-size: var(--fs-base);
-  letter-spacing: -0.03em;
+  font-weight: 300;
+  line-height: 1.45;
+  // Cream halo: stays readable if an image drifts behind.
+  text-shadow: 0 0 0.5em var(--paper), 0 0 0.2em var(--paper);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  text-shadow: 0 0 0.5em var(--paper);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+
+  dt {
+    color: var(--ink-soft);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .actions {
@@ -187,6 +230,24 @@
   svg {
     width: 1.5rem;
     height: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 0;
+  }
+
+  .fact {
+    padding-left: 1rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+
+    &:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
   }
 }
 

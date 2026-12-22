@@ -452,7 +452,7 @@ test('hero: greeting + two-line title, no availability text, no overflow, CTA sc
   expect(errors).toEqual([]);
 });
 
-test('hero trail: ghost pointer spawns images by itself; the mouse spawns more; the caption opens the project', async ({ page, isMobile }) => {
+test('hero trail: ghost pointer spawns images by itself and the mouse spawns more', async ({ page, isMobile }) => {
   await openSettled(page, '/');
   const live = page.locator('#hero [data-trail-item][data-live]');
   // Ghost mode: nobody touches the page, images still appear.
@@ -466,10 +466,62 @@ test('hero trail: ghost pointer spawns images by itself; the mouse spawns more; 
     await expect(live.first()).toBeVisible();
   }
 
-  const caption = page.locator('#hero a[data-cursor]');
-  const href = await caption.getAttribute('href');
-  expect(href).toMatch(/\/projects\//);
-  await caption.click();
-  await page.waitForURL(/\/projects\//, { timeout: 15_000 });
-  await expect(page.locator('main h1').first()).toBeVisible({ timeout: 10_000 });
+  // Trail images are decoration only: no links, hidden from assistive tech, and no rotating "Now:" caption.
+  await expect(page.locator('#hero [data-trail-layer] a')).toHaveCount(0);
+  await expect(page.locator('#hero [data-trail-layer]')).toHaveAttribute('aria-hidden', 'true');
+  expect((await page.locator('#hero').innerText()).toLowerCase()).not.toMatch(/now:|ahora:/);
+});
+
+test('preloader hands the big "Ferpy" over to the hero greeting (lands within 2px)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __flight?: { left: number; top: number; width: number } };
+    const loop = () => {
+      const el = document.querySelector('[data-pl-letters]');
+      if (el) {
+        const r = el.getBoundingClientRect();
+        w.__flight = { left: r.left, top: r.top, width: r.width };
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  await page.goto('/', { waitUntil: 'load' });
+  await waitPreloaderGone(page);
+  await page.waitForTimeout(800);
+  const result = await page.evaluate(() => {
+    const flight = (window as unknown as { __flight?: { left: number; top: number; width: number } }).__flight;
+    const target = document.querySelector('[data-hero-ferpy]')!.getBoundingClientRect();
+    return { flight, target: { left: target.left, top: target.top, width: target.width } };
+  });
+  expect(result.flight, 'the word was seen flying').toBeTruthy();
+  expect(Math.abs(result.flight!.left - result.target.left)).toBeLessThanOrEqual(2);
+  expect(Math.abs(result.flight!.top - result.target.top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(result.flight!.width - result.target.width)).toBeLessThanOrEqual(2);
+  // The hero word is visible again after the handoff.
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-handoff'))).toBe(false);
+  await expect(page.locator('[data-hero-ferpy]')).toBeVisible();
+});
+
+test('hero: intro paragraph and facts row show real data', async ({ page }) => {
+  await openSettled(page, '/');
+  await page.waitForTimeout(1500);
+  const intro = page.locator('#hero p', { hasText: /Banco Comafi/ });
+  await expect(intro).toBeVisible();
+  await expect(intro).toContainText(/Frontend Engineer/);
+  await expect(intro).toContainText(/Fullstack Developer/);
+  const facts = page.locator('#hero dl dd');
+  await expect(facts).toHaveCount(4);
+  const texts = await facts.allInnerTexts();
+  expect(texts[0]).toMatch(/\d+\+ (years|años)/);
+  expect(texts[1]).toMatch(/Buenos Aires/);
+  expect(texts[2]).toMatch(/React/);
+  expect(texts[3]).toMatch(/\d{2}:\d{2}/);
+  // Facts stay inside the viewport on every project size.
+  const inside = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('#hero dl > div')).every((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= -1 && r.right <= window.innerWidth + 1;
+    }),
+  );
+  expect(inside).toBe(true);
 });

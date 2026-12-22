@@ -5,11 +5,11 @@ export const es: Dictionary = {
     siteName: 'Fernando Alarcon | Desarrollador Creativo',
     defaultDescription:
       'Portfolio de Fernando Alarcon – Desarrollador Web Frontend especializado en construir interfaces dinámicas y responsivas con React, Next.js y frameworks modernos de JavaScript.',
-    homeTitle: 'Desarrollador Frontend y Fullstack',
+    homeTitle: 'Frontend Engineer',
     homeDescription:
-      'Portfolio de Fernando Alarcon, desarrollador frontend y full stack especializado en React, Next.js, TypeScript y experiencias web de alto rendimiento.',
+      'Portfolio de Fernando Alarcon, Frontend Engineer especializado en React, Next.js, TypeScript y experiencias web de alto rendimiento.',
     keywords:
-      'desarrollo web, desarrollador frontend, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcon, desarrollador creativo',
+      'desarrollo web, frontend engineer, desarrollador React, NextJS, JavaScript, portfolio, Fernando Alarcon, desarrollador creativo',
     language: 'Spanish',
     ogLocale: 'es_AR',
     breadcrumbHome: 'Inicio',
@@ -41,7 +41,7 @@ export const es: Dictionary = {
     name: 'Fernando Alarcon',
     portfolio: 'Portfolio',
     location: 'Buenos Aires, AR',
-    role: 'Desarrollador Frontend',
+    role: 'Frontend Engineer',
     bootSequence: 'Cargando',
     kernel: 'Portfolio',
     latency: 'Buenos Aires',
@@ -59,10 +59,16 @@ export const es: Dictionary = {
   },
   hero: {
     greeting: 'Hola, me dicen Ferpy.',
-    role: 'Desarrollador frontend — Buenos Aires',
+    role: 'Frontend Engineer — Buenos Aires',
     titleLine1: '¿BUSCÁS UNA',
     titleLine2: 'SOLUCIÓN WEB?',
-    now: 'Ahora:',
+    intro: 'Frontend Engineer en Buenos Aires. Construyo productos web rápidos y accesibles. Hoy, {title} en {company}.',
+    years: '{n}+ años',
+    since: 'Desde {year}',
+    base: 'Buenos Aires, AR',
+    baseLabel: 'Base',
+    stackLabel: 'Stack',
+    localTime: 'Hora local',
     cta: 'Escribime',
   },
   about: {

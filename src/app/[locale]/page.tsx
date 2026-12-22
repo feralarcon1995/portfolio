@@ -54,6 +54,9 @@ export default async function HomePage({ params }: Props) {
   ].filter((item): item is { src: string; id: string; title: string } => Boolean(item.src));
   const covers = projects.flatMap((project) => (project.images[0] ? [project.images[0].src] : [])).slice(0, 7);
 
+  const currentJob = journalExperiences.find((entry) => /currently|present|actual/i.test(entry.date));
+  const current = currentJob ? { title: currentJob.title, company: currentJob.company } : null;
+
   const graph = buildHomeGraph({
     siteUrl: getSiteUrl(),
     locale,
@@ -65,7 +68,7 @@ export default async function HomePage({ params }: Props) {
     <>
       <JsonLd data={graph} />
       <Curtains pairs={HOME_CURTAINS} />
-      <Hero trail={trail} />
+      <Hero trail={trail} current={current} />
       <About />
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />
       <ZoomParallax images={covers} />

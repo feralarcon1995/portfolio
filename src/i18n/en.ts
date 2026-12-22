@@ -3,12 +3,12 @@ export const en = {
   meta: {
     siteName: 'Fernando Alarcon | Creative Developer',
     defaultDescription:
-      "Fernando Alarcon's Portfolio – Frontend Web Developer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.",
-    homeTitle: 'Frontend & Fullstack Developer',
+      "Fernando Alarcon's Portfolio – Frontend Engineer specializing in building dynamic and responsive user interfaces with React, Next.js, and modern JavaScript frameworks.",
+    homeTitle: 'Frontend Engineer',
     homeDescription:
-      "Fernando Alarcon's portfolio, a frontend and full stack developer specialized in React, Next.js, TypeScript, and high-performance web experiences.",
+      "Fernando Alarcon's portfolio, a Frontend Engineer specialized in React, Next.js, TypeScript, and high-performance web experiences.",
     keywords:
-      'web development, frontend developer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcon, creative developer',
+      'web development, frontend engineer, React developer, NextJS, JavaScript, portfolio, Fernando Alarcon, creative developer',
     language: 'English',
     ogLocale: 'en_US',
     breadcrumbHome: 'Home',
@@ -40,7 +40,7 @@ export const en = {
     name: 'Fernando Alarcon',
     portfolio: 'Portfolio',
     location: 'Buenos Aires, AR',
-    role: 'Frontend Developer',
+    role: 'Frontend Engineer',
     bootSequence: 'Loading',
     kernel: 'Portfolio',
     latency: 'Buenos Aires',
@@ -58,10 +58,16 @@ export const en = {
   },
   hero: {
     greeting: 'Hi, they call me Ferpy.',
-    role: 'Frontend developer — Buenos Aires',
+    role: 'Frontend Engineer — Buenos Aires',
     titleLine1: 'LOOKING FOR A',
     titleLine2: 'WEB SOLUTION?',
-    now: 'Now:',
+    intro: 'Frontend Engineer in Buenos Aires building fast, accessible web products. Currently {title} at {company}.',
+    years: '{n}+ years',
+    since: 'Since {year}',
+    base: 'Buenos Aires, AR',
+    baseLabel: 'Based in',
+    stackLabel: 'Stack',
+    localTime: 'Local time',
     cta: "Let's talk",
   },
   about: {

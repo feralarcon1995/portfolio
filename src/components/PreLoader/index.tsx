@@ -31,11 +31,13 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
     let finished = false
     let cancelled = false
     let revert = () => {}
+    let cleanupFlight = () => {}
 
     const finish = () => {
       if (finished) return
       finished = true
       lockScroll(false)
+      document.documentElement.removeAttribute('data-handoff')
       markPreloaderDone()
       scheduleRefresh(0)
       completeRef.current?.()
@@ -49,6 +51,8 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     window.scrollTo(0, 0)
     lockScroll(true)
+    // The hero hides its "Ferpy" until this one has flown there.
+    document.documentElement.setAttribute('data-handoff', 'pending')
     const failsafe = window.setTimeout(finish, FAILSAFE_MS)
 
     const fontsReady = Promise.race([
@@ -65,14 +69,56 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
         gsap.set('[data-pl-dot]', { scale: 0 })
         gsap.set('[data-pl-hello]', { opacity: 0, y: 10 })
 
+        // Enter: greeting, letters rise from their masks, the dot pops in.
         gsap
-          .timeline({ onComplete: finish })
+          .timeline()
           .to('[data-pl-hello]', { opacity: 1, y: 0, duration: 0.5, ease: EASE_OUT }, 0)
           .to('[data-pl-letter]', { yPercent: 0, duration: 0.7, stagger: 0.06, ease: EASE_OUT }, 0.1)
           .to('[data-pl-dot]', { scale: 1, duration: 0.45, ease: 'back.out(3)' }, 0.55)
-          // hold ~250ms, then the panel slides up and the page is revealed
-          .add(markPreloaderReveal, 1.0)
-          .to('[data-pl-panel]', { yPercent: -100, duration: 0.65, ease: EASE_IN_OUT }, 1.0)
+
+        const exit = () => {
+          const word = root.querySelector<HTMLElement>('[data-pl-letters]')
+          const heroWord = document.querySelector<HTMLElement>('[data-hero-ferpy]')
+          const reveal = gsap.timeline()
+          reveal.add(markPreloaderReveal, 0)
+          reveal.to('[data-pl-panel]', { yPercent: -100, duration: 0.7, ease: EASE_IN_OUT }, 0)
+          reveal.to('[data-pl-hello], [data-pl-dot]', { opacity: 0, duration: 0.35, ease: 'power1.out' }, 0)
+
+          if (!word || !heroWord) {
+            reveal.call(finish, undefined, 0.8)
+            return
+          }
+
+          // Shared-element flight: the big word travels to the exact spot (and size) of the hero's "Ferpy".
+          const from = word.getBoundingClientRect()
+          const to = heroWord.getBoundingClientRect()
+          const scale = to.width / from.width
+          gsap.set(word, { transformOrigin: '0 0' })
+          const land = () => {
+            window.removeEventListener('resize', snap)
+            document.documentElement.removeAttribute('data-handoff')
+            finish()
+          }
+          const snap = () => {
+            flight.kill()
+            gsap.set(word, { x: 0, y: 0, scale: 1, opacity: 0 })
+            land()
+          }
+          const flight = gsap.to(word, {
+            x: to.left - from.left,
+            y: to.top - from.top,
+            scale,
+            duration: 0.95,
+            ease: EASE_IN_OUT,
+            onComplete: land,
+          })
+          window.addEventListener('resize', snap)
+          cleanupFlight = () => {
+            window.removeEventListener('resize', snap)
+            flight.kill()
+          }
+        }
+        gsap.delayedCall(1.0, exit)
       }, root)
 
       revert = () => ctx.revert()
@@ -81,7 +127,9 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
     return () => {
       cancelled = true
       window.clearTimeout(failsafe)
+      cleanupFlight()
       revert()
+      document.documentElement.removeAttribute('data-handoff')
       lockScroll(false)
     }
   }, [])
@@ -91,18 +139,21 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
       <noscript>
         <style>{'[data-preloader]{display:none!important}'}</style>
       </noscript>
-      <div data-pl-panel className={styles.panel}>
+      <div data-pl-panel className={styles.panel} />
+      <div className={styles.stage}>
         <p data-pl-hello className={styles.hello}>
           {t.preloader.hello}
         </p>
         <p className={styles.word}>
-          {Array.from(NICKNAME).map((letter, i) => (
-            <span key={i} className={styles.mask}>
-              <span data-pl-letter className={styles.letter}>
-                {letter}
+          <span data-pl-letters className={styles.letters}>
+            {Array.from(NICKNAME).map((letter, i) => (
+              <span key={i} className={styles.mask}>
+                <span data-pl-letter className={styles.letter}>
+                  {letter}
+                </span>
               </span>
-            </span>
-          ))}
+            ))}
+          </span>
           <span data-pl-dot className={styles.dot}>
             &bull;
           </span>
