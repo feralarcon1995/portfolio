@@ -59,10 +59,10 @@ export const es: Dictionary = {
   },
   hero: {
     greeting: 'Hola, me dicen Ferpy.',
-    available: 'Disponible para proyectos',
+    role: 'Desarrollador frontend — Buenos Aires',
     titleLine1: '¿BUSCÁS UNA',
     titleLine2: 'SOLUCIÓN WEB?',
-    stripLabel: 'Trabajo seleccionado',
+    now: 'Ahora:',
     cta: 'Escribime',
   },
   about: {

@@ -1,39 +1,33 @@
-// Hook hero: lots of whitespace, Swiss grid, one headline, a slow strip of real work, one clear next step.
+// Hero: "trail of projects". Huge two-line headline in front; project images drop in and fall away behind it.
 .hero {
   --nav: 4.75rem;
 
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(1.5rem, 4vh, 3rem);
+  justify-content: center;
   min-height: 100svh;
-  padding: calc(var(--nav) + clamp(1.5rem, 4vh, 3rem)) 0 clamp(1.75rem, 5vh, 3.5rem);
+  padding: calc(var(--nav) + clamp(1rem, 3vh, 2.5rem)) 0 clamp(1.5rem, 4vh, 3rem);
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
 }
 
 .inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 4vh, 3rem);
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
 
-// Spans, links and paragraphs get the body font from globals; display face is set per element below.
-.topRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--ink);
-}
-
-.greeting,
-.available {
+.greeting {
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -41,168 +35,133 @@
   text-transform: uppercase;
 }
 
-.available {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--ink-soft);
-}
-
-.dot {
-  position: relative;
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: #2f9e44;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid #2f9e44;
-    animation: ping 2s var(--ease) infinite;
-  }
-}
-
-@keyframes ping {
-  from {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-
-  to {
-    transform: scale(3);
-    opacity: 0;
-  }
-}
-
+// ---- Headline (each line fitted to the container width by useFitText) ----
 .title {
-  margin: clamp(1.25rem, 4vh, 3.5rem) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
   font-family: var(--font-monument);
-  font-size: clamp(1.5rem, 7.2vw, 9.5rem);
   font-weight: 900;
-  line-height: 0.98;
+  line-height: 1;
   letter-spacing: -0.045em;
   text-transform: uppercase;
+  // Cream halo keeps the letters readable when a dark image drifts behind them.
+  text-shadow: 0 0 0.18em var(--paper), 0 0 0.06em var(--paper);
 }
 
-.line {
+.lineMask {
   display: block;
   overflow: hidden;
-  padding: 0.04em 0 0.1em;
-  margin-bottom: -0.06em;
 }
 
-.lineInner {
+.lineBox {
+  display: block;
+  width: 100%;
+  will-change: transform;
+}
+
+.lineText {
   display: inline-block;
   font-family: var(--font-monument);
-  will-change: transform;
+  // SSR / no-JS fallback; useFitText replaces it with the exact size.
+  font-size: clamp(1.6rem, 7vw, 8rem);
+  line-height: 1.14;
+  white-space: nowrap;
 }
 
 .accent {
   color: var(--red);
 }
 
-// ---- Strip of real work (full bleed) ----
-.strip {
-  width: 100%;
-}
-
-.viewport {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.track {
-  display: flex;
-  width: max-content;
-  gap: clamp(0.9rem, 2vw, 1.75rem);
-  padding: 0 var(--gutter);
-  list-style: none;
+// ---- Trail layer ----
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .item {
-  flex: none;
-  width: clamp(16rem, 25vw, 30rem);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  color: inherit;
-}
-
-.media {
-  position: relative;
-  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(120px, 16vw, 260px);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: clamp(0.8rem, 1.4vw, 1.25rem);
+  border-radius: 6px;
   background: var(--paper-2);
-  isolation: isolate;
+  box-shadow: 0 0.6rem 1.6rem rgba(26, 17, 16, 0.22);
+  opacity: 0;
+  will-change: transform, opacity;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
 }
 
-.image {
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.9s var(--ease);
-}
-
-.card:hover .image,
-.card:focus-visible .image {
-  transform: scale(1.05);
-}
-
-.caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--ink);
-}
-
-.captionTitle {
-  font-family: var(--font-monument);
-  font-size: var(--fs-sm);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  transition: color 0.4s var(--ease);
-}
-
-.card:hover .captionTitle,
-.card:focus-visible .captionTitle {
-  color: var(--red);
-}
-
-.captionYear {
-  color: var(--ink-soft);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-}
-
-// Static (reduced motion / no JS): the clone half is hidden and the row is simply scrollable.
-.hero:not([data-strip-live]) .item[aria-hidden='true'] {
+// Static collage (reduced motion only).
+.collage {
   display: none;
 }
 
-// ---- Close ----
-.closeRow {
+// ---- Bottom row ----
+.bottom {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem 2rem;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.role {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.now {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--red);
+  }
+}
+
+.nowName {
+  font-family: var(--font-monument);
+  font-size: var(--fs-base);
+  letter-spacing: -0.03em;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
 }
 
 .socialRow {
@@ -232,13 +191,43 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot::after {
-    animation: none;
-    opacity: 0;
+  .item {
+    display: none;
   }
 
-  .image,
-  .captionTitle {
+  .collage {
+    display: block;
+  }
+
+  .collageImg {
+    position: absolute;
+    width: clamp(120px, 20vw, 280px);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 6px;
+    box-shadow: 0 0.6rem 1.6rem rgba(26, 17, 16, 0.2);
+  }
+
+  .c0 {
+    top: 26%;
+    left: 8%;
+    transform: rotate(-5deg);
+  }
+
+  .c1 {
+    top: 20%;
+    right: 12%;
+    transform: rotate(4deg);
+  }
+
+  .c2 {
+    top: 52%;
+    left: 44%;
+    transform: rotate(-2deg);
+  }
+
+  .socialRow a {
     transition: none;
   }
 }

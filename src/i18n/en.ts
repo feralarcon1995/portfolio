@@ -58,10 +58,10 @@ export const en = {
   },
   hero: {
     greeting: 'Hi, they call me Ferpy.',
-    available: 'Available for new projects',
+    role: 'Frontend developer — Buenos Aires',
     titleLine1: 'LOOKING FOR A',
     titleLine2: 'WEB SOLUTION?',
-    stripLabel: 'Selected work',
+    now: 'Now:',
     cta: "Let's talk",
   },
   about: {

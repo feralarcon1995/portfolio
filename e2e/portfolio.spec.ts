@@ -421,24 +421,30 @@ test('contact: API failure shows an accessible inline message with the email (mo
   await expect(page.locator('#contact button[type="submit"]')).toBeEnabled();
 });
 
-test('hero: hook title is visible after load, no overflow, strip links to a project, CTA scrolls to contact', async ({ page }) => {
+test('hero: greeting + two-line title, no availability text, no overflow, CTA scrolls to contact', async ({ page }) => {
   const errors = collectErrors(page);
   await openSettled(page, '/');
   const title = page.locator('#hero h1');
   await expect(title).toBeVisible();
-  await expect(title.locator('[data-hero-line]').first()).toBeVisible();
-  const risen = await page.evaluate(() =>
-    Array.from(document.querySelectorAll<HTMLElement>('#hero [data-hero-line]')).every((el) => {
-      const t = getComputedStyle(el).transform;
-      return t === 'none' || Math.abs(new DOMMatrixReadOnly(t).m42) < 1;
-    }),
-  );
-  expect(risen, 'title lines risen').toBe(true);
+  const text = (await page.locator('#hero').innerText()).toLowerCase();
+  expect(text).not.toMatch(/available for new projects|disponible para proyectos/);
+  expect(text).toContain('hi, they call me ferpy');
   const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   expect(o.sw).toBeLessThanOrEqual(o.iw);
-  await expect(page.locator('#hero [data-hero-card]')).toHaveCount(4);
-
-  // CTA scrolls to the contact section.
+  // Each headline line fills the container width and stays inside the viewport.
+  const fills = await page.evaluate(() => {
+    const container = document.querySelector('#hero h1')!.getBoundingClientRect();
+    return Array.from(document.querySelectorAll<HTMLElement>('#hero h1 [data-hero-line] > span')).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, fill: r.width / container.width };
+    });
+  });
+  expect(fills).toHaveLength(2);
+  for (const f of fills) {
+    expect(f.left).toBeGreaterThanOrEqual(-1);
+    expect(f.right).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+    expect(f.fill).toBeGreaterThanOrEqual(0.9);
+  }
   await page.locator('#hero a[href="#contact"]').click();
   await page.waitForTimeout(3200);
   const top = await page.evaluate(() => document.querySelector('#contact')!.getBoundingClientRect().top);
@@ -446,15 +452,24 @@ test('hero: hook title is visible after load, no overflow, strip links to a proj
   expect(errors).toEqual([]);
 });
 
-test('hero: clicking the first strip thumbnail opens its project', async ({ page }) => {
+test('hero trail: ghost pointer spawns images by itself; the mouse spawns more; the caption opens the project', async ({ page, isMobile }) => {
   await openSettled(page, '/');
-  const card = page.locator('#hero [data-hero-card]').first();
-  const box = await card.boundingBox();
-  // Hovering pauses the loop (otherwise the card keeps moving under the pointer).
-  await page.mouse.move(Math.max(20, box!.x + box!.width / 2), box!.y + box!.height / 2, { steps: 4 });
-  await page.waitForTimeout(400);
-  const spot = await card.boundingBox();
-  await page.mouse.click(Math.min(Math.max(spot!.x + spot!.width / 2, 20), page.viewportSize()!.width - 20), spot!.y + spot!.height / 2);
+  const live = page.locator('#hero [data-trail-item][data-live]');
+  // Ghost mode: nobody touches the page, images still appear.
+  await expect.poll(async () => live.count(), { timeout: 9_000 }).toBeGreaterThan(0);
+
+  if (!isMobile) {
+    await page.waitForTimeout(1600); // let ghost images fall away
+    const size = page.viewportSize()!;
+    await page.mouse.move(size.width * 0.2, size.height * 0.5);
+    for (let k = 1; k <= 8; k++) await page.mouse.move(size.width * (0.2 + k * 0.08), size.height * (0.45 + (k % 2) * 0.1), { steps: 4 });
+    await expect(live.first()).toBeVisible();
+  }
+
+  const caption = page.locator('#hero a[data-cursor]');
+  const href = await caption.getAttribute('href');
+  expect(href).toMatch(/\/projects\//);
+  await caption.click();
   await page.waitForURL(/\/projects\//, { timeout: 15_000 });
   await expect(page.locator('main h1').first()).toBeVisible({ timeout: 10_000 });
 });
