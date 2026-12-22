@@ -30,6 +30,28 @@
   border: 1px solid var(--red, #c8291d);
 }
 
+.root[data-tone-light] {
+  .dot {
+    background: var(--paper, #f2e5bf);
+  }
+
+  .ring {
+    border-color: var(--paper, #f2e5bf);
+  }
+
+  .label {
+    color: var(--paper, #f2e5bf);
+  }
+}
+
+.dot {
+  transition: background-color 0.3s ease;
+}
+
+.ring {
+  transition: border-color 0.3s ease;
+}
+
 .label {
   font-family: var(--font-bricolage);
   font-size: 0.3rem;

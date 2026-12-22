@@ -53,12 +53,20 @@ export default function Cursor() {
       };
 
       const onOver = (event: PointerEvent) => {
-        const target = (event.target as Element | null)?.closest<HTMLElement>(HOVERABLE);
+        const origin = event.target as Element | null;
+        const target = origin?.closest<HTMLElement>(HOVERABLE);
         const text = target?.dataset.cursorLabel;
         if (label) label.textContent = text ?? '';
+        // Cream cursor on red / ink surfaces so it never disappears into the accent color.
+        const onDark = !!origin?.closest("[data-bg='red'], [data-bg='ink'], [data-cursor-tone='light']");
+        scope.toggleAttribute('data-tone-light', onDark);
         gsap.to(ring, {
           scale: target ? (text ? 2.6 : 1.9) : 1,
-          backgroundColor: target ? 'rgba(200, 41, 29, 0.18)' : 'rgba(200, 41, 29, 0)',
+          backgroundColor: target
+            ? onDark
+              ? 'rgba(242, 229, 191, 0.2)'
+              : 'rgba(200, 41, 29, 0.18)'
+            : 'rgba(200, 41, 29, 0)',
           duration: 0.4,
           ease: 'expo.out',
           overwrite: 'auto',

@@ -31,12 +31,13 @@ export default function PageBackground({ colors = DEFAULT_COLORS, duration = 0.9
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const root = document.documentElement;
-        const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-bg]'));
         let current = '';
 
         root.classList.add('bg-driven');
 
         const update = () => {
+          // Re-queried so client-side route changes (different sections) are picked up.
+          const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-bg]'));
           const probe = window.innerHeight * 0.5;
           const active = sections.find((section) => {
             const box = (

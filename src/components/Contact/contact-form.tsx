@@ -265,7 +265,7 @@ const ContactForm = memo(() => {
   };
 
   return (
-    <section ref={sectionRef} className={styles.contact_container} id="contact">
+    <section ref={sectionRef} className={styles.contact_container} id="contact" data-bg="ink">
       <div className={styles.contactBgLines} aria-hidden="true">
         <motion.div
           className={styles.contactOutline1}

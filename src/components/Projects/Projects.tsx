@@ -87,7 +87,7 @@ const Projects = React.memo(({ projects: projectData }: { projects: Project[] })
   }
 
   return (
-    <section id="projects" className={styles.projects_container} ref={sectionRef} onMouseMove={handleMouseMove}>
+    <section id="projects" className={styles.projects_container} data-bg="ink" ref={sectionRef} onMouseMove={handleMouseMove}>
       <div className={styles.projects_bgWords} aria-hidden="true">
         <span className={styles.bgLeft}>{t.projects.bgWord}</span>
       </div>

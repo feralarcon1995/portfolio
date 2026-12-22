@@ -3,7 +3,8 @@ import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import '@/styles/globals.css';
 import Navbar from '@/components/Navbar/Navbar';
-import CustomCursor from '@/components/Experiencie/CustomCursor';
+import Cursor from '@/components/motion/Cursor';
+import PageBackground from '@/components/motion/PageBackground';
 import PreLoaderGate from '@/components/PreLoader/PreLoaderGate';
 import ActiveSectionSync from '@/components/ActiveSection/ActiveSectionSync';
 import { SmoothScrollProvider } from '@/components/SmoothScroll/SmoothScrollProvider';
@@ -12,16 +13,13 @@ import { getDictionary } from '@/i18n';
 import { LOCALES, isLocale } from '@/lib/i18n/locale';
 import { getSiteUrl } from '@/lib/siteUrl';
 
-const BricolageGrotestk = localFont({
-  src: '../../assets/fonts/BricolageGrotesque_48pt-ExtraBold.ttf',
-  variable: '--font-bricolage',
-  weight: '400 700 900',
-});
-
 const FounderGrotestk = localFont({
-  src: '../../assets/fonts/founders-grotesk-test-semibold.woff',
+  src: [
+    { path: '../../assets/fonts/founders-grotesk-test-light.woff', weight: '300', style: 'normal' },
+    { path: '../../assets/fonts/founders-grotesk-test-semibold.woff', weight: '600', style: 'normal' },
+  ],
   variable: '--font-founder',
-  weight: '400 900',
+  fallback: ['system-ui', 'sans-serif'],
 });
 
 const Monument = localFont({
@@ -39,7 +37,7 @@ export function generateStaticParams() {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#000000',
+  themeColor: '#F2E5BF',
 };
 
 type LayoutProps = {
@@ -98,7 +96,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   const jsonLd = JSON.stringify(personJsonLd(getSiteUrl())).replace(/</g, '\\u003c');
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={`${Monument.variable} ${FounderGrotestk.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -113,11 +111,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
           <PreLoaderGate />
           <SmoothScrollProvider>
             <ActiveSectionSync />
-            <main className={`${Monument.variable} ${BricolageGrotestk.variable} ${FounderGrotestk.variable}`}>
-              <CustomCursor text="" />
-              <Navbar />
-              {children}
-            </main>
+            <Cursor />
+            <PageBackground />
+            <Navbar />
+            <main>{children}</main>
           </SmoothScrollProvider>
         </I18nProvider>
       </body>

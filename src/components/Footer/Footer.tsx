@@ -55,7 +55,7 @@ export default function Footer() {
   }
 
   return (
-    <footer ref={footerRef} id="footer" className={styles.footer}>
+    <footer ref={footerRef} id="footer" data-bg="ink" className={styles.footer}>
       <div className={styles.footerBgLines} aria-hidden="true">
         <motion.div className={styles.footerOutline1} style={{ y: smoothOutline1Y, opacity: 0.08 }}>
           {t.footer.outline1}

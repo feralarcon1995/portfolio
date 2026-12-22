@@ -43,7 +43,7 @@ const Experiencie = ({ entries: journalExperiences }: { entries: JournalExperien
   const listOpacity = useTransform(elementProgressMotion, [0, 0.62, 1], [1, 1, 0.12])
 
   return (
-    <section ref={experienceRef} className={styles.container} id="experiencie">
+    <section ref={experienceRef} className={styles.container} id="experiencie" data-bg="ink">
       <div className={styles.journalBgLines} aria-hidden="true">
         <motion.div
           className={styles.journalOutline1}
