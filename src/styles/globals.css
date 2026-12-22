@@ -83,3 +83,60 @@ h1 {
   background: #000;
   color: #fff;
 }
+/* ---- Lenis ---- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped,
+html.is-locked,
+html.is-locked body {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ---- Pointer FX (data-fx="tilt|lens|reveal|strips") ---- */
+.fx-tilt-label {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 9999px;
+  background: var(--main-color);
+  color: #1a1110;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.fx-lens {
+  clip-path: circle(calc(var(--lr, 0) * 1px) at calc(var(--lx, 0) * 1px) calc(var(--ly, 0) * 1px));
+}
+
+.fx-strip {
+  clip-path: inset(0 var(--r) 0 var(--l));
+  transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.is-split .fx-strip {
+  clip-path: inset(0 calc(var(--r) + 3px) 0 calc(var(--l) + 3px));
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .fx-lens,
+  [data-fx-reveal] {
+    display: none;
+  }
+}
