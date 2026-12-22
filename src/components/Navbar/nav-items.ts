@@ -15,6 +15,14 @@ export const menuNavItems: NavItem[] = [
   { key: 'contact', href: '#contact' },
 ]
 
+/** Hover preview shown beside the full-screen menu: an optional picture plus a geometric shape. */
+export const menuPreviews: Record<NavItem['key'], { image?: string; shape: 'circle' | 'half-circle' | 'plus' | 'ring' }> = {
+  about: { image: '/images/me.png', shape: 'circle' },
+  journal: { image: '/images/company_logo/comafi.webp', shape: 'half-circle' },
+  work: { image: '/images/projects/gasto-1.png', shape: 'plus' },
+  contact: { shape: 'ring' },
+}
+
 /** Scrolls to a hash target (Lenis when active, native otherwise). */
 function goHash(hash: string): void {
   const el = document.querySelector<HTMLElement>(hash)

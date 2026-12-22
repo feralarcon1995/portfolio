@@ -1,16 +1,33 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from '@/components/LocaleLink/LocaleLink'
 import Shape from '@/components/motion/Shape'
 import { getGsap, lockScroll, prefersReducedMotion } from '@/lib/motion/motion'
 import { useT } from '@/i18n/client'
 import LanguageSwitcher from './LanguageSwitcher'
-import { menuNavItems } from './nav-items'
+import { menuNavItems, menuPreviews } from './nav-items'
 import styles from './mobileMenu.module.scss'
 
 const CLIP_CLOSED = 'circle(0% at calc(100% - 2.5rem) 2.5rem)'
 const CLIP_OPEN = 'circle(160% at calc(100% - 2.5rem) 2.5rem)'
+
+/** Label split into per-character spans (for the staggered entry); assistive tech reads the plain text. */
+function Chars({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {Array.from(text).map((char, i) => (
+          <span key={i} data-menu-char className={styles.char}>
+            {char === ' ' ? ' ' : char}
+          </span>
+        ))}
+      </span>
+    </>
+  )
+}
 
 interface MobileMenuProps {
   /** Called after the closing animation finished and the menu can unmount. */
@@ -26,6 +43,7 @@ export default function MobileMenu({ onClosed, onNavigate, activeHref }: MobileM
   const closingRef = useRef(false)
   const afterRef = useRef<(() => void) | undefined>(undefined)
   const onClosedRef = useRef(onClosed)
+  const [preview, setPreview] = useState<number | null>(null)
 
   useEffect(() => {
     onClosedRef.current = onClosed
@@ -85,11 +103,16 @@ export default function MobileMenu({ onClosed, onNavigate, activeHref }: MobileM
         if (cancelled) return
         const ctx = gsap.context(() => {
           gsap.fromTo(root, { clipPath: CLIP_CLOSED }, { clipPath: CLIP_OPEN, duration: 0.95, ease: 'expo.inOut' })
-          gsap.fromTo(
-            '[data-menu-item]',
-            { yPercent: 110 },
-            { yPercent: 0, duration: 1, stagger: 0.07, ease: 'expo.out', delay: 0.35 },
-          )
+          // Rows enter one after another; inside each row the characters rise with a short stagger.
+          const rows = gsap.utils.toArray<HTMLElement>('[data-menu-row]')
+          rows.forEach((row, i) => {
+            gsap.fromTo(
+              row.querySelectorAll('[data-menu-char]'),
+              { yPercent: 115 },
+              { yPercent: 0, duration: 1, stagger: 0.025, ease: 'expo.out', delay: 0.35 + i * 0.09 },
+            )
+          })
+          gsap.fromTo('[data-menu-index]', { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.09, delay: 0.5 })
           gsap.fromTo('[data-menu-fade]', { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.7 })
         }, root)
         revert = () => ctx.revert()
@@ -131,15 +154,21 @@ export default function MobileMenu({ onClosed, onNavigate, activeHref }: MobileM
         </div>
       </div>
 
-      <ul className={styles.list}>
+      <ul className={styles.list} onPointerLeave={() => setPreview(null)}>
         {menuNavItems.map((item, index) => (
-          <li key={item.href} className={styles.row}>
-            <span className={styles.rowIndex} aria-hidden="true">
+          <li
+            key={item.href}
+            data-menu-row
+            className={styles.row}
+            onPointerEnter={() => setPreview(index)}
+            onFocus={() => setPreview(index)}
+            onBlur={() => setPreview(null)}
+          >
+            <span data-menu-index className={styles.rowIndex} aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
             <span className={styles.mask}>
               <a
-                data-menu-item
                 href={item.href}
                 aria-current={activeHref === item.href ? 'true' : undefined}
                 className={`${styles.anchor} ${activeHref === item.href ? styles.anchorActive : ''}`}
@@ -148,12 +177,26 @@ export default function MobileMenu({ onClosed, onNavigate, activeHref }: MobileM
                   requestClose(() => onNavigate(item.href))
                 }}
               >
-                {t.nav[item.key]}
+                <Chars text={t.nav[item.key]} />
               </a>
             </span>
           </li>
         ))}
       </ul>
+
+      <div className={styles.previews} aria-hidden="true">
+        {menuNavItems.map((item, index) => {
+          const config = menuPreviews[item.key]
+          return (
+            <div key={item.href} className={styles.preview} data-active={preview === index || undefined}>
+              {config.image ? (
+                <Image src={config.image} alt="" fill sizes="30vw" className={styles.previewImg} />
+              ) : null}
+              <Shape kind={config.shape} size={config.image ? '3.5rem' : '60%'} className={styles.previewShape} />
+            </div>
+          )
+        })}
+      </div>
 
       <div data-menu-fade className={styles.bottom}>
         <button

@@ -79,6 +79,24 @@
   gap: 1rem;
   border-bottom: 1px solid color-mix(in srgb, var(--paper) 35%, transparent);
   padding-bottom: 0.25rem;
+  transition: opacity 0.5s var(--ease), filter 0.5s var(--ease);
+}
+
+// Hovering (or focusing) one link dims its siblings. Keeps >= 0.55 opacity so text stays legible.
+.list:hover .row,
+.list:focus-within .row {
+  opacity: 0.55;
+  filter: blur(2px);
+}
+
+.list:hover .row:hover,
+.list:focus-within .row:focus-within {
+  opacity: 1;
+  filter: none;
+}
+
+.char {
+  display: inline-block;
 }
 
 .rowIndex {
@@ -96,6 +114,7 @@
 
 .anchor {
   display: inline-block;
+  white-space: nowrap;
   font-family: var(--font-monument);
   font-size: clamp(2.4rem, 12vw, 5.5rem);
   line-height: 1.05;
@@ -160,7 +179,62 @@
   margin: 0;
 }
 
+// ---- Hover previews (wide, hover-capable screens only) ----
+.previews {
+  display: none;
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .previews {
+    position: fixed;
+    top: 50%;
+    right: var(--gutter);
+    z-index: 1;
+    display: block;
+    width: min(28vw, 26rem);
+    aspect-ratio: 4 / 5;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .preview {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--paper);
+    background: var(--red-deep);
+    color: var(--paper);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.7s var(--ease);
+
+    &[data-active] {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  .previewImg {
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .previewShape {
+    position: relative;
+    z-index: 1;
+  }
+
+  .preview:has(.previewImg) .previewShape {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .row,
+  .preview,
   .anchor,
   .close,
   .cta {
