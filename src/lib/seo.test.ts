@@ -53,6 +53,11 @@ describe('buildPageMetadata', () => {
     expect(m.twitter).not.toHaveProperty('images');
   });
 
+  it('caps descriptions at 160 characters', () => {
+    const m = buildPageMetadata({ siteUrl: base, locale: 'en', path: '/', title: 'T', description: 'word '.repeat(80) });
+    expect((m.description as string).length).toBeLessThanOrEqual(160);
+  });
+
   it('uses a bare origin for the home canonical in the default locale', () => {
     const home = buildPageMetadata({
       siteUrl: base,

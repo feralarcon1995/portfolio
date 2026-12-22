@@ -14,6 +14,11 @@ describe('resolveLocaleRoute', () => {
     expect(resolveLocaleRoute('/en/projects/x')).toEqual({ type: 'redirect', pathname: '/projects/x' });
   });
 
+  it('lets explicit /en metadata image URLs pass through without redirecting', () => {
+    expect(resolveLocaleRoute('/en/opengraph-image')).toEqual({ type: 'next' });
+    expect(resolveLocaleRoute('/en/projects/x/twitter-image')).toEqual({ type: 'next' });
+  });
+
   it('lets /es URLs pass through', () => {
     expect(resolveLocaleRoute('/es')).toEqual({ type: 'next' });
     expect(resolveLocaleRoute('/es/projects/x')).toEqual({ type: 'next' });

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { truncate } from '@/lib/og/content';
 import { DEFAULT_LOCALE, LOCALES, localizedPath, type Locale } from '@/lib/i18n/locale';
 
 const OG_LOCALE: Record<Locale, string> = { en: 'en_US', es: 'es_AR' };
@@ -28,6 +29,8 @@ export function absoluteUrl(siteUrl: string, locale: Locale, path: string): stri
  * Per-page metadata: title, canonical, hreflang alternates, Open Graph and Twitter.
  * Images come from the `opengraph-image` / `twitter-image` file convention unless `image` is passed.
  */
+const MAX_DESCRIPTION = 160;
+
 export function buildPageMetadata({
   siteUrl,
   locale,
@@ -38,6 +41,7 @@ export function buildPageMetadata({
   type = 'website',
   siteName,
 }: PageMetaInput): Metadata {
+  description = truncate(description, MAX_DESCRIPTION);
   const pageTitle = `${title}${TITLE_SUFFIX}`;
   const url = absoluteUrl(siteUrl, locale, path);
 

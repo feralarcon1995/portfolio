@@ -74,9 +74,9 @@ export async function renderOgImage(input: OgInput): Promise<ImageResponse> {
           </div>
           <div style={{ fontSize: 38, marginTop: 28, display: 'flex' }}>{content.subtitle}</div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28 }}>
+        <div style={{ display: 'flex', fontSize: 28 }}>
           <div style={{ display: 'flex' }}>{content.domain}</div>
-          <div style={{ display: 'flex', color: RED, marginRight: 0 }}>@medicenferpy</div>
+          <div style={{ display: 'flex', color: RED, marginLeft: 24 }}>@medicenferpy</div>
         </div>
       </div>
     ),
