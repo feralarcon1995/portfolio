@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 import MagneticButton from '@/components/motion/MagneticButton'
 import RollLink from '@/components/motion/RollLink'
+import { useFitText } from '@/hooks/useFitText'
 import { useT } from '@/i18n/client'
 import { MQ, getLenis } from '@/lib/motion/motion'
 import { useGsap } from '@/lib/motion/use-gsap'
@@ -35,6 +36,7 @@ export default function Footer() {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
   const wordmarkRef = useRef<HTMLDivElement>(null)
+  const wordmarkTextRef = useRef<HTMLSpanElement>(null)
   const badgePathId = `footer-badge-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const year = new Date().getFullYear()
   const time = useBuenosAiresTime()
@@ -45,30 +47,8 @@ export default function Footer() {
     { id: 'init', label: t.footer.initSync, url: '/#contact' },
   ]
 
-  // Fit the wordmark to the container width (needs the real font metrics).
-  useEffect(() => {
-    const box = wordmarkRef.current
-    if (!box) return
-    const text = box.querySelector<HTMLElement>('[data-footer-text]')
-    if (!text) return
-    let frame = 0
-    const fit = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        text.style.fontSize = '100px'
-        const natural = text.scrollWidth
-        if (natural > 0) text.style.fontSize = `${(box.clientWidth / natural) * 100 * 0.995}px`
-      })
-    }
-    fit()
-    document.fonts?.ready.then(fit)
-    const observer = new ResizeObserver(fit)
-    observer.observe(box)
-    return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-    }
-  }, [])
+  // Fit the wordmark to the container content width (needs the real font metrics).
+  useFitText(wordmarkRef, wordmarkTextRef)
 
   useGsap(ref, ({ gsap, mm }) => {
     mm.add(MQ.motion, () => {
@@ -182,7 +162,7 @@ export default function Footer() {
       </div>
 
       <div ref={wordmarkRef} data-footer-wordmark className={styles.wordmark} role="img" aria-label={WORDMARK}>
-        <span data-footer-text className={styles.wordmarkText} aria-hidden="true">
+        <span ref={wordmarkTextRef} data-footer-text className={styles.wordmarkText} aria-hidden="true">
           {WORDMARK.split('').map((letter, index) => (
             <span key={index} className={styles.letterMask}>
               <span data-footer-letter className={styles.letter}>
