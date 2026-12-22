@@ -1,142 +1,291 @@
 'use client'
 
-import React, { useCallback, useRef } from 'react'
-import { motion, useTransform } from 'framer-motion'
+import { useId, useRef } from 'react'
 import { ArrowDown } from 'lucide-react'
-import styles from './hero.module.scss'
-import { useLenisScroll } from '@/hooks/useLenisScroll'
-import { SplitLines } from '@/components/SplitWordsReveal/SplitWordsReveal'
-
+import Link from '@/components/LocaleLink/LocaleLink'
+import MagneticButton from '@/components/motion/MagneticButton'
+import Shape, { type ShapeKind } from '@/components/motion/Shape'
 import LinkedinIcon from '@/icons/LinkedinIcon'
 import XIcon from '@/icons/XIcon'
 import GithubIcon from '@/icons/GithubIcon'
-import Link from '@/components/LocaleLink/LocaleLink'
 import { useT } from '@/i18n/client'
+import { EASE_OUT, MQ, getLenis } from '@/lib/motion/motion'
+import { onPreloaderReveal } from '@/lib/motion/preloader-signal'
+import { FINE_POINTER } from '@/lib/motion/pointer-fx'
+import { useGsap } from '@/lib/motion/use-gsap'
+import styles from './hero.module.scss'
 
-const Hero = () => {
+type HeroShape = { kind: ShapeKind; className: string; depth: number; spin: number }
+
+const SHAPES: HeroShape[] = [
+  { kind: 'circle', className: styles.shapeCircle, depth: 0.5, spin: 0 },
+  { kind: 'plus', className: styles.shapePlus, depth: 0.3, spin: 90 },
+  { kind: 'half-circle', className: styles.shapeHalf, depth: 0.9, spin: -25 },
+  { kind: 'ring', className: styles.shapeRing, depth: 1.2, spin: 45 },
+]
+
+/** Distance from the top of `root` to the vertical center of `el`, ignoring transforms. */
+function centerWithin(el: HTMLElement, root: HTMLElement): number {
+  let y = el.offsetHeight / 2
+  let node: HTMLElement | null = el
+  while (node && node !== root) {
+    y += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  return y
+}
+
+export default function Hero() {
   const t = useT()
-  const heroRef = useRef<HTMLElement>(null)
-  const { elementProgressMotion, lenis } = useLenisScroll(heroRef as React.RefObject<HTMLElement>)
+  const ref = useRef<HTMLElement>(null)
+  const badgePathId = `badge-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
 
-  const bgOpacity = useTransform(elementProgressMotion, [0, 1], [0.08, 0])
-  const bgY = useTransform(elementProgressMotion, [0, 1], [0, -80])
-  const arrowOpacity = useTransform(elementProgressMotion, [0, 0.6], [1, 0])
-
-  const circularText = t.hero.badge
-
-  const goContact = useCallback(() => {
-    if (typeof window === 'undefined') return
+  const goContact = () => {
     const el = document.getElementById('contact')
     if (!el) return
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(el, { offset: 0 })
+    else el.scrollIntoView({ behavior: window.innerWidth < 768 ? 'auto' : 'smooth' })
+  }
 
-    const isMobile = window.innerWidth < 768
-    if (lenis) {
-      lenis.scrollTo(el, { offset: 0, immediate: isMobile })
-      return
-    }
+  useGsap(ref, ({ gsap, mm, scope }) => {
+    // Intro: masked title lines, fades, wordmark rise, shapes pop. Gated on the preloader window opening.
+    mm.add(MQ.motion, () => {
+      gsap.set('[data-hero-line]', { yPercent: 115 })
+      gsap.set('[data-hero-fade]', { opacity: 0, y: 18 })
+      gsap.set('[data-hero-rule]', { scaleX: 0, transformOrigin: 'left center' })
+      gsap.set('[data-hero-wm]', { yPercent: 105 })
+      gsap.set('[data-hero-shape-in]', { scale: 0, rotation: -90 })
+      gsap.set('[data-hero-badge]', { scale: 0.6, opacity: 0 })
 
-    el.scrollIntoView({ behavior: isMobile ? 'auto' : 'smooth' })
-  }, [lenis])
+      const intro = gsap
+        .timeline({ paused: true, defaults: { ease: EASE_OUT } })
+        .to('[data-hero-rule]', { scaleX: 1, duration: 1.4, stagger: 0.1 }, 0)
+        .to('[data-hero-line]', { yPercent: 0, duration: 1.2, stagger: 0.12 }, 0.1)
+        .to('[data-hero-wm]', { yPercent: 0, duration: 1.4 }, 0.25)
+        .to('[data-hero-fade]', { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.5)
+        .to('[data-hero-shape-in]', { scale: 1, rotation: 0, duration: 1.1, stagger: 0.08, ease: 'back.out(1.6)' }, 0.6)
+        .to('[data-hero-badge]', { scale: 1, opacity: 1, duration: 1, ease: 'back.out(1.4)' }, 0.8)
+
+      let settleTimer = 0
+      const play = () => {
+        if (intro.isActive() || intro.progress() > 0) return
+        intro.play(0)
+        settleTimer = window.setTimeout(() => intro.progress(1), 3200)
+      }
+      const mountFailsafe = window.setTimeout(play, 3600)
+      const unsubscribe = onPreloaderReveal(play)
+
+      return () => {
+        unsubscribe()
+        window.clearTimeout(mountFailsafe)
+        window.clearTimeout(settleTimer)
+        intro.kill()
+      }
+    })
+
+    // Subtle pointer parallax on the decorative shapes (fine pointers only).
+    mm.add(FINE_POINTER, () => {
+      const movers = gsap.utils.toArray<HTMLElement>('[data-hero-shape-ptr]').map((el) => ({
+        depth: Number(el.dataset.depth ?? 1),
+        x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }),
+        y: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3' }),
+      }))
+      const onMove = (event: PointerEvent) => {
+        const nx = event.clientX / window.innerWidth - 0.5
+        const ny = event.clientY / window.innerHeight - 0.5
+        movers.forEach((m) => {
+          m.x(nx * m.depth * -48)
+          m.y(ny * m.depth * -48)
+        })
+      }
+      const onLeave = () =>
+        movers.forEach((m) => {
+          m.x(0)
+          m.y(0)
+        })
+      scope.addEventListener('pointermove', onMove)
+      scope.addEventListener('pointerleave', onLeave)
+      return () => {
+        scope.removeEventListener('pointermove', onMove)
+        scope.removeEventListener('pointerleave', onLeave)
+        gsap.set('[data-hero-shape-ptr]', { clearProps: 'x,y' })
+      }
+    })
+
+    // Desktop: pinned scrub. Title clips away while the MEDICENFERPY wordmark scales to the center.
+    mm.add(MQ.desktop, () => {
+      const wordmark = scope.querySelector<HTMLElement>('[data-hero-wordmark]')
+      const shapes = gsap.utils.toArray<HTMLElement>('[data-hero-shape]')
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: scope,
+          start: 'top top',
+          end: '+=125%',
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      })
+
+      tl.fromTo(
+        '[data-hero-title]',
+        { yPercent: 0, clipPath: 'inset(-30% -5% -30% -5%)' },
+        { yPercent: -45, clipPath: 'inset(-30% -5% 130% -5%)', duration: 0.35, ease: 'power2.in' },
+        0.02,
+      )
+        .to('[data-hero-out]', { opacity: 0, y: -40, duration: 0.25, stagger: 0.03 }, 0)
+        .to('[data-hero-badge-out]', { opacity: 0, scale: 0.7, duration: 0.25 }, 0)
+
+      if (wordmark) {
+        tl.to(
+          wordmark,
+          { y: () => scope.clientHeight / 2 - centerWithin(wordmark, scope), scale: 1.06, duration: 0.9, ease: 'power2.inOut' },
+          0.1,
+        )
+      }
+
+      shapes.forEach((el) => {
+        const depth = Number(el.dataset.depth ?? 1)
+        const spin = Number(el.dataset.spin ?? 0)
+        tl.to(el, { y: -depth * 220, rotation: spin, duration: 1 }, 0)
+      })
+
+      tl.to({}, { duration: 0.15 })
+
+      return () => {
+        tl.scrollTrigger?.kill()
+        tl.kill()
+      }
+    })
+
+    // Mobile: no pin, shapes drift slowly while the hero scrolls away.
+    mm.add(MQ.mobile, () => {
+      const tweens = gsap.utils.toArray<HTMLElement>('[data-hero-shape]').map((el) =>
+        gsap.to(el, {
+          y: -Number(el.dataset.depth ?? 1) * 90,
+          ease: 'none',
+          scrollTrigger: { trigger: scope, start: 'top top', end: 'bottom top', scrub: true },
+        }),
+      )
+      return () => tweens.forEach((tween) => tween.scrollTrigger?.kill() ?? tween.kill())
+    })
+  })
 
   return (
-    <section ref={heroRef} className={styles.container}>
-      <motion.div className={styles.bgWord} style={{ opacity: bgOpacity, y: bgY }}>
-        MEDICENFERPY
-      </motion.div>
-
-      <div className={styles.scanline} />
-
-      <div className={styles.content}>
-        <div className={styles.heroText}>
-          <div className={styles.label}>
-            <SplitLines
-              lines={[{ text: t.hero.label }]}
-              stagger={0.028}
-              delayChildren={0.05}
-            />
-          </div>
-
-          <h1 className={styles.title}>
-            <SplitLines
-              rootBlock
-              lines={[
-                { text: t.hero.titleLine1 },
-                { text: t.hero.titleLine2, className: styles.titleAccent },
-              ]}
-              stagger={0.055}
-              delayChildren={0.12}
-            />
-          </h1>
-
-          <motion.p
-            className={styles.subtitle}
-            initial={{ y: 22, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.65, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
+    <section ref={ref} data-hero data-bg="paper" className={styles.hero}>
+      <div className={styles.shapes} aria-hidden="true">
+        {SHAPES.map((shape) => (
+          <span
+            key={shape.kind}
+            data-hero-shape
+            data-depth={shape.depth}
+            data-spin={shape.spin}
+            className={`${styles.shape} ${shape.className}`}
           >
-            {t.hero.subtitle}
-          </motion.p>
+            <span data-hero-shape-ptr data-depth={shape.depth} className={styles.shapeLayer}>
+              <span data-hero-shape-in className={styles.shapeLayer}>
+                <Shape kind={shape.kind} size="100%" />
+              </span>
+            </span>
+          </span>
+        ))}
+      </div>
 
-          <motion.div
-            className={styles.socialRow}
-            initial={{ y: 18, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Link href="https://www.linkedin.com/in/feralarcon1995/" target="_blank" aria-label="LinkedIn">
-              <LinkedinIcon />
-            </Link>
-            <Link href="https://github.com/feralarcon1995" target="_blank" aria-label="GitHub">
-              <GithubIcon />
-            </Link>
-            <Link href="https://x.com/medicenferpy" target="_blank" aria-label="X">
-              <XIcon />
-            </Link>
-          </motion.div>
-
-          <motion.p
-            className={styles.bottomNote}
-            initial={{ y: 18, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.74, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {t.hero.note}
-          </motion.p>
+      <div className={styles.inner}>
+        <div className={styles.topRow}>
+          <span data-hero-fade className={styles.index}>
+            <span data-hero-out>00 &mdash; {t.hero.label}</span>
+          </span>
+          <span data-hero-rule className={styles.rule} aria-hidden="true" />
         </div>
 
-        <motion.button
-          type="button"
-          className={styles.badge}
-          onClick={goContact}
-          aria-label={t.hero.goContact}
-        >
-          <div className={styles.badgeSpin} aria-hidden="true">
-            <svg viewBox="0 0 100 100" className={styles.badgeSvg}>
-              <defs>
-                <path
-                  id="badgePath"
-                  d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"
-                />
-              </defs>
-              <text className={styles.badgeText}>
-                <textPath href="#badgePath" startOffset="0%">
-                  {circularText}
-                </textPath>
-              </text>
-            </svg>
-          </div>
-          <motion.div className={styles.badgeCenter} style={{ opacity: 1 }} whileHover={{ y: -2 }}>
-            <ArrowDown size={26} />
-          </motion.div>
-        </motion.button>
+        <div className={styles.main}>
+          <h1 data-hero-title className={styles.title}>
+            <span className={styles.line}>
+              <span data-hero-line className={styles.lineInner}>
+                {t.hero.titleLine1}
+              </span>
+            </span>
+            <span className={`${styles.line} ${styles.accent}`}>
+              <span data-hero-line className={styles.lineInner}>
+                {t.hero.titleLine2}
+              </span>
+            </span>
+          </h1>
 
-        <motion.div className={styles.arrowPrompt} style={{ opacity: arrowOpacity }}>
-          <span>{t.hero.scroll}</span>
-          <ArrowDown size={18} />
-        </motion.div>
+          <div data-hero-badge-out className={styles.badgeOut}>
+            <button
+              type="button"
+              data-hero-badge
+              className={styles.badge}
+              onClick={goContact}
+              aria-label={t.hero.goContact}
+              data-cursor
+            >
+              <svg viewBox="0 0 100 100" className={styles.badgeSvg} aria-hidden="true" focusable="false">
+                <defs>
+                  <path id={badgePathId} d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0" />
+                </defs>
+                <text className={styles.badgeText}>
+                  <textPath href={`#${badgePathId}`} startOffset="0%">
+                    {t.hero.badge}
+                  </textPath>
+                </text>
+              </svg>
+              <span className={styles.badgeCenter} aria-hidden="true">
+                <ArrowDown size={26} />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.infoRow}>
+          <p data-hero-fade className={styles.subtitle}>
+            <span data-hero-out>{t.hero.subtitle}</span>
+          </p>
+          <div data-hero-fade className={styles.side}>
+            <p data-hero-out className={styles.note}>
+              {t.hero.note}
+            </p>
+            <div data-hero-out className={styles.actions}>
+              <MagneticButton href="#contact" tone="red">
+                {t.nav.startProject}
+              </MagneticButton>
+              <div className={styles.socialRow}>
+                <Link href="https://www.linkedin.com/in/feralarcon1995/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <LinkedinIcon />
+                </Link>
+                <Link href="https://github.com/feralarcon1995" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <GithubIcon />
+                </Link>
+                <Link href="https://x.com/medicenferpy" target="_blank" rel="noopener noreferrer" aria-label="X">
+                  <XIcon />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.bottom}>
+          <div data-hero-fade className={styles.scrollHint}>
+            <span data-hero-out className={styles.scrollHintInner}>
+              <span>{t.hero.scroll}</span>
+              <ArrowDown size={16} aria-hidden="true" className={styles.scrollArrow} />
+            </span>
+          </div>
+          <div data-hero-wordmark className={styles.wordmark} aria-hidden="true">
+            <div className={styles.wmMask}>
+              <span data-hero-wm className={styles.wmText}>
+                MEDICENFERPY
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )
 }
-
-export default Hero
