@@ -1,154 +1,146 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Image from 'next/image'
-import { motion, useSpring, useTransform } from 'framer-motion'
-import { useLenisScroll } from '@/hooks/useLenisScroll'
-import { SplitInline } from '@/components/SplitWordsReveal/SplitWordsReveal'
-import styles from './about.module.scss'
+import Marquee from '@/components/motion/Marquee'
+import RevealImage from '@/components/motion/RevealImage'
+import Shape from '@/components/motion/Shape'
+import SplitWords from '@/components/motion/SplitWords'
 import { useT } from '@/i18n/client'
+import { MQ } from '@/lib/motion/motion'
+import { FINE_POINTER, wirePointerFx } from '@/lib/motion/pointer-fx'
+import { useGsap } from '@/lib/motion/use-gsap'
+import styles from './about.module.scss'
 
-const About = React.memo(() => {
+/** "React, Next.js, TypeScript" -> ["React", "Next.js", "TypeScript"] (same dictionary source, split for tags). */
+function toTags(lines: string[]): string[] {
+  return Array.from(new Set(lines.flatMap((line) => line.split(',').map((tag) => tag.trim()).filter(Boolean))))
+}
+
+export default function About() {
   const t = useT()
-  const sectionRef = useRef<HTMLElement | null>(null)
-  const { elementProgressMotion } = useLenisScroll(sectionRef as unknown as React.RefObject<HTMLElement>)
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.innerWidth < 768
+  const ref = useRef<HTMLDivElement>(null)
+
+  const tags = toTags(t.about.coreStack)
+  const { headlineStart, headlineAccent, headlineEnd } = t.about
+  const endText = headlineEnd.join(' ')
+  const endSeparator = /^[,.;:!?]/.test(endText) ? '' : ' '
+
+  useGsap(ref, ({ gsap, mm, scope }) => {
+    // Fact columns rise in one after the other.
+    mm.add(MQ.motion, () => {
+      gsap.from('[data-about-fact]', {
+        opacity: 0,
+        y: 40,
+        duration: 1,
+        ease: 'expo.out',
+        stagger: 0.12,
+        scrollTrigger: { trigger: '[data-about-facts]', start: 'top 85%', once: true },
+      })
+      gsap.from('[data-about-rule]', {
+        scaleX: 0,
+        transformOrigin: 'left center',
+        duration: 1.4,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: scope, start: 'top 80%', once: true },
+      })
+      gsap.from('[data-about-shape]', {
+        scale: 0,
+        rotation: -90,
+        duration: 1,
+        ease: 'back.out(1.6)',
+        stagger: 0.1,
+        scrollTrigger: { trigger: scope, start: 'top 70%', once: true },
+      })
+    })
+
+    // Pointer tilt on the portrait (data-fx="tilt" lives on the RevealImage frame).
+    mm.add(FINE_POINTER, () => wirePointerFx(gsap, scope))
   })
 
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768)
-  }, [])
-
-  // Ajuste del timing: tu "centro visual" ocurre antes de 0.5 en algunos layouts,
-  // así que evitamos que el título/info se desarmen demasiado pronto.
-  // Evita que el headline invada la capa del "outline" cuando la sección está centrada.
-  const titleY = useTransform(elementProgressMotion, [0, 0.6, 1], [0, -72, -110])
-  const titleOpacity = useTransform(elementProgressMotion, [0, 0.65, 1], [1, 1, 0])
-
-  const contentX = useTransform(elementProgressMotion, [0, 0.8, 1], [0, 120, 220])
-  const contentOpacity = useTransform(elementProgressMotion, [0, 0.65, 1], [1, 1, 0.08])
-
-  const imageX = useTransform(elementProgressMotion, [0, 1], [0, 140])
-  const imageScale = useTransform(elementProgressMotion, [0, 1], [1, 0.92])
-
-  const outline1Y = useTransform(elementProgressMotion, [0, 1], [0, -35])
-  const outline2Y = useTransform(elementProgressMotion, [0, 1], [0, -95])
-
-  const smoothTitleY = useSpring(titleY, { stiffness: 80, damping: 25 })
-  const smoothTitleOpacity = useSpring(titleOpacity, { stiffness: 100, damping: 30 })
-  const smoothContentX = useSpring(contentX, { stiffness: 60, damping: 20 })
-  const smoothContentOpacity = useSpring(contentOpacity, { stiffness: 70, damping: 25 })
-  const smoothImageX = useSpring(imageX, { stiffness: 50, damping: 18 })
-  const smoothImageScale = useSpring(imageScale, { stiffness: 60, damping: 22 })
-
   return (
-    <section ref={sectionRef} className={styles.container} id="about">
-      <div className={styles.bgLines} aria-hidden="true">
-        <motion.div
-          className={styles.outline1}
-          style={{
-            opacity: 0.09,
-            y: isMobile ? 0 : outline1Y,
-          }}
-        >
-          {t.about.outline1}
-        </motion.div>
-        <motion.div
-          className={styles.outline2}
-          style={{
-            opacity: 0.06,
-            y: isMobile ? 0 : outline2Y,
-          }}
-        >
-          {t.about.outline2}
-        </motion.div>
-      </div>
-
-      <div className={styles.grid}>
-        <motion.div
-          className={styles.imageCard}
-          style={{
-            x: isMobile ? 0 : smoothImageX,
-            scale: isMobile ? 1 : smoothImageScale,
-          }}
-        >
-          <Image
-            src="/images/me.png"
-            alt={t.about.imageAlt}
-            fill
-            sizes="(max-width: 768px) 100vw, 42vw"
-            className={styles.image}
-            loading="lazy"
-          />
-          <div className={styles.imageBorder} aria-hidden="true" />
-          <div className={styles.profileLabel} aria-hidden="true">
-            {t.about.profileLabel}
+    <>
+      <section id="about" data-bg="paper" className={styles.container}>
+        <div ref={ref} className={styles.inner}>
+          <div className={styles.header}>
+            <span className={styles.index}>{t.about.index}</span>
+            <span className={styles.kicker}>{t.about.kicker}</span>
           </div>
-        </motion.div>
+          <span data-about-rule className={styles.rule} aria-hidden="true" />
 
-        <motion.div
-          className={styles.manifesto}
-          style={{ x: isMobile ? 0 : smoothContentX, opacity: isMobile ? 1 : smoothContentOpacity }}
-        >
-          <div className={styles.kicker}>
-            <span className={styles.kickerLine} />
-            <span className={styles.kickerText}>{t.about.kicker}</span>
-          </div>
+          <h2 className={styles.headline}>
+            <SplitWords as="span" text={headlineStart.join(' ')} />{' '}
+            <SplitWords as="span" text={headlineAccent.join(' ')} className={styles.accent} />
+            {endSeparator}
+            <SplitWords as="span" text={endText} />
+          </h2>
 
-          <motion.h2
-            style={{
-              y: isMobile ? 0 : smoothTitleY,
-              opacity: isMobile ? 1 : smoothTitleOpacity,
-            }}
-            className={styles.headline}
-          >
-            <SplitInline
-              segments={[
-                { words: t.about.headlineStart },
-                { words: t.about.headlineAccent, className: styles.italic },
-                { words: t.about.headlineEnd },
-              ]}
-              delayChildren={0.06}
-            />
-          </motion.h2>
-
-          <p className={styles.lead}>
-            {t.about.lead1}
-          </p>
-
-          <p className={styles.lead}>
-            {t.about.lead2}
-          </p>
-
-          <div className={styles.blocks}>
-            <div className={styles.block}>
-              <div className={styles.blockTitleRow}>
-                <span className={styles.dot} />
-                <span className={styles.blockTitle}>{t.about.coreTitle}</span>
-              </div>
-              {t.about.coreStack.map((item) => (
-                <div key={item} className={styles.blockValue}>{item}</div>
-              ))}
-
+          <div className={styles.grid}>
+            <div className={styles.media}>
+              <RevealImage from="bottom" parallax tilt tiltLabel={t.about.profileLabel} className={styles.frame}>
+                <Image
+                  src="/images/me.png"
+                  alt={t.about.imageAlt}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  className={styles.image}
+                />
+              </RevealImage>
+              <span className={styles.profileLabel} aria-hidden="true">
+                {t.about.profileLabel}
+              </span>
+              <span data-about-shape className={`${styles.shape} ${styles.shapeCircle}`} aria-hidden="true">
+                <Shape kind="circle" size="100%" />
+              </span>
+              <span data-about-shape className={`${styles.shape} ${styles.shapePlus}`} aria-hidden="true">
+                <Shape kind="plus" size="100%" />
+              </span>
             </div>
-            <div className={styles.block}>
-              <div className={styles.blockTitleRow}>
-                <span className={styles.dot} />
-                <span className={styles.blockTitle}>{t.about.focusTitle}</span>
+
+            <div className={styles.copy}>
+              <p className={styles.lead}>{t.about.lead1}</p>
+              <p className={styles.lead}>{t.about.lead2}</p>
+
+              <div data-about-facts className={styles.facts}>
+                <div data-about-fact className={styles.fact}>
+                  <span className={styles.factNo}>01</span>
+                  <h3 className={styles.factTitle}>{t.about.originLabel}</h3>
+                  <p className={styles.origin}>{t.about.outline1}</p>
+                  <p className={styles.originSub}>{t.about.outline2}</p>
+                </div>
+
+                <div data-about-fact className={styles.fact}>
+                  <span className={styles.factNo}>02</span>
+                  <h3 className={styles.factTitle}>{t.about.coreTitle}</h3>
+                  <ul className={styles.tags}>
+                    {tags.map((tag) => (
+                      <li key={tag} className={styles.tag}>
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div data-about-fact className={styles.fact}>
+                  <span className={styles.factNo}>03</span>
+                  <h3 className={styles.factTitle}>{t.about.focusTitle}</h3>
+                  <ul className={styles.focusList}>
+                    {t.about.focus.map((item) => (
+                      <li key={item} className={styles.focusItem}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              {t.about.focus.map((item) => (
-                <div key={item} className={styles.blockValue}>{item}</div>
-              ))}
             </div>
           </div>
-        </motion.div>
+        </div>
+      </section>
+
+      <div data-bg="red" className={styles.band}>
+        <Marquee items={tags} label={t.about.marqueeLabel} className={styles.bandMarquee} />
       </div>
-    </section>
+    </>
   )
-})
-
-About.displayName = 'About'
-
-export default About
+}
