@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useRef, useState, useCallback, memo, useEffect } from "react";
-import { motion, AnimatePresence, useSpring, useTransform, useMotionValueEvent } from "framer-motion";
-import styles from "./contact-form.module.scss";
+import React, { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import MagneticButton from "@/components/motion/MagneticButton";
+import RollLink from "@/components/motion/RollLink";
+import Shape from "@/components/motion/Shape";
+import SplitWords from "@/components/motion/SplitWords";
+import { useT } from "@/i18n/client";
 import { getTurnstileSiteKey } from "@/lib/contact/turnstile";
+import { getGsap, prefersReducedMotion } from "@/lib/motion/motion";
+import styles from "./contact-form.module.scss";
 
 const TURNSTILE_SITE_KEY = getTurnstileSiteKey();
-import { useLenisScroll } from "@/hooks/useLenisScroll";
-import { SplitInline } from "@/components/SplitWordsReveal/SplitWordsReveal";
-import { useT } from "@/i18n/client";
 
 interface FormData {
   name: string;
@@ -17,8 +19,15 @@ interface FormData {
   message: string;
 }
 
+const SOCIALS = [
+  { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/feralarcon1995/" },
+  { id: "github", label: "GitHub", url: "https://github.com/feralarcon1995" },
+  { id: "x", label: "X", url: "https://x.com/medicenferpy" },
+];
+
 const ContactForm = memo(() => {
   const t = useT();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -30,63 +39,73 @@ const ContactForm = memo(() => {
   const [captchaError, setCaptchaError] = useState<string>("");
   const [captchaValue, setCaptchaValue] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
-  const formRef = useRef<HTMLFormElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
   const turnstileRef = useRef<TurnstileInstance>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const { elementProgressMotion } = useLenisScroll(sectionRef as unknown as React.RefObject<HTMLElement>);
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth < 768;
-  });
-  const [formReveal, setFormReveal] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth < 768;
-  });
-  const currentYear = new Date().getFullYear();
-
-  const titleY = useTransform(elementProgressMotion, [0, 0.62, 1], [0, -52, -92]);
-  const titleOpacity = useTransform(elementProgressMotion, [0, 0.65, 1], [1, 1, 0.22]);
-  const smoothTitleY = useSpring(titleY, { stiffness: 76, damping: 24 });
-  const smoothTitleOpacity = useSpring(titleOpacity, { stiffness: 92, damping: 28 });
-
-  const blockY = useTransform(elementProgressMotion, [0, 0.75, 1], [0, -18, -32]);
-  const blockOpacity = useTransform(elementProgressMotion, [0, 0.58, 1], [0.88, 1, 0.15]);
-  const smoothBlockY = useSpring(blockY, { stiffness: 62, damping: 22 });
-  const smoothBlockOpacity = useSpring(blockOpacity, { stiffness: 70, damping: 24 });
-
-  const shellX = useTransform(elementProgressMotion, [0, 0.76, 1], [0, 76, 124]);
-  const shellOpacity = useTransform(elementProgressMotion, [0, 0.62, 1], [1, 1, 0.18]);
-  const smoothShellX = useSpring(shellX, { stiffness: 54, damping: 20 });
-  const smoothShellOpacity = useSpring(shellOpacity, { stiffness: 66, damping: 23 });
-
-  const footerLineY = useTransform(elementProgressMotion, [0, 1], [0, -14]);
-  const smoothFooterLineY = useSpring(footerLineY, { stiffness: 58, damping: 21 });
-
-  const contactOutline1Y = useTransform(elementProgressMotion, [0, 1], [0, -38]);
-  const contactOutline2Y = useTransform(elementProgressMotion, [0, 1], [0, -88]);
-  const smoothContactOutline1Y = useSpring(contactOutline1Y, { stiffness: 52, damping: 21 });
-  const smoothContactOutline2Y = useSpring(contactOutline2Y, { stiffness: 52, damping: 21 });
-
-  useMotionValueEvent(elementProgressMotion, "change", (v: number) => {
-    if (isMobile) return;
-    if (!formReveal && v >= 0.12) setFormReveal(true);
-  });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const againRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const checkIfMobile = () => {
-      const isSmallScreen = window.innerWidth < 768;
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
-      setIsMobile(isSmallScreen);
-      if (isSmallScreen) setFormReveal(true);
-    };
+  // Send timeline: fields lift away, a paper plane flies along the path, "Message sent" clip-reveals.
+  // Reduced motion: no timeline, the CSS state alone shows the confirmation.
+  useEffect(() => {
+    if (!isSubmitted) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    let cancelled = false;
+    let timeline: { kill: () => void } | null = null;
+    const targets = "[data-contact-fields], [data-plane], [data-flight], [data-contact-confirm], [data-confirm-item]";
 
-    checkIfMobile();
-    window.addEventListener('resize', checkIfMobile);
+    getGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      if (prefersReducedMotion()) {
+        againRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      const q = gsap.utils.selector(stage);
+      const flight = stage.querySelector<SVGPathElement>("[data-flight]");
+      timeline = gsap
+        .timeline({
+          defaults: { ease: "expo.inOut" },
+          onComplete: () => againRef.current?.focus({ preventScroll: true }),
+        })
+        .to(q("[data-contact-fields]"), { autoAlpha: 0, y: -24, duration: 0.6, ease: "power2.in" }, 0)
+        .fromTo(q("[data-plane]"), { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 0.15)
+        .fromTo(q("[data-flight]"), { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut" }, 0.3)
+        .to(
+          q("[data-plane]"),
+          {
+            motionPath: { path: flight ?? "", align: flight ?? undefined, alignOrigin: [0.5, 0.5], autoRotate: true },
+            duration: 1.2,
+            ease: "power2.inOut",
+          },
+          0.3,
+        )
+        .to(q("[data-plane]"), { autoAlpha: 0, scale: 0.3, duration: 0.25, ease: "power2.in" }, 1.4)
+        .to(q("[data-flight]"), { autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 1.45)
+        .fromTo(
+          q("[data-contact-confirm]"),
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9 },
+          1.2,
+        )
+        .fromTo(q("[data-confirm-item]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "expo.out" }, 1.6);
+    });
 
     return () => {
-      window.removeEventListener('resize', checkIfMobile);
+      cancelled = true;
+      timeline?.kill();
+      getGsap().then(({ gsap }) => gsap.set(stage.querySelectorAll(targets), { clearProps: "all" }));
     };
-  }, []);
+  }, [isSubmitted]);
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -115,6 +134,9 @@ const ContactForm = memo(() => {
     }
 
     setErrors(newErrors);
+    if (newErrors.name) nameRef.current?.focus();
+    else if (newErrors.email) emailRef.current?.focus();
+    else if (newErrors.message) messageRef.current?.focus();
     return Object.keys(newErrors).length === 0;
   }, [formData, t]);
 
@@ -133,6 +155,7 @@ const ContactForm = memo(() => {
     }
 
     setIsSubmitting(true);
+    setCaptchaError("");
 
     try {
       if (!TURNSTILE_SITE_KEY) {
@@ -178,10 +201,6 @@ const ContactForm = memo(() => {
 
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
-
-      setTimeout(() => {
-        setIsSubmitted(false);
-      }, 5000);
     } catch (error: unknown) {
       if (error instanceof Error) {
         setCaptchaError(`${t.contact.errorPrefix} ${error.message}`);
@@ -196,351 +215,232 @@ const ContactForm = memo(() => {
     }
   }, [validateForm, formData, isMobile, captchaValue, honeypot, t]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.09,
-        delayChildren: 0.04,
-      },
-    },
+  const sendAnother = () => {
+    setIsSubmitted(false);
+    window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 50);
   };
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 24,
-      },
-    },
-  };
-
-  const buttonVariants = {
-    idle: {
-      backgroundColor: "#F2E5BF",
-      color: "#000",
-      borderColor: "transparent",
-      scale: 1
-    },
-    sending: {
-      backgroundColor: "#f8f8f8",
-      color: "#666",
-      borderColor: "#eee",
-      transition: {
-        duration: 0.3
-      }
-    },
-    hover: {
-      scale: 1.05,
-      backgroundColor: "#F2E5BF",
-      color: "#000",
-      borderColor: "transparent",
-      borderWidth: "1px",
-      borderStyle: "solid",
-      transition: { duration: 0.3 }
-    },
-    tap: {
-      scale: 0.98,
-      transition: { duration: 0.1 }
-    }
-  };
-
-  const successVariants = {
-    hidden: { opacity: 0, y: 14 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-    },
-    exit: {
-      opacity: 0,
-      y: -10,
-      transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
+  const hasErrors = Object.values(errors).some(Boolean);
+  const status = isSubmitting
+    ? t.contact.statusRunning
+    : isSubmitted
+      ? t.contact.statusConfirmed
+      : t.contact.statusIdle;
+  const fieldClass = (field: keyof FormData, base: string) =>
+    `${base} ${errors[field] ? styles.invalid : ""}`;
 
   return (
-    <section ref={sectionRef} className={styles.contact_container} id="contact" data-bg="ink">
-      <div className={styles.contactBgLines} aria-hidden="true">
-        <motion.div
-          className={styles.contactOutline1}
-          style={{ y: isMobile ? 0 : smoothContactOutline1Y, opacity: 0.08 }}
-        >
-          {t.contact.outline1}
-        </motion.div>
-        <motion.div
-          className={styles.contactOutline2}
-          style={{ y: isMobile ? 0 : smoothContactOutline2Y, opacity: 0.05 }}
-        >
-          {t.contact.outline2}
-        </motion.div>
-      </div>
-      <motion.div
-        className={styles.contact_content}
-        style={{ y: isMobile ? 0 : smoothBlockY, opacity: isMobile ? 1 : smoothBlockOpacity }}
-      >
-        <motion.header
-          className={styles.contact_section_header}
-          style={{ y: isMobile ? 0 : smoothTitleY, opacity: isMobile ? 1 : smoothTitleOpacity }}
-        >
-          <div className={styles.section_kicker}>{t.contact.kicker}</div>
-          <h2 className={styles.section_title}>
-            <SplitInline
-              segments={[
-                { words: [t.contact.titleStart] },
-                { words: [t.contact.titleAccent], className: styles.section_accent },
-              ]}
-              delayChildren={0.06}
-            />
-          </h2>
-          <div className={styles.section_path}>{t.contact.path}</div>
-        </motion.header>
-
-        <div className={styles.terminal_topbar}>
-          <div className={styles.dots} aria-hidden="true">
-            <div className={styles.dot_red} />
-            <div className={styles.dot_yellow} />
-            <div className={styles.dot_green} />
-          </div>
-          <h2 className={styles.terminal_title}>{t.contact.terminalTitle}</h2>
+    <section className={styles.container} id="contact" data-bg="red">
+      <div className={styles.inner}>
+        <div className={styles.header}>
+          <span className={styles.index}>{t.contact.kicker}</span>
+          <span className={styles.kicker}>{t.contact.path}</span>
         </div>
+        <span className={styles.rule} aria-hidden="true" />
 
-        <motion.div
-          className={styles.terminal_shell}
-          style={{ x: isMobile ? 0 : smoothShellX, opacity: isMobile ? 1 : smoothShellOpacity }}
-        >
-          <div className={styles.scanline} aria-hidden="true" />
+        <h2 className={styles.title}>
+          <SplitWords as="span" text={t.contact.titleStart} className={styles.line} />
+          <SplitWords as="span" text={t.contact.titleAccent} className={`${styles.line} ${styles.lineOutline}`} />
+        </h2>
 
-          <motion.form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            className={styles.terminal_form}
-            initial={isMobile ? "visible" : "hidden"}
-            animate={isMobile || formReveal ? "visible" : "hidden"}
-            variants={containerVariants}
-          >
-            <div className={styles.terminal_infobar}>
-              <div className={styles.infobar_left}>
-                <span className={styles.pulse_dot} aria-hidden="true" />
-                <span className={styles.infobar_text}>{t.contact.connection}</span>
-              </div>
-              <div className={styles.infobar_right}>
-                <span className={styles.infobar_k}>{t.contact.encType}</span> AES-256-GCM
-              </div>
-              <div className={styles.infobar_ready}>{t.contact.ready}</div>
+        <div className={styles.grid}>
+          <aside className={styles.aside}>
+            <p className={styles.available}>
+              <span className={styles.pulse} aria-hidden="true" />
+              {t.contact.ready}
+            </p>
+            <p className={styles.lead}>{t.contact.outline1}. {t.contact.outline2}.</p>
+            <div className={styles.socials}>
+              <h3 className={styles.socialsTitle}>{t.contact.socialsTitle}</h3>
+              <ul className={styles.socialList}>
+                {SOCIALS.map((social) => (
+                  <li key={social.id}>
+                    <RollLink href={social.url} className={styles.social}>
+                      {social.label}
+                    </RollLink>
+                  </li>
+                ))}
+              </ul>
             </div>
+            <Shape kind="half-circle" size="clamp(4rem, 9vw, 8rem)" className={styles.decor} />
+          </aside>
 
-            <div className={styles.terminal_grid}>
-              <div className={styles.terminal_inputs_col}>
-                <motion.div className={styles.terminal_field} variants={itemVariants}>
-                  <label className={styles.terminal_label} htmlFor="name">
+          <div ref={stageRef} className={styles.stage} data-sent={isSubmitted || undefined}>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              aria-label={t.contact.formLabel}
+              aria-busy={isSubmitting}
+              className={styles.form}
+            >
+              <div data-contact-fields className={styles.fields} aria-hidden={isSubmitted || undefined}>
+                <h3 className={styles.formTitle}>{t.contact.terminalTitle}</h3>
+
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor={`${uid}-name`}>
                     {t.contact.nameLabel}
                   </label>
                   <input
+                    ref={nameRef}
                     type="text"
-                    id="name"
+                    id={`${uid}-name`}
                     name="name"
+                    autoComplete="name"
                     value={formData.name}
                     onChange={handleChange}
                     placeholder={t.contact.namePlaceholder}
-                    className={`${styles.terminal_input} ${errors.name ? styles.terminal_error_input : ""}`}
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? `${uid}-name-error` : undefined}
+                    disabled={isSubmitted}
+                    className={fieldClass("name", styles.input)}
                   />
-                  {errors.name && <span className={styles.error_message}>{errors.name}</span>}
-                </motion.div>
+                  {errors.name && (
+                    <p id={`${uid}-name-error`} className={styles.error}>
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
 
-                <motion.div className={styles.terminal_field} variants={itemVariants}>
-                  <label className={styles.terminal_label} htmlFor="email">
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor={`${uid}-email`}>
                     {t.contact.emailLabel}
                   </label>
                   <input
+                    ref={emailRef}
                     type="email"
-                    id="email"
+                    id={`${uid}-email`}
                     name="email"
+                    inputMode="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={handleChange}
                     placeholder={t.contact.emailPlaceholder}
-                    className={`${styles.terminal_input} ${errors.email ? styles.terminal_error_input : ""}`}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? `${uid}-email-error` : undefined}
+                    disabled={isSubmitted}
+                    className={fieldClass("email", styles.input)}
                   />
-                  {errors.email && <span className={styles.error_message}>{errors.email}</span>}
-                </motion.div>
-              </div>
+                  {errors.email && (
+                    <p id={`${uid}-email-error`} className={styles.error}>
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
 
-              <div className={styles.terminal_textarea_col}>
-                <motion.div className={styles.terminal_field} variants={itemVariants}>
-                  <label className={styles.terminal_label} htmlFor="message">
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor={`${uid}-message`}>
                     {t.contact.messageLabel}
                   </label>
                   <textarea
-                    id="message"
+                    ref={messageRef}
+                    id={`${uid}-message`}
                     name="message"
                     value={formData.message}
                     onChange={handleChange}
                     placeholder={t.contact.messagePlaceholder}
-                    rows={5}
-                    className={`${styles.terminal_textarea} ${errors.message ? styles.terminal_error_input : ""}`}
+                    rows={4}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? `${uid}-message-error` : undefined}
+                    disabled={isSubmitted}
+                    className={fieldClass("message", `${styles.input} ${styles.textarea}`)}
                   />
-                  {errors.message && <span className={styles.error_message}>{errors.message}</span>}
-                </motion.div>
-              </div>
-            </div>
-
-            <input
-              type="text"
-              name="website"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
-            />
-
-            <div className={styles.terminal_execute_row}>
-              <div className={styles.terminal_status}>
-                <div className={styles.terminal_prompt}>
-                  <span className={styles.prompt_root}>{t.contact.prompt}</span>
-                  <span className={styles.prompt_cursor} aria-hidden="true" />
+                  {errors.message && (
+                    <p id={`${uid}-message-error`} className={styles.error}>
+                      {errors.message}
+                    </p>
+                  )}
                 </div>
-                <div className={styles.status_text}>
-                  {isSubmitting
-                    ? t.contact.statusRunning
-                    : isSubmitted
-                      ? t.contact.statusConfirmed
-                      : t.contact.statusIdle}
-                </div>
-              </div>
 
-              <motion.button
-                type="submit"
-                className={styles.terminal_execute_button}
-                disabled={isSubmitting}
-                variants={buttonVariants}
-                initial="idle"
-                animate={isSubmitting ? "sending" : "idle"}
-                whileHover={isSubmitting ? undefined : "hover"}
-                whileTap={isSubmitting ? undefined : "tap"}
-              >
-                {isSubmitting ? (
-                  <motion.div className={styles.sending_container}>
-                    <motion.div
-                      className={styles.loading_circle}
-                      animate={{ rotate: 360 }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        ease: "linear"
-                      }}
-                    />
-                    <motion.div className={styles.sending_text}>
-                      <span>{t.contact.sending}</span>
-                      <motion.span
-                        className={styles.loading_dot}
-                        initial={{ opacity: 0, y: 0 }}
-                        animate={{ opacity: [0, 1, 0], y: [0, -5, 0] }}
-                        transition={{ duration: 1.2, repeat: Infinity, delay: 0 }}
-                      >
-                        .
-                      </motion.span>
-                      <motion.span
-                        className={styles.loading_dot}
-                        initial={{ opacity: 0, y: 0 }}
-                        animate={{ opacity: [0, 1, 0], y: [0, -5, 0] }}
-                        transition={{ duration: 1.2, repeat: Infinity, delay: 0.2 }}
-                      >
-                        .
-                      </motion.span>
-                      <motion.span
-                        className={styles.loading_dot}
-                        initial={{ opacity: 0, y: 0 }}
-                        animate={{ opacity: [0, 1, 0], y: [0, -5, 0] }}
-                        transition={{ duration: 1.2, repeat: Infinity, delay: 0.4 }}
-                      >
-                        .
-                      </motion.span>
-                    </motion.div>
-                  </motion.div>
-                ) : (
-                  t.contact.send
-                )}
-              </motion.button>
-            </div>
-
-            <div className={styles.recaptcha_container}>
-              {TURNSTILE_SITE_KEY && (
-                <Turnstile
-                  ref={turnstileRef}
-                  siteKey={TURNSTILE_SITE_KEY}
-                  onSuccess={handleCaptchaChange}
-                  onExpire={() => setCaptchaValue(null)}
-                  onError={() => setCaptchaValue(null)}
-                  options={{ appearance: "interaction-only", size: isMobile ? "compact" : "normal" }}
+                <input
+                  type="text"
+                  name="website"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
                 />
-              )}
+
+                <div className={styles.actions}>
+                  <MagneticButton type="submit" tone="paper" disabled={isSubmitting || isSubmitted} className={styles.submit}>
+                    {isSubmitting ? t.contact.sending : t.contact.send}
+                  </MagneticButton>
+                  <p className={styles.status} aria-hidden="true">
+                    {status}
+                  </p>
+                </div>
+
+                <div className={styles.captcha}>
+                  {TURNSTILE_SITE_KEY && (
+                    <Turnstile
+                      ref={turnstileRef}
+                      siteKey={TURNSTILE_SITE_KEY}
+                      onSuccess={handleCaptchaChange}
+                      onExpire={() => setCaptchaValue(null)}
+                      onError={() => setCaptchaValue(null)}
+                      options={{ appearance: "interaction-only", size: isMobile ? "compact" : "normal" }}
+                    />
+                  )}
+                </div>
+
+                {captchaError && (
+                  <p className={styles.error} role="alert">
+                    {captchaError}
+                  </p>
+                )}
+              </div>
+            </form>
+
+            <svg className={styles.flight} viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+              <path
+                data-flight
+                d="M 30 220 C 120 40, 250 240, 370 40"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeDasharray="1000"
+                strokeLinecap="round"
+                opacity="0.6"
+                pathLength={1000}
+              />
+              <g data-plane className={styles.plane}>
+                <path d="M 20 0 L -16 -12 L -7 0 L -16 12 Z" fill="currentColor" />
+                <path d="M 20 0 L -7 0" stroke="#C8291D" strokeWidth="1" />
+              </g>
+            </svg>
+
+            <div data-contact-confirm className={styles.confirm} aria-hidden={!isSubmitted}>
+              <p data-confirm-item className={styles.confirmKicker}>
+                {t.contact.kicker}
+              </p>
+              <p data-confirm-item className={styles.confirmTitle}>
+                {t.contact.statusConfirmed}
+              </p>
+              <p data-confirm-item className={styles.confirmBody}>
+                {t.contact.success}
+              </p>
+              <button
+                ref={againRef}
+                data-confirm-item
+                type="button"
+                className={styles.again}
+                tabIndex={isSubmitted ? 0 : -1}
+                onClick={sendAnother}
+              >
+                {t.contact.sendAnother}
+              </button>
             </div>
 
-            {captchaError && (
-              <motion.div className={styles.error_message} variants={itemVariants}>
-                {captchaError}
-              </motion.div>
-            )}
+            <p className="sr-only" role="status" aria-live="polite">
+              {status}
+              {hasErrors ? ` ${t.contact.errorSummary}` : ""}
+            </p>
+          </div>
+        </div>
 
-            <AnimatePresence>
-              {isSubmitted && (
-                <motion.div
-                  key="contact-success"
-                  className={styles.success_wrapper}
-                  variants={successVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                >
-                  <div className={styles.success_message}>
-                    <motion.div
-                      className={styles.success_icon}
-                      initial={{ scale: 0 }}
-                      animate={{
-                        scale: 1,
-                        transition: { delay: 0.12, type: "spring", stiffness: 320, damping: 20 },
-                      }}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <motion.path
-                          d="M5 13L9 17L19 7"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 } } as object)}
-                          transition={{ duration: 0.45, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        />
-                      </svg>
-                    </motion.div>
-                    <motion.p
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.28, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      {t.contact.success}
-                    </motion.p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.form>
-        </motion.div>
-
-        <motion.div
-          className={styles.terminal_footer}
-          style={{ y: isMobile ? 0 : smoothFooterLineY }}
-        >
-          {t.contact.endOfTransmission}
-        </motion.div>
-      </motion.div>
+        <p className={styles.footerLine}>{t.contact.endOfTransmission}</p>
+      </div>
     </section>
   );
 });
