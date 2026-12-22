@@ -25,17 +25,28 @@ interface RollLinkProps {
   className?: string;
   underline?: boolean;
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  /** Marks the link as the current location (aria-current). */
+  current?: boolean;
 }
 
-export default function RollLink({ href, children, className = '', underline = true, onClick }: RollLinkProps) {
+export default function RollLink({
+  href,
+  children,
+  className = '',
+  underline = true,
+  onClick,
+  current,
+}: RollLinkProps) {
   const classes = `${styles.link} ${className}`;
   const external = /^https?:\/\//.test(href);
+  const ariaCurrent = current ? ('true' as const) : undefined;
   if (external || href.startsWith('#')) {
     return (
       <a
         href={href}
         className={classes}
         onClick={onClick}
+        aria-current={ariaCurrent}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         <RollLabel underline={underline}>{children}</RollLabel>
@@ -43,7 +54,7 @@ export default function RollLink({ href, children, className = '', underline = t
     );
   }
   return (
-    <Link href={href} className={classes} onClick={onClick}>
+    <Link href={href} className={classes} onClick={onClick} aria-current={ariaCurrent}>
       <RollLabel underline={underline}>{children}</RollLabel>
     </Link>
   );

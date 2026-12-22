@@ -1,207 +1,161 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { Space_Grotesk, Manrope } from 'next/font/google'
-import { useState, useEffect, useRef } from 'react'
-import styles from './preloader.module.scss'
+import { useEffect, useRef } from 'react'
+import { EASE_IN_OUT, EASE_OUT, getGsap, lockScroll, prefersReducedMotion, scheduleRefresh } from '@/lib/motion/motion'
+import { markPreloaderDone, markPreloaderReveal } from '@/lib/motion/preloader-signal'
+import Shape from '@/components/motion/Shape'
 import { useT } from '@/i18n/client'
+import styles from './preloader.module.scss'
 
-const preHead = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--pl-head',
-  weight: ['600', '700'],
-})
+const SEEN_KEY = 'portfolio:preloader-seen'
+const FAILSAFE_MS = 4500
 
-const preBody = Manrope({
-  subsets: ['latin'],
-  variable: '--pl-body',
-  weight: ['500', '600', '700'],
-})
-
-const stagger = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.05, delayChildren: 0.06 },
-  },
+function wasSeen(): boolean {
+  try {
+    return window.sessionStorage.getItem(SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
-const processItem = {
-  hidden: { opacity: 0, y: 10 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-  },
+function markSeen(): void {
+  try {
+    window.sessionStorage.setItem(SEEN_KEY, '1')
+  } catch {
+    /* storage unavailable: the preloader simply plays again next visit */
+  }
 }
 
-const ease = [0.22, 1, 0.36, 1] as const
-
+/**
+ * Cream intro screen: red counter 0 -> 100, then a circular "window" opens over the page.
+ * Plays once per browser session; skipped under reduced motion. Always ends by firing the
+ * preloader signals so the hero never waits forever.
+ */
 export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: () => void }) {
   const t = useT()
-  const [progress, setProgress] = useState(0)
-  const [exiting, setExiting] = useState(false)
-  const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null)
-  const completeOnce = useRef(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const completeRef = useRef(onLoadingComplete)
 
   useEffect(() => {
-    const totalDuration = 1600
-    const intervalTime = 32
-    const totalSteps = totalDuration / intervalTime
-    const increment = 100 / totalSteps
+    completeRef.current = onLoadingComplete
+  })
 
-    progressInterval.current = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + increment
-        if (next >= 100) {
-          if (progressInterval.current) {
-            clearInterval(progressInterval.current)
-            progressInterval.current = null
-          }
-          return 100
-        }
-        return next
-      })
-    }, intervalTime)
+  useEffect(() => {
+    let finished = false
+    let cancelled = false
+    let revert = () => {}
+
+    const finish = () => {
+      if (finished) return
+      finished = true
+      lockScroll(false)
+      markSeen()
+      markPreloaderDone()
+      scheduleRefresh(0)
+      completeRef.current?.()
+    }
+
+    if (prefersReducedMotion() || wasSeen()) {
+      finish()
+      return
+    }
+
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+    lockScroll(true)
+
+    const failsafe = window.setTimeout(finish, FAILSAFE_MS)
+
+    getGsap().then(({ gsap }) => {
+      const root = rootRef.current
+      if (cancelled || !root) return
+
+      const ctx = gsap.context(() => {
+        const count = root.querySelector<HTMLElement>('[data-pl-count]')
+        const bar = root.querySelector<HTMLElement>('[data-pl-bar]')
+        const progress = { value: 0 }
+
+        gsap.set('[data-pl-in]', { opacity: 0, yPercent: 40 })
+        gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' })
+
+        gsap
+          .timeline({ onComplete: finish })
+          .to('[data-pl-in]', { opacity: 1, yPercent: 0, duration: 0.8, ease: EASE_OUT, stagger: 0.08 }, 0)
+          .to(
+            progress,
+            {
+              value: 100,
+              duration: 1.7,
+              ease: 'power2.inOut',
+              onUpdate: () => {
+                if (count) count.textContent = String(Math.round(progress.value)).padStart(2, '0')
+                if (bar) gsap.set(bar, { scaleX: progress.value / 100 })
+              },
+            },
+            0.1,
+          )
+          .to('[data-pl-spin]', { rotation: 360, duration: 3, ease: 'none' }, 0)
+          .to('[data-pl-in]', { opacity: 0, yPercent: -30, duration: 0.45, ease: 'power2.in', stagger: 0.04 }, 1.95)
+          .add(markPreloaderReveal, 2.3)
+          .to(root, { '--r': 150, duration: 1.15, ease: EASE_IN_OUT }, 2.2)
+      }, root)
+
+      revert = () => ctx.revert()
+    })
 
     return () => {
-      if (progressInterval.current) {
-        clearInterval(progressInterval.current)
-      }
+      cancelled = true
+      window.clearTimeout(failsafe)
+      revert()
+      lockScroll(false)
     }
   }, [])
 
-  useEffect(() => {
-    if (progress < 100 || exiting) return
-    const shouldAutoExit = window.innerWidth < 768
-    if (!shouldAutoExit) return
-
-    const t = window.setTimeout(() => {
-      setExiting(true)
-    }, 120)
-
-    return () => window.clearTimeout(t)
-  }, [progress, exiting])
-
-  useEffect(() => {
-    if (progress < 100 || exiting) return
-    const t = window.setTimeout(() => setExiting(true), 40)
-    return () => window.clearTimeout(t)
-  }, [progress, exiting])
-
-  useEffect(() => {
-    if (!exiting) return
-    const t = window.setTimeout(() => {
-      if (completeOnce.current) return
-      completeOnce.current = true
-      onLoadingComplete?.()
-    }, 360)
-    return () => window.clearTimeout(t)
-  }, [exiting, onLoadingComplete])
-
   const year = new Date().getFullYear()
-  const pct = Math.min(100, Math.round(progress))
 
   return (
-    <motion.div
-      className={`${preHead.variable} ${preBody.variable} ${styles.overlay}`}
-      initial={{ opacity: 1 }}
-      animate={exiting ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, ease }}
-    >
-      <div className={styles.gridBg} aria-hidden />
-      <div className={styles.scanline} aria-hidden />
+    <div ref={rootRef} data-preloader className={styles.root} aria-hidden="true">
+      <noscript>
+        <style>{'[data-preloader]{display:none!important}'}</style>
+      </noscript>
+      <div className={styles.mask} />
 
-      <main className={styles.main}>
-        <div className={styles.metaLeft}>
-          <span className={styles.metaAccent}>{t.preloader.bootSequence}</span>
-          <span className={styles.metaMuted}>{t.preloader.kernel}</span>
-        </div>
-        <div className={styles.metaRight}>
-          <span className={styles.metaDim}>{t.preloader.latency}</span>
-          <span className={styles.metaDim}>{t.preloader.encryption}</span>
+      <div className={styles.content}>
+        <div className={styles.top}>
+          <span data-pl-in className={styles.brand}>
+            MEDICENFERPY
+          </span>
+          <span data-pl-in className={styles.status}>
+            {t.preloader.initializing}
+          </span>
         </div>
 
-        <div className={styles.centerWrap}>
-          <div className={styles.titleGroup}>
-            <motion.div
-              className={styles.cornerTl}
-              initial={{ x: 48, y: 48, opacity: 0 }}
-              animate={exiting ? { opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
-              transition={{ duration: 0.42, ease }}
-            />
-            <motion.div
-              className={styles.cornerBr}
-              initial={{ x: -48, y: -48, opacity: 0 }}
-              animate={exiting ? { opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
-              transition={{ duration: 0.42, ease }}
-            />
-            <motion.h1
-              className={styles.title}
-              initial={{ opacity: 0, y: 24 }}
-              animate={exiting ? { opacity: 0, y: -8 } : { opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: exiting ? 0 : 0.08, ease }}
-            >
-              MEDICENFERPY
-            </motion.h1>
-          </div>
-
-          <motion.div className={styles.processGrid} variants={stagger} initial="hidden" animate="visible">
-            <motion.div className={styles.process} variants={processItem}>
-              <span className={styles.processLabel}>{t.preloader.process1}</span>
-              <span className={styles.processValue}>{t.preloader.process1Value}</span>
-            </motion.div>
-            <motion.div className={styles.process} variants={processItem}>
-              <span className={styles.processLabel}>{t.preloader.process2}</span>
-              <span className={styles.processValue}>{t.preloader.process2Value}</span>
-            </motion.div>
-            <motion.div className={styles.process} variants={processItem}>
-              <span className={styles.processLabel}>{t.preloader.process3}</span>
-              <span className={styles.processValue}>{t.preloader.process3Value}</span>
-            </motion.div>
-          </motion.div>
+        <div data-pl-in className={styles.shapes}>
+          <Shape kind="plus" size="clamp(2rem, 6vw, 4.5rem)" className={styles.shapeInk} />
+          <span data-pl-spin className={styles.spin}>
+            <Shape kind="ring" size="clamp(2rem, 6vw, 4.5rem)" className={styles.shapeRed} />
+          </span>
+          <Shape kind="half-circle" size="clamp(2rem, 6vw, 4.5rem)" className={styles.shapeInk} />
         </div>
 
         <div className={styles.bottom}>
-          <div className={styles.progressRow}>
-            <div className={styles.progressTrack}>
-              <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-            </div>
-            <span className={styles.progressLabel}>{t.preloader.initializing} {pct}%</span>
+          <div data-pl-in className={styles.counter}>
+            <span data-pl-count>00</span>
+            <span className={styles.percent}>%</span>
           </div>
-          <button
-            type="button"
-            className={styles.enterBtn}
-            disabled={progress < 100}
-            onClick={() => progress >= 100 && setExiting(true)}
-          >
-            <span className={styles.btnCornerTl} aria-hidden />
-            <span className={styles.btnCornerBr} aria-hidden />
-            {t.preloader.enter}
-          </button>
+          <div className={styles.meta}>
+            <div data-pl-in className={styles.rule}>
+              <span data-pl-bar className={styles.bar} />
+            </div>
+            <div data-pl-in className={styles.footnote}>
+              <span>{t.preloader.brand}</span>
+              <span>
+                &copy;{year} {t.preloader.copy}
+              </span>
+            </div>
+          </div>
         </div>
-      </main>
-
-      <footer className={styles.footer}>
-        <div className={styles.footerLeft}>
-          <span className={styles.footerBrand}>{t.preloader.brand}</span>
-          <span className={styles.footerCopy}>©{year} {t.preloader.copy}</span>
-        </div>
-        <div className={styles.footerLinks}>
-          <a className={styles.footerLink} href="https://github.com/feralarcon1995" target="_blank" rel="noopener noreferrer">
-            GITHUB
-          </a>
-          <a className={styles.footerLink} href="https://www.linkedin.com/in/feralarcon1995/" target="_blank" rel="noopener noreferrer">
-            LINKEDIN
-          </a>
-          <a className={styles.footerLink} href="https://x.com/medicenferpy" target="_blank" rel="noopener noreferrer">
-            X
-          </a>
-        </div>
-      </footer>
-
-      <div className={styles.decorCorner} aria-hidden>
-        <div className={styles.decorInner} />
       </div>
-    </motion.div>
+    </div>
   )
 }

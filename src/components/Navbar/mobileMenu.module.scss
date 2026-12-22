@@ -1,0 +1,169 @@
+// Large red surface: small texts are kept >= 1.2rem / semibold so they count as "large text" for AA on red.
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 1rem) var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--red);
+  color: var(--paper);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-family: var(--font-monument);
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.topRight {
+  --switch-size: 1.2rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--paper);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--paper);
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+
+  &:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+
+.closeX {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 2rem 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 35%, transparent);
+  padding-bottom: 0.25rem;
+}
+
+.rowIndex {
+  min-width: 2.5ch;
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+}
+
+.anchor {
+  display: inline-block;
+  font-family: var(--font-monument);
+  font-size: clamp(2.4rem, 12vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  transition: color 0.4s var(--ease), transform 0.5s var(--ease);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+    transform: translateX(0.15em);
+  }
+}
+
+.anchorActive {
+  color: var(--ink);
+}
+
+.bottom {
+  display: grid;
+  gap: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.cta {
+  justify-self: start;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+
+  &:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+.meta,
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.copy {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anchor,
+  .close,
+  .cta {
+    transition: none;
+  }
+}

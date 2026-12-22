@@ -1,26 +1,33 @@
-// Minimal styling; final design lands with the navbar redesign.
+// EN / ES pill. Colors follow the surface (cream bar by default, red menu); size via --switch-size.
 .switcher {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-bricolage);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  padding: 3px;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  font-size: var(--switch-size, var(--fs-xs));
+  font-weight: 600;
+  letter-spacing: 0.14em;
 }
 
 .option {
-  color: #fff;
-  opacity: 0.55;
-  padding: 0.25rem 0.35rem;
-  transition: opacity 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border-radius: 9999px;
+  color: inherit;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
 
   &:hover {
-    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent);
   }
 }
 
-.active {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
+.active,
+.active:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
