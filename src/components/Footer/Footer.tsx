@@ -17,7 +17,6 @@ const connectLinks = [
   { id: 'email', label: 'EMAIL', url: CONTACT_MAILTO },
   { id: 'github', label: 'GITHUB', url: 'https://github.com/feralarcon1995' },
   { id: 'linkedin', label: 'LINKEDIN', url: 'https://www.linkedin.com/in/feralarcon1995/' },
-  { id: 'readcv', label: 'READ.CV', url: 'https://read.cv/' },
 ]
 
 function useBuenosAiresTime(): string {
