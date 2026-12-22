@@ -50,7 +50,12 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
-      <ProjectShowcasePage vm={vm} nextProject={nextProject} />
+      <ProjectShowcasePage
+        vm={vm}
+        nextProject={nextProject}
+        index={projectData.findIndex((p) => p.id === id)}
+        total={projectData.length}
+      />
       <Footer />
     </>
   );

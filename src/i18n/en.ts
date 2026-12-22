@@ -210,6 +210,9 @@ export const en = {
     backToIndex: '← Back to projects',
     returnHome: 'Return home',
     nextProject: 'Next project',
+    highlights: 'Highlights',
+    challenges: 'Challenges',
+    technologies: 'Technologies',
     allWork: 'All work',
   },
   notFound: {

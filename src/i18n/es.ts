@@ -211,6 +211,9 @@ export const es: Dictionary = {
     backToIndex: '← Volver a los proyectos',
     returnHome: 'Volver al inicio',
     nextProject: 'Próximo proyecto',
+    highlights: 'Destacados',
+    challenges: 'Desafíos',
+    technologies: 'Tecnologías',
     allWork: 'Todos los trabajos',
   },
   notFound: {

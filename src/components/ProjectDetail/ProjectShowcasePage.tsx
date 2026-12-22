@@ -1,81 +1,26 @@
 'use client'
 
+import { type CSSProperties, useRef } from 'react'
 import Image from 'next/image'
 import Link from '@/components/LocaleLink/LocaleLink'
-import { Space_Grotesk, Manrope } from 'next/font/google'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import MagneticButton from '@/components/motion/MagneticButton'
+import RevealSection from '@/components/motion/RevealSection'
+import RollLink from '@/components/motion/RollLink'
+import Shape from '@/components/motion/Shape'
+import SplitWords from '@/components/motion/SplitWords'
 import type { Project } from '@/data/projectsData'
-import type { ProjectDetailViewModel } from '@/lib/projectDetailViewModel'
-import styles from './projectShowcase.module.scss'
 import { useT } from '@/i18n/client'
+import { MQ } from '@/lib/motion/motion'
+import { onPreloaderReveal } from '@/lib/motion/preloader-signal'
+import { useGsap } from '@/lib/motion/use-gsap'
+import type { ProjectDetailViewModel } from '@/lib/projectDetailViewModel'
+import ProjectGallery from './ProjectGallery'
+import styles from './projectShowcase.module.scss'
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-pd-headline',
-})
-
-const manrope = Manrope({
-  subsets: ['latin'],
-  variable: '--font-pd-body',
-  weight: ['300', '400', '500', '600', '700', '800'],
-})
-
-const easeOut = [0.16, 1, 0.3, 1] as const
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 44 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.72, ease: easeOut },
-  },
-}
-
-const stagger = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.11, delayChildren: 0.05 },
-  },
-}
-
-const staggerSlow = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.14, delayChildren: 0.08 },
-  },
-}
-
-const closureSection = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.16, delayChildren: 0.06 },
-  },
-}
-
-const closureLeft = {
-  hidden: { opacity: 0, x: -52, filter: 'blur(12px)' },
-  show: {
-    opacity: 1,
-    x: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.88, ease: easeOut },
-  },
-}
-
-const closureRight = {
-  hidden: { opacity: 0, x: 52, filter: 'blur(12px)' },
-  show: {
-    opacity: 1,
-    x: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.88, ease: easeOut },
-  },
-}
+const pad = (n: number) => String(n).padStart(2, '0')
 
 function renderLeadWithAccent(text: string, phrase?: string) {
-  if (!phrase || !text.includes(phrase)) {
-    return text
-  }
+  if (!phrase || !text.includes(phrase)) return text
   const parts = text.split(phrase)
   return (
     <>
@@ -86,358 +31,312 @@ function renderLeadWithAccent(text: string, phrase?: string) {
   )
 }
 
+function Rows({ items, withTitle }: { items: Array<{ title?: string; text: string }>; withTitle?: boolean }) {
+  return (
+    <ol className={styles.rows}>
+      {items.map((item, i) => (
+        <li key={`${i}-${item.title ?? item.text.slice(0, 24)}`} className={styles.row}>
+          <span className={styles.rowNo} aria-hidden="true">
+            ({pad(i + 1)})
+          </span>
+          {withTitle ? (
+            <>
+              <h3 className={styles.rowTitle}>{item.title}</h3>
+              <p className={styles.rowText}>{item.text}</p>
+            </>
+          ) : (
+            <p className={`${styles.rowText} ${styles.rowTextWide}`}>{item.text}</p>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 type Props = {
   vm: ProjectDetailViewModel
   nextProject: Project | undefined
+  /** Zero-based position of this project in the portfolio (for the (01) index). */
+  index?: number
+  total?: number
 }
 
-export default function ProjectShowcasePage({ vm, nextProject }: Props) {
+export default function ProjectShowcasePage({ vm, nextProject, index = 0, total }: Props) {
   const t = useT()
-  const g = vm.gallery
-  const img0 = g[0]
-  const img1 = g[1]
-  const img2 = g[2]
+  const heroRef = useRef<HTMLElement>(null)
   const solutionRest = vm.solutionParagraphs.slice(1)
-  const hasSolutionBody = solutionRest.length > 0
+  const title = [vm.titleLine1, vm.titleLine2].filter(Boolean).join(' ')
+  const overviewParagraphs = vm.overview.split(/\n{2,}/).filter(Boolean)
+  const nextCover = nextProject?.images[0]
+  const rootStyle = { ['--accent' as string]: vm.accent } as CSSProperties
 
-  const { scrollYProgress } = useScroll()
-  const decoY = useTransform(scrollYProgress, [0, 0.22], [0, 100])
+  // Hero: the photo frame opens (inset -> full) while the photo settles from 1.12, then drifts on scroll.
+  useGsap(heroRef, ({ gsap, mm, scope }) => {
+    mm.add(MQ.motion, () => {
+      const frame = scope.querySelector<HTMLElement>('[data-hero-frame]')
+      const inner = scope.querySelector<HTMLElement>('[data-hero-inner]')
+      const photo = scope.querySelector<HTMLElement>('[data-hero-photo]')
+      const fades = scope.querySelectorAll('[data-hero-fade]')
+      const deco = scope.querySelector<HTMLElement>('[data-hero-deco]')
 
-  const imgFilterClass = (idx: number) => {
-    if (idx === 0) return `${styles.figureImg} ${styles.figureImgContrast}`
-    if (idx === 2) return `${styles.figureImg} ${styles.figureImgContrastHigh}`
-    return styles.figureImg
-  }
+      if (frame) gsap.set(frame, { clipPath: 'inset(34% 30% 34% 30%)' })
+      if (inner) gsap.set(inner, { scale: 1.12 })
+      gsap.set(fades, { opacity: 0, y: 28 })
 
-  const quoteBlock = (
-    <div className={styles.quoteBlock}>
-      <h3 className={styles.quoteTitle}>{t.projectPage.visualLanguage}</h3>
-      <p className={styles.quoteText}>&ldquo;{vm.visualQuote}&rdquo;</p>
-    </div>
+      let played = false
+      const play = () => {
+        if (played) return
+        played = true
+        if (frame) gsap.to(frame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', delay: 0.15 })
+        if (inner) gsap.to(inner, { scale: 1, duration: 2.2, ease: 'expo.out', delay: 0.15 })
+        gsap.to(fades, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.35 })
+      }
+      const failsafe = window.setTimeout(play, 3600)
+      const unsubscribe = onPreloaderReveal(() => {
+        window.clearTimeout(failsafe)
+        play()
+      })
+
+      if (frame && photo) {
+        gsap.fromTo(
+          photo,
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        )
+      }
+      if (deco) {
+        gsap.to(deco, {
+          yPercent: -35,
+          ease: 'none',
+          scrollTrigger: { trigger: scope, start: 'top top', end: 'bottom top', scrub: true },
+        })
+      }
+
+      return () => {
+        unsubscribe()
+        window.clearTimeout(failsafe)
+      }
+    })
+  })
+
+  const quote = (
+    <RevealSection className={styles.quote}>
+      <p className={styles.quoteLabel}>
+        <Shape kind="plus" size="0.9em" />
+        <span>{t.projectPage.visualLanguage}</span>
+      </p>
+      <blockquote className={styles.quoteText}>&ldquo;{vm.visualQuote}&rdquo;</blockquote>
+    </RevealSection>
   )
 
-  const renderGallery = () => {
-    if (g.length === 0) {
-      return <div className={styles.galleryGridSingle}>{quoteBlock}</div>
-    }
-
-    return (
-      <motion.div
-        className={styles.galleryBento}
-        variants={stagger}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.12 }}
-      >
-        {img0 ? (
-          <motion.figure
-            variants={fadeUp}
-            className={`${styles.figure} ${styles.bentoHero}`}
-          >
-            <div className={styles.figureImgWrap}>
-              <Image
-                src={img0.src}
-                alt={img0.alt}
-                fill
-                className={imgFilterClass(0)}
-                sizes="100vw"
-              />
-            </div>
-            <figcaption className={styles.figureCaption}>{img0.caption}</figcaption>
-          </motion.figure>
-        ) : null}
-
-        {g.length >= 2 ? (
-          <>
-            <motion.div variants={fadeUp} className={styles.bentoQuote}>
-              {quoteBlock}
-            </motion.div>
-            {img1 ? (
-              <motion.figure
-                variants={fadeUp}
-                className={`${styles.figure} ${styles.bentoMid}`}
-              >
-                <div className={styles.figureImgWrap}>
-                  <Image
-                    src={img1.src}
-                    alt={img1.alt}
-                    fill
-                    className={imgFilterClass(1)}
-                    sizes="(max-width: 899px) 100vw, 58vw"
-                  />
-                </div>
-                <figcaption className={styles.figureCaption}>{img1.caption}</figcaption>
-              </motion.figure>
-            ) : null}
-          </>
-        ) : (
-          <motion.div variants={fadeUp} className={styles.bentoQuoteFull}>
-            {quoteBlock}
-          </motion.div>
-        )}
-
-        {g.length >= 3 && img2 ? (
-          <motion.figure
-            variants={fadeUp}
-            className={`${styles.figure} ${styles.bentoTail}`}
-          >
-            <div className={styles.figureImgWrap}>
-              <Image
-                src={img2.src}
-                alt={img2.alt}
-                fill
-                className={imgFilterClass(2)}
-                sizes="(max-width: 899px) 100vw, 70vw"
-              />
-            </div>
-            <figcaption className={styles.figureCaption}>{img2.caption}</figcaption>
-          </motion.figure>
-        ) : null}
-      </motion.div>
-    )
-  }
-
   return (
-    <div className={`${spaceGrotesk.variable} ${manrope.variable} ${styles.root}`}>
-      <main className={styles.main}>
-        <section className={styles.hero}>
-          <motion.div
-            className={styles.heroInner}
-            initial="hidden"
-            animate="show"
-            variants={stagger}
-          >
-            <motion.p className={styles.kicker} variants={fadeUp}>
-              {vm.kicker}
-            </motion.p>
-            <motion.h1 className={styles.title} variants={fadeUp}>
-              {vm.titleLine1}
-              {vm.titleLine2 ? (
-                <>
-                  <br />
-                  {vm.titleLine2}
-                </>
-              ) : null}
-            </motion.h1>
-            <motion.div className={styles.heroRow} variants={fadeUp}>
-              <p className={styles.heroSummary}>{vm.heroSummary}</p>
-              <div className={styles.heroAside}>
-                <span className={styles.yearGhost}>{vm.yearDisplay}</span>
-                <div className={styles.scrollHint}>
-                  <span className={styles.scrollLabel}>{t.projectPage.scrollToExplore}</span>
-                  <span className={`material-symbols-outlined ${styles.scrollIcon}`} aria-hidden>
-                    arrow_downward
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-          <motion.div
-            className={styles.decoWord}
-            style={{ y: decoY }}
-            aria-hidden
-          >
-            {vm.decoWord}
-          </motion.div>
-        </section>
+    <article className={styles.root} style={rootStyle}>
+      <header ref={heroRef} data-bg="paper" className={styles.hero}>
+        <div data-hero-fade className={styles.topRow}>
+          <span className={styles.code}>({pad(index + 1)})</span>
+          <span className={styles.kicker}>{vm.kicker}</span>
+          <span className={styles.year}>{vm.yearDisplay}</span>
+          {total ? (
+            <span className={styles.count} aria-hidden="true">
+              {pad(index + 1)} / {pad(total)}
+            </span>
+          ) : null}
+        </div>
+        <span data-hero-fade className={styles.rule} aria-hidden="true" />
 
-        <motion.section
-          className={styles.overview}
-          aria-labelledby="overview-heading"
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.18 }}
-          transition={{ duration: 0.75, ease: easeOut }}
-        >
-          <div className={styles.overviewGrid}>
-            <div>
-              <h2 id="overview-heading" className={styles.sectionTitle}>
-                {t.projectPage.overview}
-              </h2>
-              <p className={styles.overviewText}>{vm.overview}</p>
-              <div className={styles.tags}>
-                {vm.tags.map((t) => (
-                  <span key={t} className={styles.tag}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className={styles.metaGrid}>
-              <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>{t.projectPage.year}</p>
-                <p className={styles.metaValue}>{vm.meta.year}</p>
-              </div>
-              <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>{t.projectPage.role}</p>
-                <p className={styles.metaValue}>{vm.meta.role}</p>
-              </div>
-              <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>{t.projectPage.duration}</p>
-                <p className={styles.metaValue}>{vm.meta.duration}</p>
-              </div>
-              <div className={styles.metaCell}>
-                <p className={styles.metaLabel}>{t.projectPage.client}</p>
-                <p className={styles.metaValue}>{vm.meta.client}</p>
+        <SplitWords as="h1" text={title} className={styles.title} start="top 100%" />
+
+        <div data-hero-fade className={styles.heroRow}>
+          <p className={styles.heroSummary}>{vm.heroSummary}</p>
+          <p className={styles.scrollHint}>
+            <span>{t.projectPage.scrollToExplore}</span>
+            <span aria-hidden="true">&darr;</span>
+          </p>
+        </div>
+
+        {vm.heroImage ? (
+          <div data-hero-frame className={styles.frame}>
+            <div data-hero-photo className={styles.photo}>
+              <div data-hero-inner className={styles.photoInner}>
+                <Image src={vm.heroImage} alt="" fill priority sizes="100vw" className={styles.photoImg} />
               </div>
             </div>
           </div>
-        </motion.section>
+        ) : null}
 
-        <section className={styles.gallery} aria-label={t.projectPage.gallery}>
-          {renderGallery()}
-        </section>
+        <dl data-hero-fade className={styles.meta}>
+          <div className={styles.metaCell}>
+            <dt>{t.projectPage.role}</dt>
+            <dd>{vm.meta.role}</dd>
+          </div>
+          <div className={styles.metaCell}>
+            <dt>{t.projectPage.duration}</dt>
+            <dd>{vm.meta.duration}</dd>
+          </div>
+          <div className={styles.metaCell}>
+            <dt>{t.projectPage.year}</dt>
+            <dd>{vm.meta.year}</dd>
+          </div>
+          <div className={styles.metaCell}>
+            <dt>{t.projectPage.client}</dt>
+            <dd>{vm.meta.client}</dd>
+          </div>
+          {vm.technologies.length > 0 ? (
+            <div className={`${styles.metaCell} ${styles.metaWide}`}>
+              <dt>{t.projectPage.technologies}</dt>
+              <dd>{vm.technologies.join(' · ')}</dd>
+            </div>
+          ) : null}
+        </dl>
 
-        <motion.section
-          className={styles.narrative}
-          aria-labelledby="solution-heading"
-          initial={{ opacity: 0, y: 36 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.8, ease: easeOut }}
-        >
-          <div className={styles.narrativeGlow} aria-hidden />
-          <div className={styles.narrativeInner}>
-            <div className={styles.narrativeRule} aria-hidden />
-            <h2 id="solution-heading" className={styles.narrativeTitle}>
-              {t.projectPage.solution}
-            </h2>
-            <div className={styles.narrativeStack}>
-              {vm.solutionParagraphs[0] ? (
-                <p className={styles.narrativeLead}>
-                  {renderLeadWithAccent(vm.solutionParagraphs[0], vm.solutionAccentPhrase)}
+        <span data-hero-deco className={styles.deco} aria-hidden="true">
+          {vm.decoWord}
+        </span>
+      </header>
+
+      <section data-bg="paper" className={styles.overview} aria-labelledby="overview-heading">
+        <div className={styles.block}>
+          <p className={styles.blockIndex}>(01)</p>
+          <div className={styles.blockBody}>
+            <SplitWords as="h2" text={t.projectPage.overview} className={styles.h2} />
+            <RevealSection as="div" className={styles.prose}>
+              {overviewParagraphs.map((paragraph, i) => (
+                <p key={i} className={i === 0 ? styles.lead : undefined}>
+                  {paragraph}
                 </p>
-              ) : null}
-              {hasSolutionBody ? (
-                <div className={styles.narrativeBodyWrap}>
-                  {solutionRest.map((para, i) => (
-                    <p
-                      key={i}
-                      className={i === 0 ? styles.narrativeBodyLead : styles.narrativeBodyMuted}
-                    >
-                      {para}
-                    </p>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+              ))}
+              <ul className={styles.tags}>
+                {vm.tags.map((tag) => (
+                  <li key={tag} className={styles.tag}>
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </RevealSection>
           </div>
-        </motion.section>
+        </div>
+        <span id="overview-heading" className="sr-only">
+          {t.projectPage.overview}
+        </span>
+      </section>
 
-        <section className={styles.features} aria-labelledby="features-heading">
-          <motion.h2
-            id="features-heading"
-            className={styles.featuresLabel}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.9 }}
-            transition={{ duration: 0.65, ease: easeOut }}
-          >
-            {t.projectPage.keyFeatures}
-          </motion.h2>
-          <motion.div
-            className={styles.featuresGrid}
-            variants={staggerSlow}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.12 }}
-          >
-            {vm.features.map((f) => (
-              <motion.div key={f.title} className={styles.featureCard} variants={fadeUp}>
-                <span className={`material-symbols-outlined ${styles.featureIcon}`} aria-hidden>
-                  {f.icon}
-                </span>
-                <h4 className={styles.featureTitle}>{f.title}</h4>
-                <p className={styles.featureDesc}>{f.description}</p>
-              </motion.div>
-            ))}
-          </motion.div>
+      <div data-bg="paper" className={styles.galleryBlock}>
+        {vm.gallery.length > 0 ? <ProjectGallery items={vm.gallery} label={t.projectPage.gallery} /> : null}
+        {quote}
+      </div>
+
+      <section data-bg="paper-2" className={styles.solution} aria-labelledby="solution-heading">
+        <div className={styles.block}>
+          <p className={styles.blockIndex}>(02)</p>
+          <div className={styles.blockBody}>
+            <SplitWords as="h2" text={t.projectPage.solution} className={styles.h2} />
+            <span id="solution-heading" className="sr-only">
+              {t.projectPage.solution}
+            </span>
+            {vm.solutionParagraphs[0] ? (
+              <RevealSection as="div" className={styles.solutionLead}>
+                <p>{renderLeadWithAccent(vm.solutionParagraphs[0], vm.solutionAccentPhrase)}</p>
+              </RevealSection>
+            ) : null}
+            {solutionRest.length > 0 ? (
+              <RevealSection as="div" stagger className={styles.prose}>
+                {solutionRest.map((paragraph, i) => (
+                  <p key={i}>{paragraph}</p>
+                ))}
+              </RevealSection>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section data-bg="paper" className={styles.listSection} aria-labelledby="features-heading">
+        <div className={styles.block}>
+          <p className={styles.blockIndex}>(03)</p>
+          <div className={styles.blockBody}>
+            <SplitWords as="h2" text={t.projectPage.keyFeatures} className={styles.h2} />
+            <span id="features-heading" className="sr-only">
+              {t.projectPage.keyFeatures}
+            </span>
+            <RevealSection as="div">
+              <Rows withTitle items={vm.features.map((f) => ({ title: f.title, text: f.description }))} />
+            </RevealSection>
+          </div>
+        </div>
+      </section>
+
+      {vm.highlights.length > 0 || vm.challenges.length > 0 ? (
+        <section data-bg="paper" className={styles.listSection}>
+          {vm.highlights.length > 0 ? (
+            <div className={styles.block}>
+              <p className={styles.blockIndex}>(04)</p>
+              <div className={styles.blockBody}>
+                <SplitWords as="h2" text={t.projectPage.highlights} className={styles.h2} />
+                <RevealSection as="div">
+                  <Rows items={vm.highlights.map((text) => ({ text }))} />
+                </RevealSection>
+              </div>
+            </div>
+          ) : null}
+          {vm.challenges.length > 0 ? (
+            <div className={styles.block}>
+              <p className={styles.blockIndex}>(05)</p>
+              <div className={styles.blockBody}>
+                <SplitWords as="h2" text={t.projectPage.challenges} className={styles.h2} />
+                <RevealSection as="div">
+                  <Rows items={vm.challenges.map((text) => ({ text }))} />
+                </RevealSection>
+              </div>
+            </div>
+          ) : null}
         </section>
+      ) : null}
 
-        {(vm.liveUrl || vm.githubUrl) && (
-          <motion.section
-            className={styles.linksSection}
-            aria-label={t.projectPage.links}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.7, ease: easeOut }}
-          >
-            <div className={styles.linksRow}>
-              {vm.liveUrl ? (
-                <a
-                  href={vm.liveUrl}
-                  className={styles.linkPrimary}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t.projectPage.liveDemo}
-                  <span className="material-symbols-outlined">open_in_new</span>
-                </a>
-              ) : null}
-              {vm.githubUrl ? (
-                <a
-                  href={vm.githubUrl}
-                  className={styles.linkSecondary}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t.projectPage.viewOnGithub}
-                  <span className="material-symbols-outlined">terminal</span>
-                </a>
-              ) : null}
-            </div>
-          </motion.section>
-        )}
-
-        <motion.section
-          className={styles.closure}
-          variants={closureSection}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.35 }}
-        >
-          <div className={styles.closureInner}>
-            <motion.div className={styles.closureCol} variants={closureLeft}>
-              <Link href="/#projects" className={styles.closureBack}>
-                <p className={styles.closureEyebrow}>{t.projectPage.backToIndex}</p>
-                <span className={styles.closureBackTitle}>{t.projectPage.returnHome}</span>
-              </Link>
-            </motion.div>
-            <motion.div className={styles.closureCol} variants={closureRight}>
-              {nextProject ? (
-                <Link href={`/projects/${nextProject.id}`} className={styles.closureNext}>
-                  <p className={`${styles.closureEyebrow} ${styles.closureEyebrowAccent}`}>
-                    {t.projectPage.nextProject}
-                  </p>
-                  <span className={styles.closureNextRow}>
-                    <h3 className={styles.closureNextTitle}>
-                      {nextProject.title.toUpperCase()}
-                    </h3>
-                    <span className={styles.closureNextArrow} aria-hidden>
-                      →
-                    </span>
-                  </span>
-                  <span className={styles.closureNextLine} aria-hidden />
-                </Link>
-              ) : (
-                <Link href="/#projects" className={styles.closureNext}>
-                  <p className={`${styles.closureEyebrow} ${styles.closureEyebrowAccent}`}>
-                    {t.projectPage.nextProject}
-                  </p>
-                  <span className={styles.closureNextRow}>
-                    <h3 className={styles.closureNextTitle}>{t.projectPage.allWork}</h3>
-                    <span className={styles.closureNextArrow} aria-hidden>
-                      →
-                    </span>
-                  </span>
-                  <span className={styles.closureNextLine} aria-hidden />
-                </Link>
-              )}
-            </motion.div>
+      {vm.liveUrl || vm.githubUrl ? (
+        <RevealSection className={styles.links} bg="paper">
+          <h2 className="sr-only">{t.projectPage.links}</h2>
+          <div className={styles.linksRow}>
+            {vm.liveUrl ? (
+              <MagneticButton href={vm.liveUrl} tone="ink">
+                {t.projectPage.liveDemo} &#8599;
+              </MagneticButton>
+            ) : null}
+            {vm.githubUrl ? (
+              <MagneticButton href={vm.githubUrl} tone="outline">
+                {t.projectPage.viewOnGithub} &#8599;
+              </MagneticButton>
+            ) : null}
           </div>
-        </motion.section>
-      </main>
-    </div>
+        </RevealSection>
+      ) : null}
+
+      <nav data-bg="paper" className={styles.closure} aria-label={t.projectPage.nextProject}>
+        <Link href="/#projects" className={styles.back}>
+          <span className={styles.eyebrow}>{t.projectPage.backToIndex}</span>
+          <span className={styles.backTitle}>{t.projectPage.returnHome}</span>
+        </Link>
+
+        <div className={styles.next}>
+          <p className={styles.eyebrow}>{t.projectPage.nextProject}</p>
+          <RollLink
+            href={nextProject ? `/projects/${nextProject.id}` : '/#projects'}
+            className={styles.nextLink}
+            underline={false}
+          >
+            <span className={styles.nextTitle}>
+              {nextProject ? nextProject.title.toUpperCase() : t.projectPage.allWork} &rarr;
+            </span>
+          </RollLink>
+          {nextCover ? (
+            <span className={styles.nextPreview} aria-hidden="true">
+              <Image src={nextCover.src} alt="" fill sizes="(max-width: 767px) 80vw, 30vw" className={styles.nextImg} />
+            </span>
+          ) : null}
+        </div>
+      </nav>
+    </article>
   )
 }

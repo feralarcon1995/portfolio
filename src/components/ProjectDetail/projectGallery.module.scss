@@ -1,0 +1,106 @@
+// Mouse-scale gallery. Widths come from --wl / --wr (percent), set by JS; 50/50 without it.
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.row {
+  --wl: 50;
+  --wr: 50;
+  --gap: clamp(0.75rem, 2vw, 1.5rem);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+}
+
+// Aspect boxes keep the crop stable on stacked layouts; object-fit means nothing is ever stretched.
+.tall .media {
+  aspect-ratio: 4 / 5;
+}
+
+.wide .media {
+  aspect-ratio: 16 / 10;
+}
+
+.square .media {
+  aspect-ratio: 1;
+}
+
+.image {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.caption {
+  display: flex;
+  gap: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--ink);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.captionNo {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .figure {
+    flex: none;
+  }
+
+  .figure[data-side='l'] {
+    width: calc((100% - var(--gap)) * var(--wl) / 100);
+  }
+
+  .figure[data-side='r'] {
+    width: calc((100% - var(--gap)) * var(--wr) / 100);
+  }
+
+  // Fixed row height: widths change, so the photo crops instead of distorting.
+  .row .media,
+  .row .tall .media,
+  .row .wide .media,
+  .row .square .media {
+    aspect-ratio: auto;
+    height: clamp(18rem, 38vw, 36rem);
+  }
+
+  .single .figure {
+    width: 100%;
+  }
+
+  .single .row .figure .media {
+    height: clamp(18rem, 44vw, 44rem);
+  }
+}

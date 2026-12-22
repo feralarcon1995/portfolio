@@ -1,4 +1,5 @@
 import { formatProjectTechLabel, type Project } from '@/data/projectsData'
+import { pickAccent } from '@/lib/accent'
 
 export type GalleryAspect = 'tall' | 'wide' | 'square'
 
@@ -17,6 +18,13 @@ export type ProjectDetailFeatureItem = {
 
 export type ProjectDetailViewModel = {
   kicker: string
+  category: string
+  heroImage: string | null
+  /** Brand color safe for decorative use on cream (falls back to red). */
+  accent: string
+  highlights: string[]
+  challenges: string[]
+  technologies: string[]
   titleLine1: string
   titleLine2: string
   decoWord: string
@@ -120,6 +128,12 @@ export function buildProjectDetailViewModel(
 
   return {
     kicker,
+    category: project.category,
+    heroImage: project.heroImage || project.images[0]?.src || null,
+    accent: pickAccent(project.colors.primary),
+    highlights: project.highlights,
+    challenges: project.challenges ?? [],
+    technologies: project.technologies.map(formatProjectTechLabel).filter(Boolean),
     titleLine1,
     titleLine2,
     decoWord: project.heroDeco ?? decoFromTitle(project.title),
