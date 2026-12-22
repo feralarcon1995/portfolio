@@ -65,7 +65,8 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
       if (cancelled || !root) return
 
       const ctx = gsap.context(() => {
-        gsap.set('[data-pl-letter]', { yPercent: 115 })
+        // CSS already hides these before paint; normalise to GSAP's transform model (no stray px offset).
+        gsap.set('[data-pl-letter]', { y: 0, yPercent: 115 })
         gsap.set('[data-pl-dot]', { scale: 0 })
         gsap.set('[data-pl-hello]', { opacity: 0, y: 10 })
 

@@ -35,6 +35,7 @@
 }
 
 .hello {
+  opacity: 0;
   margin: 0;
   font-family: var(--font-body);
   font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem);
@@ -68,13 +69,17 @@
   margin-bottom: -0.14em;
 }
 
+// Hidden before first paint so "Ferpy" never shows static while GSAP/fonts load.
+// No-JS users never see the preloader (noscript hides it); GSAP animates these into place.
 .letter {
   display: inline-block;
+  transform: translateY(115%);
   will-change: transform;
 }
 
 .dot {
   display: inline-block;
+  transform: scale(0);
   margin-left: 0.04em;
   color: var(--red, #c8291d);
   transform-origin: 50% 80%;

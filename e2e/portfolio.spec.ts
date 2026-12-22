@@ -143,6 +143,21 @@ test('work entries navigate from the home journal', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('preloader "Ferpy" letters start hidden in their masks (never static before the rise)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForSelector('[data-pl-letter]', { state: 'attached' });
+
+  // First paint, before GSAP/fonts are ready: every letter must already be pushed below its mask.
+  const offsets = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-pl-letter]')).map((el) => {
+      const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+      return m.m42 / Math.max(1, el.offsetHeight);
+    }),
+  );
+  expect(offsets.length).toBeGreaterThan(0);
+  for (const ratio of offsets) expect(ratio).toBeGreaterThan(0.5);
+});
+
 test('preloader fully covers the viewport until the reveal starts', async ({ page }) => {
   await page.goto('/', { waitUntil: 'commit' });
   await page.waitForSelector('[data-preloader]');
