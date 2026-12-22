@@ -1,53 +1,27 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Image from 'next/image'
-import RollLink from '@/components/motion/RollLink'
+import Link from '@/components/LocaleLink/LocaleLink'
 import Shape from '@/components/motion/Shape'
 import SplitWords from '@/components/motion/SplitWords'
 import type { JournalExperience } from '@/data/journalExperiences'
 import { useT } from '@/i18n/client'
-import { MQ, getGsap, prefersReducedMotion } from '@/lib/motion/motion'
+import { MQ } from '@/lib/motion/motion'
 import { FINE_POINTER } from '@/lib/motion/pointer-fx'
 import { useGsap } from '@/lib/motion/use-gsap'
 import styles from './style.module.scss'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+/**
+ * Journal index. Every row is one big link (stretched-link pattern: the company name is the real <a>,
+ * its ::after covers the whole row). Details are plain content: always visible on touch / small screens,
+ * revealed on hover or keyboard focus on desktop, so nothing needs a click before the row can be opened.
+ */
 export default function Experiencie({ entries }: { entries: JournalExperience[] }) {
   const t = useT()
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const rootRef = useRef<HTMLElement>(null)
-  const panelRefs = useRef<Array<HTMLDivElement | null>>([])
-  const firstRun = useRef(true)
-  const [openIndex, setOpenIndex] = useState<number>(0)
-
-  // Accordion: tween panel heights (instant under reduced motion / first paint).
-  useEffect(() => {
-    let cancelled = false
-    getGsap().then(({ gsap }) => {
-      if (cancelled) return
-      const instant = firstRun.current || prefersReducedMotion()
-      firstRun.current = false
-      panelRefs.current.forEach((el, i) => {
-        if (!el) return
-        const open = i === openIndex
-        gsap.killTweensOf(el)
-        if (instant) {
-          gsap.set(el, { height: open ? 'auto' : 0 })
-        } else {
-          gsap.to(el, {
-            height: open ? 'auto' : 0,
-            duration: open ? 0.8 : 0.55,
-            ease: open ? 'expo.out' : 'expo.inOut',
-          })
-        }
-      })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [openIndex])
 
   useGsap(rootRef, ({ gsap, mm, scope }) => {
     // Rows rise in one after the other; hairlines draw from the left.
@@ -76,13 +50,19 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
       const images = gsap.utils.toArray<HTMLElement>('[data-journal-preview-img]', scope)
       if (!list || !preview) return
 
-      gsap.set(preview, { xPercent: -50, yPercent: -50, scale: 0.6, opacity: 0, rotation: -4 })
+      gsap.set(preview, { xPercent: 0, yPercent: -50, scale: 0.6, opacity: 0, rotation: -4 })
       gsap.set(images, { opacity: 0 })
       const moveX = gsap.quickTo(preview, 'x', { duration: 0.6, ease: 'power3' })
       const moveY = gsap.quickTo(preview, 'y', { duration: 0.6, ease: 'power3' })
       const rotate = gsap.quickTo(preview, 'rotation', { duration: 0.6, ease: 'power3' })
       let lastX = 0
       let visible = false
+      // The preview sits beside the pointer (never under it) and flips left near the right edge, so it does not hide the row text next to the cursor.
+      const GAP = 40
+      const side = (clientX: number) => {
+        const width = preview.offsetWidth
+        return clientX + GAP + width > window.innerWidth - 16 ? clientX - GAP - width : clientX + GAP
+      }
 
       const show = (index: number) => {
         gsap.to(images, { opacity: (i: number) => (i === index ? 1 : 0), duration: 0.35, ease: 'power2.out', overwrite: 'auto' })
@@ -97,10 +77,10 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
       }
       const onMove = (event: PointerEvent) => {
         if (!visible) {
-          gsap.set(preview, { x: event.clientX, y: event.clientY })
+          gsap.set(preview, { x: side(event.clientX), y: event.clientY })
           lastX = event.clientX
         }
-        moveX(event.clientX)
+        moveX(side(event.clientX))
         moveY(event.clientY)
         rotate(Math.max(-8, Math.min(8, (event.clientX - lastX) * 0.4)))
         lastX = event.clientX
@@ -124,10 +104,8 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
     })
   })
 
-  const toggle = (index: number) => setOpenIndex((current) => (current === index ? -1 : index))
-
   return (
-    <section ref={rootRef} id="experiencie" data-bg="ink" className={styles.container}>
+    <section ref={rootRef} id="experiencie" data-bg="ink" data-curtain-over className={styles.container}>
       <div className={styles.inner}>
         <div className={styles.header}>
           <span className={styles.index}>{t.journal.outline1}</span>
@@ -144,59 +122,38 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
         </div>
 
         <ol data-journal-list className={styles.list} aria-label={t.journal.entriesLabel}>
-          {entries.map((exp, index) => {
-            const open = index === openIndex
-            const buttonId = `${uid}-row-${index}`
-            const panelId = `${uid}-panel-${index}`
-            return (
-              <li key={exp.slug} data-journal-row className={styles.row} data-open={open || undefined}>
+          {entries.map((exp, index) => (
+            <li key={exp.slug} data-journal-row className={styles.row}>
+              <div className={styles.rowHead}>
+                <span className={styles.no}>{pad(index + 1)}</span>
                 <h3 className={styles.heading}>
-                  <button
-                    type="button"
-                    id={buttonId}
-                    className={styles.trigger}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => toggle(index)}
+                  <Link
+                    href={`/journal/${exp.slug}`}
+                    className={styles.link}
+                    data-cursor
+                    data-cursor-label={t.journal.open}
                   >
-                    <span className={styles.no}>{pad(index + 1)}</span>
-                    <span className={styles.company}>{exp.company}</span>
-                    <span className={styles.role}>{exp.title}</span>
-                    <span className={styles.date}>{exp.date}</span>
-                    <span className={styles.place}>{exp.location}</span>
-                    <span className={styles.toggle} aria-hidden="true">
-                      <span className={styles.toggleBar} />
-                      <span className={`${styles.toggleBar} ${styles.toggleBarV}`} />
-                    </span>
-                  </button>
+                    <span className={styles.linkText}>{exp.company}</span>
+                  </Link>
                 </h3>
-                <div
-                  ref={(el) => {
-                    panelRefs.current[index] = el
-                  }}
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={buttonId}
-                  className={styles.panel}
-                  style={index === 0 ? undefined : { height: 0 }}
-                  inert={!open}
-                >
-                  <div className={styles.panelInner}>
-                    <p className={styles.description}>{exp.description}</p>
-                    <div className={styles.panelSide}>
-                      <p className={styles.meta}>
-                        <span className={styles.metaLabel}>{t.journal.location}</span>
-                        {exp.location}
-                      </p>
-                      <RollLink href={`/journal/${exp.slug}`} className={styles.readLink}>
-                        {t.journal.readEntry} →
-                      </RollLink>
-                    </div>
-                  </div>
+                <span className={styles.role}>{exp.title}</span>
+                <span className={styles.date}>{exp.date}</span>
+                <span className={styles.place}>{exp.location}</span>
+                <span className={styles.arrow} aria-hidden="true">
+                  &rarr;
+                </span>
+              </div>
+              <div className={styles.panel}>
+                <div className={styles.panelInner}>
+                  <p className={styles.description}>{exp.description}</p>
+                  <p className={styles.meta}>
+                    <span className={styles.metaLabel}>{t.journal.location}</span>
+                    {exp.location}
+                  </p>
                 </div>
-              </li>
-            )
-          })}
+              </div>
+            </li>
+          ))}
         </ol>
 
         <div data-journal-preview className={styles.preview} aria-hidden="true">

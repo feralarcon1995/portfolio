@@ -72,42 +72,87 @@
   font-variant-numeric: tabular-nums;
 }
 
-// ---- Accordion ----
+// ---- Rows: the whole row is one link ----
 .list {
   list-style: none;
   border-top: 1px solid var(--rule);
 }
 
+// Row padding is always reserved (rest = hover); only the highlight fades in. The highlight bleeds into the
+// gutter by exactly the inner padding, so rest-state text stays on the section grid.
 .row {
+  --row-px: clamp(1rem, 3vw, 2.5rem);
+  --row-py: clamp(1.25rem, 3vw, 2.5rem);
+
+  position: relative;
+  isolation: isolate;
+  padding: var(--row-py) 0;
   border-bottom: 1px solid var(--rule);
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * var(--row-px));
+    border-radius: 0.5rem;
+    background: rgba(242, 229, 191, 0.07);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  &:hover::before,
+  &:focus-within::before {
+    opacity: 1;
+  }
+}
+
+.rowHead {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr 2.75rem;
+  grid-template-areas:
+    'no company arrow'
+    '. role arrow'
+    '. date arrow';
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  min-height: 3.25rem;
 }
 
 .heading {
+  grid-area: company;
   margin: 0;
   font-family: var(--font-body);
   font-weight: 400;
 }
 
-.trigger {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.25rem 1fr 2.5rem;
-  grid-template-areas:
-    'no company toggle'
-    '. role toggle'
-    '. date toggle';
-  align-items: center;
-  column-gap: 0.75rem;
-  row-gap: 0.25rem;
-  width: 100%;
-  min-height: 4.5rem;
-  padding: clamp(1.1rem, 2.4vw, 1.9rem) 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.5s var(--ease), padding 0.6s var(--ease);
+// Stretched link: the company name is the real anchor, its ::after covers the entire row.
+.link {
+  display: block;
+  font-family: var(--font-monument);
+  font-size: clamp(1.5rem, 0.9rem + 3.2vw, 4rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  transition: color 0.4s var(--ease);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  &:focus-visible {
+    outline: 0;
+  }
+}
+
+.row:has(.link:focus-visible) {
+  outline: 2px solid var(--paper);
+  outline-offset: -2px;
 }
 
 .no {
@@ -119,17 +164,6 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
-}
-
-.company {
-  grid-area: company;
-  font-family: var(--font-monument);
-  font-size: clamp(1.5rem, 0.9rem + 3.2vw, 4rem);
-  font-weight: 900;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  transition: transform 0.6s var(--ease), color 0.4s var(--ease);
 }
 
 .role,
@@ -155,62 +189,55 @@
   display: none;
 }
 
-.toggle {
-  position: relative;
-  grid-area: toggle;
+.arrow {
+  grid-area: arrow;
   justify-self: end;
-  width: 2.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
   aspect-ratio: 1;
   border: 1px solid var(--rule);
   border-radius: 50%;
+  font-size: 1.1rem;
   transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.6s var(--ease);
 }
 
-.toggleBar {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 38%;
-  height: 1.5px;
-  background: currentColor;
-  transform: translate(-50%, -50%);
-  transition: transform 0.5s var(--ease), background-color 0.4s var(--ease);
+// The nudge lives on the inner span: a transform on the link itself would shrink the ::after hit area to the link box.
+.linkText {
+  display: inline-block;
+  transition: transform 0.6s var(--ease);
 }
 
-.toggleBarV {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.trigger:hover .company,
-.trigger:focus-visible .company {
+.row:hover .linkText,
+.row:focus-within .linkText {
   transform: translateX(0.18em);
 }
 
-.trigger:hover .toggle,
-.trigger:focus-visible .toggle,
-.row[data-open] .toggle {
-  background: var(--red);
-  border-color: var(--red);
-}
-
-.row[data-open] .toggleBarV {
-  transform: translate(-50%, -50%) rotate(0deg);
-}
-
-.trigger[aria-expanded='true'] .company {
+.row:hover .link,
+.row:focus-within .link {
   color: var(--paper);
 }
 
-// ---- Panel ----
+.row:hover .arrow,
+.row:focus-within .arrow {
+  background: var(--red);
+  border-color: var(--red);
+  transform: rotate(-45deg);
+}
+
+// ---- Details: plain content, visible by default ----
 .panel {
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr;
 }
 
 .panelInner {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
-  padding: 0 0 clamp(1.5rem, 3vw, 2.75rem) calc(2.25rem + 0.75rem);
+  gap: 1rem;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.75rem 0 0 calc(2.25rem + 0.75rem);
 }
 
 .description {
@@ -220,13 +247,6 @@
   font-size: var(--fs-base);
   font-weight: 300;
   line-height: 1.55;
-}
-
-.panelSide {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
 }
 
 .meta {
@@ -245,13 +265,6 @@
   text-transform: uppercase;
 }
 
-.readLink {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
 // ---- Hover preview (fine pointers only; positioned by GSAP) ----
 .preview {
   position: fixed;
@@ -259,8 +272,9 @@
   left: 0;
   z-index: 40;
   display: none;
-  width: clamp(14rem, 22vw, 20rem);
-  aspect-ratio: 4 / 5;
+  width: clamp(10rem, 16vw, 17rem);
+  max-width: 22vw;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--paper-2);
   border: 1px solid var(--paper);
@@ -281,9 +295,9 @@
 
 // ---- Layout ----
 @media (min-width: 900px) {
-  .trigger {
-    grid-template-columns: 3.5rem minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.9fr) 2.5rem;
-    grid-template-areas: 'no company role date place toggle';
+  .rowHead {
+    grid-template-columns: 3.5rem minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.9fr) 2.75rem;
+    grid-template-areas: 'no company role date place arrow';
     column-gap: 1.5rem;
   }
 
@@ -300,23 +314,42 @@
   .panelInner {
     grid-template-columns: 3.5rem minmax(0, 1.8fr) minmax(0, 1.9fr);
     column-gap: 1.5rem;
-    padding: 0 0 clamp(1.75rem, 3vw, 3rem) 0;
+    padding: 0.75rem 0 0 0;
 
     &::before {
       content: '';
     }
   }
+}
 
-  .panelSide {
-    justify-content: space-between;
+// Hover-capable desktops: details unfold under the pointer / keyboard focus; everywhere else they stay open.
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .panel {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s var(--ease);
+  }
+
+  .panelInner {
+    padding-top: 0;
+  }
+
+  .row:hover .panel,
+  .row:focus-within .panel {
+    grid-template-rows: 1fr;
+  }
+
+  .row:hover .panelInner,
+  .row:focus-within .panelInner {
+    padding-top: 0.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trigger,
-  .company,
-  .toggle,
-  .toggleBar {
+  .link,
+  .linkText,
+  .arrow,
+  .row,
+  .panel {
     transition: none;
   }
 }
