@@ -229,8 +229,11 @@ export const es: Dictionary = {
   },
   notFound: {
     code: '404',
-    title: 'Página no encontrada',
-    body: 'La página que buscás no existe o fue movida.',
-    back: 'Volver al inicio',
+    kicker: 'Error 404',
+    title: 'Esta página se fue por otro camino.',
+    body: 'La página que buscás no existe o fue movida. Volvamos al rumbo.',
+    back: '← Volver al inicio',
+    work: 'Ver mi trabajo',
+    featured: 'O empezá por acá',
   },
 };

@@ -228,9 +228,12 @@ export const en = {
   },
   notFound: {
     code: '404',
-    title: 'Page not found',
-    body: 'The page you are looking for does not exist or has moved.',
-    back: 'Return home',
+    kicker: 'Error 404',
+    title: 'This page took the wrong turn.',
+    body: "The page you are looking for does not exist or has moved. Let's get you back on track.",
+    back: '← Back home',
+    work: 'See my work',
+    featured: 'Or start here',
   },
 };
 
