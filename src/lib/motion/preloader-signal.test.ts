@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 async function load() {
   vi.resetModules();
   return import('./preloader-signal');
@@ -14,6 +16,7 @@ describe('preloader-signal', () => {
     s.onPreloaderReveal(cb);
     s.markPreloaderReveal();
     s.markPreloaderReveal();
+    await flush();
     expect(cb).toHaveBeenCalledTimes(1);
   });
 
@@ -41,8 +44,19 @@ describe('preloader-signal', () => {
     s.onPreloaderReveal(reveal);
     s.onPreloaderDone(done);
     s.markPreloaderDone();
+    await flush();
     expect(reveal).toHaveBeenCalledTimes(1);
     expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('listeners run outside the emitter call (not inside its GSAP context)', async () => {
+    const s = await load();
+    const cb = vi.fn();
+    s.onPreloaderReveal(cb);
+    s.markPreloaderReveal();
+    expect(cb).not.toHaveBeenCalled();
+    await flush();
+    expect(cb).toHaveBeenCalledTimes(1);
   });
 
   it('reveal does not imply done', async () => {

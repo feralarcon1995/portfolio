@@ -7,8 +7,14 @@ const listeners: Record<SignalName, Set<Listener>> = { reveal: new Set(), done: 
 function emit(name: SignalName): void {
   if (fired[name]) return;
   fired[name] = true;
-  listeners[name].forEach((listener) => listener());
+  const pending = Array.from(listeners[name]);
   listeners[name].clear();
+  // Deferred out of the caller: signals are emitted from inside the preloader GSAP timeline/context, and any tween a
+  // listener creates synchronously would be recorded in that context and reverted when the preloader unmounts
+  // (hero/nav/project intros snapping back to opacity 0 as soon as the intro ended).
+  const run = () => pending.forEach((listener) => listener());
+  if (typeof window === "undefined") run();
+  else window.setTimeout(run, 0);
 }
 
 function subscribe(name: SignalName, callback: Listener): () => void {

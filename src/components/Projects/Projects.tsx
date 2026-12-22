@@ -55,13 +55,34 @@ export default function Projects({ projects }: { projects: Project[] }) {
     return () => viewport.removeEventListener('scroll', onScroll)
   }, [total])
 
-  useGsap(sectionRef, ({ gsap, mm, scope }) => {
+  useGsap(sectionRef, ({ gsap, ScrollTrigger, mm, scope }) => {
     // Desktop: pinned horizontal scroll, driven by vertical scroll.
     mm.add(MQ.desktop, () => {
       const track = scope.querySelector<HTMLElement>('[data-projects-track]')
       if (!track) return
       const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
 
+      // Card text rises once when its card enters the viewport. Position-based (not one ScrollTrigger per card):
+      // jumping, anchors or a restored scroll position skip trigger start points and would leave cards invisible.
+      const cards = Array.from(scope.querySelectorAll<HTMLElement>('[data-project-card]'))
+      const revealed = new Set<HTMLElement>()
+      gsap.set(scope.querySelectorAll('[data-card-text]'), { opacity: 0, y: 28 })
+      const revealVisible = () => {
+        cards.forEach((card) => {
+          if (revealed.has(card)) return
+          const rect = card.getBoundingClientRect()
+          if (rect.left > window.innerWidth * 0.88 || rect.top > window.innerHeight * 0.92 || rect.bottom < 0) return
+          revealed.add(card)
+          gsap.to(card.querySelectorAll('[data-card-text]'), {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            stagger: 0.07,
+            ease: 'expo.out',
+            overwrite: true,
+          })
+        })
+      }
       const scroll = gsap.to(track, {
         x: () => -distance(),
         ease: 'none',
@@ -75,27 +96,26 @@ export default function Projects({ projects }: { projects: Project[] }) {
           invalidateOnRefresh: true,
           // Lower than the hero pin so the hero's spacing is measured first.
           refreshPriority: -1,
-          onUpdate: (self) => paintProgress(barRef.current, counterRef.current, total, self.progress),
+          onUpdate: (self) => {
+            paintProgress(barRef.current, counterRef.current, total, self.progress)
+            revealVisible()
+          },
           onRefresh: (self) => {
             pinRef.current = { start: self.start, end: self.end, distance: distance() }
+            revealVisible()
           },
         },
       })
 
-      scope.querySelectorAll<HTMLElement>('[data-project-card]').forEach((card) => {
-        gsap.fromTo(
-          card.querySelectorAll('[data-card-text]'),
-          { opacity: 0, y: 28 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.07,
-            ease: 'expo.out',
-            scrollTrigger: { trigger: card, containerAnimation: scroll, start: 'left 88%', toggleActions: 'play none none none' },
-          },
-        )
+      // Also reveal while the section scrolls into view, before the pin starts.
+      ScrollTrigger.create({
+        trigger: scope,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: revealVisible,
+        onRefresh: revealVisible,
       })
+      revealVisible()
 
       return () => {
         pinRef.current = null

@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { type GsapApi, getGsap, scheduleRefresh } from "@/lib/motion/motion";
 
 type MatchMediaInstance = ReturnType<GsapApi["gsap"]["matchMedia"]>;
@@ -12,7 +12,10 @@ export function useGsap<T extends HTMLElement>(scopeRef: RefObject<T | null>, se
     setupRef.current = setup;
   });
 
-  useEffect(() => {
+  // Layout effect on purpose: its cleanup runs BEFORE React detaches the DOM, so ScrollTrigger pins
+  // (which wrap the element in a .pin-spacer) are reverted first. A passive cleanup runs after the
+  // removal and React then throws "removeChild: not a child of this node" on client navigation.
+  useLayoutEffect(() => {
     let cancelled = false;
     let revert = () => {};
 
