@@ -140,13 +140,13 @@ export default function MobileMenu({ onClosed, onNavigate, activeHref }: MobileM
     >
       <div className={styles.top}>
         <Link href="/" className={styles.brand} onClick={() => requestClose()} aria-label={t.nav.home}>
-          <Shape kind="circle" size="0.7em" />
+          <Shape kind="circle" size="0.7em" className={styles.brandDot} />
           <span>MEDICENFERPY</span>
         </Link>
         <div className={styles.topRight}>
           <LanguageSwitcher />
-          <button type="button" className={styles.close} onClick={() => requestClose()}>
-            <span>{t.nav.closeMenu}</span>
+          <button type="button" className={styles.close} onClick={() => requestClose()} aria-label={t.nav.closeMenu}>
+            <span className={styles.closeLabel}>{t.nav.close}</span>
             <span aria-hidden="true" className={styles.closeX}>
               &times;
             </span>

@@ -22,6 +22,7 @@ export const en = {
     startProject: 'Start a project',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    close: 'Close',
     primary: 'Primary',
     language: 'Language',
     switchTo: 'Switch language to',

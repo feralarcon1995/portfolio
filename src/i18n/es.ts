@@ -23,6 +23,7 @@ export const es: Dictionary = {
     startProject: 'Iniciar un proyecto',
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
+    close: 'Cerrar',
     primary: 'Principal',
     language: 'Idioma',
     switchTo: 'Cambiar idioma a',

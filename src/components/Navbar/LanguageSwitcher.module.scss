@@ -1,9 +1,11 @@
-// EN / ES pill. Colors follow the surface (cream bar by default, red menu); size via --switch-size.
+// EN / ES pill. Colors follow the surface. Knobs (all optional):
+// --switch-size: text size · --switch-border: outer ring width · --switch-frame: outer padding · --switch-inset: transparent ring that keeps the 44px hit
+// area while the painted pill is smaller · --switch-pad: inline padding · --switch-active-bg / -fg: active pill colors.
 .switcher {
   display: inline-flex;
   align-items: center;
-  padding: 3px;
-  border: 1px solid currentColor;
+  padding: var(--switch-frame, 3px);
+  border: var(--switch-border, 1px) solid currentColor;
   border-radius: 9999px;
   font-size: var(--switch-size, var(--fs-xs));
   font-weight: 600;
@@ -16,18 +18,22 @@
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 0.6rem;
+  padding: 0 var(--switch-pad, 0.6rem);
+  border: var(--switch-inset, 0px) solid transparent;
   border-radius: 9999px;
+  background-clip: padding-box;
   color: inherit;
   transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
 
   &:hover {
     background: color-mix(in srgb, currentColor 14%, transparent);
+    background-clip: padding-box;
   }
 }
 
 .active,
 .active:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--switch-active-bg, var(--ink));
+  background-clip: padding-box;
+  color: var(--switch-active-fg, var(--paper));
 }
