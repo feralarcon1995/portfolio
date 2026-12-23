@@ -118,6 +118,11 @@ export const en = {
     location: 'Location',
     entriesLabel: 'Work history',
   },
+  workIntro: {
+    lineStart: 'From idea',
+    lineAccent: 'to shipped.',
+    meta: '{n} projects shipped since {year}',
+  },
   projects: {
     bgWord: 'WORKS',
     kicker: '(03) Selected work',

@@ -119,6 +119,11 @@ export const es: Dictionary = {
     location: 'Ubicación',
     entriesLabel: 'Trayectoria laboral',
   },
+  workIntro: {
+    lineStart: 'De la idea',
+    lineAccent: 'a producción.',
+    meta: '{n} proyectos publicados desde {year}',
+  },
   projects: {
     bgWord: 'TRABAJOS',
     kicker: '(03) Trabajos selectos',

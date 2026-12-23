@@ -4,7 +4,7 @@ import Hero from '@/components/Hero/Hero';
 import About from '@/components/About/About';
 import Experiencie from '@/components/Experiencie/Experiencie';
 import Projects from '@/components/Projects/Projects';
-import ZoomParallax from '@/components/ZoomParallax/ZoomParallax';
+import WorkReel from '@/components/WorkReel/WorkReel';
 import ContactForm from '@/components/Contact/contact-form';
 import Footer from '@/components/Footer/Footer';
 import Curtains, { type CurtainPair } from '@/components/motion/Curtains';
@@ -52,7 +52,8 @@ export default async function HomePage({ params }: Props) {
     ...projects.map((project) => ({ src: project.heroImage || project.images[0]?.src, id: project.id, title: project.title })),
     ...projects.slice(0, 5).map((project) => ({ src: project.images[1]?.src, id: project.id, title: project.title })),
   ].filter((item): item is { src: string; id: string; title: string } => Boolean(item.src));
-  const covers = projects.flatMap((project) => (project.images[0] ? [project.images[0].src] : [])).slice(0, 7);
+  // Work reel: every project shot (deduped), not just covers, so the columns rarely repeat.
+  const shots = Array.from(new Set(projects.flatMap((project) => project.images.map((image) => image.src)))).slice(0, 24);
 
   const currentJob = journalExperiences.find((entry) => /currently|present|actual/i.test(entry.date));
   const current = currentJob ? { title: currentJob.title, company: currentJob.company } : null;
@@ -71,7 +72,7 @@ export default async function HomePage({ params }: Props) {
       <Hero trail={trail} current={current} />
       <About />
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />
-      <ZoomParallax images={covers} />
+      <WorkReel shots={shots} count={projects.length} since={2020} />
       <Projects projects={projects} />
       <ContactForm />
       <Footer />

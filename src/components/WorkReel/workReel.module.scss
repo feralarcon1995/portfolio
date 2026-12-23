@@ -1,0 +1,127 @@
+// Work reel: tilted columns of project shots behind a centred statement. Shots are never scaled up.
+.section {
+  position: relative;
+  height: 110svh;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+// Wider than the viewport and rotated, centred on the section, so the tilt never shows an edge.
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 150vw;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  will-change: transform;
+
+  // Phones: the two middle columns only.
+  &:first-child,
+  &:last-child {
+    display: none;
+  }
+}
+
+.shot {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: var(--ink-soft);
+}
+
+.image {
+  object-fit: cover;
+  object-position: top center;
+}
+
+// Vignette so the statement always reads over busy shots.
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0 var(--gutter);
+  text-align: center;
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 50%,
+    color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+    color-mix(in srgb, var(--ink) 70%, transparent) 45%,
+    color-mix(in srgb, var(--ink) 15%, transparent) 100%
+  );
+}
+
+.statement {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-monument);
+  font-size: clamp(2.4rem, 1rem + 6vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.lineMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.line {
+  display: block;
+}
+
+.accent {
+  color: var(--red);
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+
+@media (min-width: 768px) {
+  .section {
+    height: 130svh;
+  }
+
+  .stage {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    width: 140vw;
+  }
+
+  .column {
+    gap: 1.25rem;
+
+    &:first-child,
+    &:last-child {
+      display: flex;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    will-change: auto;
+  }
+}
