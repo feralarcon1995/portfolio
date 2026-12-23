@@ -3,11 +3,28 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import { OG_SIZE, buildOgContent, type OgInput } from './content';
 
-const INK = '#1A1110';
-const CREAM = '#F2E5BF';
-const RED = '#C8291D';
-
 const fontsDir = path.join(process.cwd(), 'src', 'assets', 'fonts');
+
+/** Brand palette: mirrors the theme tokens in globals.css (--ink, --paper, --red). */
+type Palette = { ink: string; cream: string; accent: string };
+const FALLBACK_PALETTE: Palette = { ink: '#1A1110', cream: '#F1EDE0', accent: '#5876B6' };
+
+/** Reads the live tokens from globals.css so the share images follow the theme; FALLBACK_PALETTE if unreadable. */
+let palettePromise: Promise<Palette> | undefined;
+function loadPalette(): Promise<Palette> {
+  palettePromise ??= readFile(path.join(process.cwd(), 'src', 'styles', 'globals.css'), 'utf8')
+    .then((css) => {
+      const token = (name: string, fallback: string) =>
+        css.match(new RegExp(`--${name}:[ \\t]*(#[0-9a-fA-F]{6})`))?.[1] ?? fallback;
+      return {
+        ink: token('ink', FALLBACK_PALETTE.ink),
+        cream: token('paper', FALLBACK_PALETTE.cream),
+        accent: token('red', FALLBACK_PALETTE.accent),
+      };
+    })
+    .catch(() => FALLBACK_PALETTE);
+  return palettePromise;
+}
 
 let fontsPromise: Promise<[Buffer, Buffer]> | undefined;
 function loadFonts() {
@@ -35,6 +52,7 @@ async function loadCapture(locale: string, slug: string): Promise<string | null>
 export async function renderOgImage(input: OgInput, slug?: string): Promise<ImageResponse> {
   const content = buildOgContent(input);
   const [monument, founders] = await loadFonts();
+  const { ink: INK, cream: CREAM, accent: RED } = await loadPalette();
   const capture = slug ? await loadCapture(input.locale, slug) : null;
   if (capture) {
     return new ImageResponse(
