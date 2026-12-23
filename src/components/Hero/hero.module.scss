@@ -7,7 +7,8 @@
   flex-direction: column;
   justify-content: center;
   min-height: 100svh;
-  padding: calc(var(--nav) + clamp(1rem, 3vh, 2.5rem)) 0 clamp(1.5rem, 4vh, 3rem);
+  // Bottom padding includes the next section's curtain overlap (globals.css) so it never covers the CTA row.
+  padding: calc(var(--nav) + clamp(1rem, 3vh, 2.5rem)) 0 calc(clamp(1.5rem, 4vh, 3rem) + var(--curtain-radius));
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
@@ -125,6 +126,121 @@
 // Static collage (reduced motion only).
 .collage {
   display: none;
+}
+
+// ---- Brand disc (phones, motion only; enabled by JS through [data-disc] on the hero) ----
+// A red layer over the whole hero, clipped to a circle (crisp at any size, no layout). Under the header and the text.
+.disc,
+.shapes {
+  display: none;
+}
+
+.hero[data-disc] .disc {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  background: var(--red);
+  clip-path: circle(0 at 50% 50%);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.hero[data-disc] .shapes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
+.shape {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1;
+  will-change: transform;
+}
+
+.shapePlus {
+  top: 17svh;
+  left: 8vw;
+  width: 2.1rem;
+  color: var(--ink);
+}
+
+.shapeHalf {
+  top: 25svh;
+  right: 9vw;
+  width: 3rem;
+  color: var(--paper);
+}
+
+.shapeRing {
+  top: 46svh;
+  right: 10vw;
+  width: 2.4rem;
+  color: var(--ink);
+}
+
+// Two-tone text: --in inside the disc, --out outside. JS feeds --cx / --cy / --r in the element's own box.
+.hero[data-disc] .title {
+  text-shadow: none;
+}
+
+.hero[data-disc] .knock {
+  --in: var(--paper);
+  --out: var(--ink);
+
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: radial-gradient(
+    circle at var(--cx, -9999px) var(--cy, -9999px),
+    var(--in) 0 var(--r, 0px),
+    var(--out) var(--r, 0px)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+}
+
+.hero[data-disc] .knockAccent {
+  --out: var(--red);
+}
+
+// iOS motion permission prompt (shown by JS only where the browser requires it).
+.tilt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 9999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Phones: the first screen belongs to the headline (and the disc); intro, facts and CTA follow on scroll.
+// The trail is tablet/desktop only (its tiles are too small to read here).
+@media (max-width: 767px) {
+  .layer {
+    display: none;
+  }
+
+  .title {
+    justify-content: center;
+    min-height: calc(100svh - 32rem);
+  }
 }
 
 // ---- Bottom row ----

@@ -71,6 +71,7 @@ export const es: Dictionary = {
     stackLabel: 'Stack',
     localTime: 'Hora local',
     cta: 'Escribime',
+    tiltPrompt: 'Tocá para inclinar',
   },
   about: {
     outline1: 'Buenos Aires, 1995',

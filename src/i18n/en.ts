@@ -70,6 +70,7 @@ export const en = {
     stackLabel: 'Stack',
     localTime: 'Local time',
     cta: "Let's talk",
+    tiltPrompt: 'Tap to tilt',
   },
   about: {
     outline1: 'Buenos Aires, 1995',

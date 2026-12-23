@@ -469,11 +469,20 @@ test('hero: greeting + two-line title, no availability text, no overflow, CTA sc
 
 test('hero trail: ghost pointer spawns images by itself and the mouse spawns more', async ({ page, isMobile }) => {
   await openSettled(page, '/');
-  const live = page.locator('#hero [data-trail-item][data-live]');
-  // Ghost mode: nobody touches the page, images still appear.
-  await expect.poll(async () => live.count(), { timeout: 9_000 }).toBeGreaterThan(0);
 
-  if (!isMobile) {
+  if (isMobile) {
+    // Phones get the brand disc instead: decorative, grown behind the headline by itself.
+    const disc = page.locator('#hero [data-hero-disc]');
+    await expect(disc).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#hero')).toHaveAttribute('data-disc', '');
+    await expect
+      .poll(async () => disc.evaluate((el) => getComputedStyle(el).clipPath), { timeout: 9_000 })
+      .toMatch(/circle\((?!0px)/);
+    await expect(page.locator('#hero [data-trail-layer]')).toBeHidden();
+  } else {
+    const live = page.locator('#hero [data-trail-item][data-live]');
+    // Ghost mode: nobody touches the page, images still appear.
+    await expect.poll(async () => live.count(), { timeout: 9_000 }).toBeGreaterThan(0);
     await page.waitForTimeout(1600); // let ghost images fall away
     const size = page.viewportSize()!;
     await page.mouse.move(size.width * 0.2, size.height * 0.5);
