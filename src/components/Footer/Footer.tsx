@@ -13,6 +13,8 @@ import { CONTACT_MAILTO } from '@/lib/site'
 import styles from './Footer.module.scss'
 
 const WORDMARK = 'MEDICENFERPY'
+/** Badge text circle radius (viewBox 0 0 100 100); leaves room for the glyphs inside the box. */
+const BADGE_R = 37
 const connectLinks = [
   { id: 'email', label: 'EMAIL', url: CONTACT_MAILTO },
   { id: 'github', label: 'GITHUB', url: 'https://github.com/feralarcon1995' },
@@ -82,10 +84,19 @@ export default function Footer() {
           <div data-footer-meta className={styles.badge} aria-hidden="true">
             <svg viewBox="0 0 100 100" className={styles.badgeSvg} focusable="false">
               <defs>
-                <path id={badgePathId} d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0" />
+                <path
+                  id={badgePathId}
+                  d={`M50,50 m-${BADGE_R},0 a${BADGE_R},${BADGE_R} 0 1,1 ${BADGE_R * 2},0 a${BADGE_R},${BADGE_R} 0 1,1 -${BADGE_R * 2},0`}
+                />
               </defs>
               <text className={styles.badgeText}>
-                <textPath href={`#${badgePathId}`} startOffset="0%">
+                {/* Spread over the exact circumference: even spacing all the way round, whatever the locale's length. */}
+                <textPath
+                  href={`#${badgePathId}`}
+                  startOffset="0%"
+                  textLength={(2 * Math.PI * BADGE_R).toFixed(2)}
+                  lengthAdjust="spacing"
+                >
                   {t.footer.badgeText}
                 </textPath>
               </text>

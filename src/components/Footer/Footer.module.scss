@@ -58,16 +58,33 @@
 .badgeText {
   fill: currentColor;
   font-family: var(--font-monument);
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  // Spacing comes from textLength (exact circumference), so no letter-spacing here.
+  font-size: 6.5px;
   text-transform: uppercase;
 }
 
 .badgeCenter {
-  width: 30%;
+  width: 26%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--red);
+}
+
+// Phones: the lead's longest word ("ENGINEERING.") can't wrap, so it scales with the viewport and the badge shrinks,
+// keeping both inside the gutter instead of pushing the badge off-screen.
+@media (max-width: 599px) {
+  .top {
+    gap: 1.25rem;
+  }
+
+  .lead {
+    min-width: 0;
+    font-size: min(var(--fs-xl), 6vw);
+  }
+
+  .badge {
+    width: 5.5rem;
+  }
 }
 
 @keyframes spin {
