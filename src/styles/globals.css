@@ -201,10 +201,17 @@ html.has-custom-cursor * {
 }
 
 /* ---- Curtain stacking (see <Curtains />): the next section slides over the previous one ---- */
+/* It overlaps the previous section by its own corner radius, so the rounded corners always sit over that section
+   (never over the page background), whether or not the curtain animation is running. */
+:root {
+  --curtain-radius: clamp(1rem, 2.5vw, 2rem);
+}
+
 [data-curtain-over] {
   position: relative;
-  border-top-left-radius: clamp(1rem, 2.5vw, 2rem);
-  border-top-right-radius: clamp(1rem, 2.5vw, 2rem);
+  margin-top: calc(-1 * var(--curtain-radius));
+  border-top-left-radius: var(--curtain-radius);
+  border-top-right-radius: var(--curtain-radius);
   box-shadow: 0 -1px 0 var(--line);
 }
 

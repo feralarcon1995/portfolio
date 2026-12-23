@@ -1,34 +1,72 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { MQ, docTop, getGsap } from '@/lib/motion/motion'
 
-export type CurtainPair = { under: string; over: string }
+/** `pin`: hold `under` perfectly still on every viewport (no recede/dim), e.g. a backdrop band. */
+export type CurtainPair = { under: string; over: string; pin?: boolean }
 
 /**
- * Stacked "curtain" sections: while `over` slides up it covers `under`, which is held in place (counter-translated),
- * recedes (scale) and dims. Each section keeps its own solid background, so there are no colour flashes. The ranges
- * are numeric (document offsets), never measured from the transformed element. Tablet/desktop with motion only:
- * everywhere else the sections simply stack (rounded top edge + hairline from globals.css).
+ * Stacked "curtain" sections: while `over` slides up it covers `under`. Each section keeps its own solid background,
+ * so there are no colour flashes. Under reduced motion the sections simply stack (rounded top edge + hairline from
+ * globals.css).
+ *
+ * - Tablet/desktop: `under` is held in place by counter-translation (numeric document offsets, never measured from the
+ *   transformed element), recedes (scale) and dims.
+ * - Phones (and any pair with `pin`): `under` is pinned (position: fixed, no transform) once its top reaches the viewport top, so it stays
+ *   perfectly still at full size while `over` scrolls across it. A transform scrubbed against native touch scrolling
+ *   lags a frame behind and visibly wobbles; a pin does not.
  */
 export default function Curtains({ pairs }: { pairs: CurtainPair[] }) {
-  useEffect(() => {
+  // Layout effect: pins wrap elements in a .pin-spacer that must be reverted before React detaches the DOM.
+  useLayoutEffect(() => {
     let cancelled = false
     let revert = () => {}
 
-    getGsap().then(({ gsap }) => {
+    getGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const mm = gsap.matchMedia()
-      mm.add(MQ.desktop, () => {
+      mm.add({ desktop: MQ.desktop, mobile: MQ.mobile }, (context) => {
+        const { desktop } = context.conditions as { desktop: boolean; mobile: boolean }
         const cleanups: Array<() => void> = []
-        const stacked = new Map<HTMLElement, number>()
-
-        pairs.forEach(({ under, over }, index) => {
+        const resolved = pairs.flatMap(({ under, over, pin = false }) => {
           const u = document.querySelector<HTMLElement>(under)
           const o = document.querySelector<HTMLElement>(over)
-          if (!u || !o) return
+          return u && o ? [{ u, o, pin }] : []
+        })
+
+        // Stacking first (pins snapshot inline styles when created): each `over` paints above its `under`.
+        const stacked = new Map<HTMLElement, number>()
+        resolved.forEach(({ u, o }, index) => {
           if (!stacked.has(u)) stacked.set(u, index)
           stacked.set(o, index + 1)
+        })
+        stacked.forEach((z, el) => {
+          el.style.position = 'relative'
+          el.style.zIndex = String(z)
+        })
+        cleanups.push(() =>
+          stacked.forEach((_, el) => {
+            el.style.removeProperty('z-index')
+            el.style.removeProperty('position')
+          }),
+        )
+
+        resolved.forEach(({ u, o, pin: pinned }) => {
+          if (!desktop || pinned) {
+            const pin = ScrollTrigger.create({
+              trigger: u,
+              // A section taller than the viewport is pinned once its bottom is reached, so all of it is seen first.
+              start: () => (u.offsetHeight > window.innerHeight + 1 ? 'bottom bottom' : 'top top'),
+              endTrigger: o,
+              end: 'top top',
+              pin: u,
+              pinSpacing: false,
+              invalidateOnRefresh: true,
+            })
+            cleanups.push(() => pin.kill(true))
+            return
+          }
 
           const dim = document.createElement('span')
           dim.className = 'curtain-dim'
@@ -67,18 +105,8 @@ export default function Curtains({ pairs }: { pairs: CurtainPair[] }) {
           })
         })
 
-        stacked.forEach((z, el) => {
-          el.style.position = 'relative'
-          el.style.zIndex = String(z)
-        })
-        cleanups.push(() =>
-          stacked.forEach((_, el) => {
-            el.style.removeProperty('z-index')
-            el.style.removeProperty('position')
-          }),
-        )
-
-        return () => cleanups.forEach((fn) => fn())
+        // Reverse order: pins are reverted before the stacking styles they snapshotted.
+        return () => cleanups.reverse().forEach((fn) => fn())
       })
       revert = () => mm.revert()
     })

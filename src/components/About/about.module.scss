@@ -234,16 +234,15 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  min-height: clamp(22rem, 62svh, 40rem);
-  padding: clamp(2rem, 6vw, 5rem) 0;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(2.25rem, 5vw, 4.5rem) 0;
   background: var(--red);
   color: var(--paper);
   overflow: hidden;
 }
 
 .band .bandRow {
-  font-size: clamp(3.5rem, 1.2rem + 8.4vw, 9rem);
+  font-size: clamp(3rem, 1rem + 6vw, 7rem);
   letter-spacing: -0.04em;
 }
 
@@ -258,9 +257,25 @@
   padding: 0.18em 0;
   background: var(--ink);
   color: var(--paper);
-  font-size: clamp(2.25rem, 0.8rem + 4.8vw, 5.5rem);
+  font-size: clamp(2rem, 0.7rem + 3.6vw, 4.25rem);
   transform: rotate(-2deg);
   box-shadow: 0 0.5rem 0 rgba(26, 17, 16, 0.25);
+}
+
+// Phones: a shorter stage and smaller type so the band reads as a beat, not a full screen of red.
+@media (max-width: 599px) {
+  .band {
+    gap: 0.75rem;
+    padding: 2.25rem 0;
+  }
+
+  .band .bandRow {
+    font-size: clamp(2.25rem, 11vw, 3rem);
+  }
+
+  .band .bandCross {
+    font-size: clamp(1.4rem, 6.5vw, 1.9rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
