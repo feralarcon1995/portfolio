@@ -239,7 +239,7 @@ export default function JournalArticle({ entry }: { entry: JournalExperience }) 
             <RevealImage from="bottom" parallax className={styles.visualFrame}>
               <Image
                 src={entry.image}
-                alt=""
+                alt={`${entry.company} — ${entry.title}`}
                 fill
                 sizes="(max-width: 900px) 100vw, 40vw"
                 className={styles.visualImg}

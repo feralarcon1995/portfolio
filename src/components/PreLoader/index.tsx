@@ -136,7 +136,8 @@ export default function PreLoader({ onLoadingComplete }: { onLoadingComplete?: (
   }, [])
 
   return (
-    <div ref={rootRef} data-preloader className={styles.root} aria-hidden="true">
+    // data-nosnippet: search engines must not quote the intro letters ("F e r p y") as the page snippet.
+    <div ref={rootRef} data-preloader data-nosnippet className={styles.root} aria-hidden="true">
       <noscript>
         <style>{'[data-preloader]{display:none!important}'}</style>
       </noscript>

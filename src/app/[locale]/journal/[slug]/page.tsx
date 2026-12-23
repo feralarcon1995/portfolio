@@ -6,7 +6,7 @@ import { getDictionary } from '@/i18n';
 import { LOCALES, isLocale } from '@/lib/i18n/locale';
 import { localizeJournal } from '@/lib/i18n/localize';
 import JsonLd from '@/components/seo/JsonLd';
-import { getPersonInput } from '@/lib/person-data';
+import { getPersonInput, journalOrganization, journalStructuredImage } from '@/lib/person-data';
 import { buildPageMetadata } from '@/lib/seo';
 import { buildJournalGraph } from '@/lib/structured-data';
 import { getSiteUrl } from '@/lib/siteUrl';
@@ -49,7 +49,8 @@ export default async function JournalEntryPage({ params }: Props) {
     slug,
     headline: `${entry.company} · ${t.meta.journalSuffix}`,
     description: entry.description,
-    image: entry.image,
+    image: journalStructuredImage(original),
+    organization: journalOrganization(original),
     date: original.date,
     homeName: t.meta.breadcrumbHome,
     person: getPersonInput(),

@@ -25,6 +25,12 @@ export function absoluteUrl(siteUrl: string, locale: Locale, path: string): stri
   return `${siteUrl}${localized === '/' ? '' : localized}`;
 }
 
+/** Absolute URL of the generated Open Graph image served by the `opengraph-image` route convention. */
+export function ogImageUrl(siteUrl: string, locale: Locale, path: string): string {
+  const base = path === '/' ? '' : path;
+  return `${siteUrl}/${locale}${base}/opengraph-image/default`;
+}
+
 /**
  * Per-page metadata: title, canonical, hreflang alternates, Open Graph and Twitter.
  * Images come from the `opengraph-image` / `twitter-image` file convention unless `image` is passed.

@@ -15,7 +15,7 @@ import { isLocale } from '@/lib/i18n/locale';
 import { localizeJournalList, localizeProjects } from '@/lib/i18n/localize';
 import JsonLd from '@/components/seo/JsonLd';
 import { getPersonInput } from '@/lib/person-data';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildPageMetadata, ogImageUrl } from '@/lib/seo';
 import { buildHomeGraph } from '@/lib/structured-data';
 import { getSiteUrl } from '@/lib/siteUrl';
 
@@ -58,8 +58,10 @@ export default async function HomePage({ params }: Props) {
   const currentJob = journalExperiences.find((entry) => /currently|present|actual/i.test(entry.date));
   const current = currentJob ? { title: currentJob.title, company: currentJob.company } : null;
 
+  const siteUrl = getSiteUrl();
   const graph = buildHomeGraph({
-    siteUrl: getSiteUrl(),
+    siteUrl,
+    ogImage: ogImageUrl(siteUrl, locale, '/'),
     locale,
     description: getDictionary(locale).meta.homeDescription,
     person: getPersonInput(),

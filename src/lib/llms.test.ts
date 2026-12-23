@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLlmsTxt } from './llms';
+import { buildLlmsFullTxt, buildLlmsTxt } from './llms';
 
 const out = buildLlmsTxt({
   siteUrl: 'https://example.com',
@@ -24,5 +24,53 @@ describe('buildLlmsTxt', () => {
     expect(out).toContain('me@example.com');
     expect(out).toContain('https://github.com/feralarcon1995');
     expect(out).toContain('https://example.com/es');
+  });
+
+  it('links the full version, the sitemap and Spanish pages, and never mentions a contact form', () => {
+    expect(out).toContain('https://example.com/llms-full.txt');
+    expect(out).toContain('https://example.com/sitemap.xml');
+    expect(out).toContain('https://example.com/es/projects/alpha');
+    expect(out).toContain('https://example.com/es/journal/acme');
+    expect(out.toLowerCase()).not.toContain('contact form');
+  });
+});
+
+describe('buildLlmsFullTxt', () => {
+  const full = buildLlmsFullTxt({
+    siteUrl: 'https://example.com',
+    email: 'me@example.com',
+    projects: [
+      {
+        id: 'alpha',
+        title: 'Alpha',
+        summary: 'First app',
+        category: 'Web',
+        year: '2025',
+        description: 'Long alpha text.',
+        role: 'Dev',
+        technologies: ['React', { name: 'Next.js' }],
+        live: 'https://alpha.test',
+      },
+    ],
+    experiences: [
+      {
+        slug: 'acme',
+        company: 'Acme',
+        title: 'Dev',
+        date: 'Jun 2024 - Currently',
+        description: 'Built things.',
+        bodyParagraphs: ['Paragraph one.'],
+        location: 'Buenos Aires, AR',
+      },
+    ],
+  });
+
+  it('inlines the full text of projects and experience plus contact channels', () => {
+    expect(full.split('\n')[0]).toBe('# Fernando Alarcon');
+    expect(full).toContain('### Acme — Dev');
+    expect(full).toContain('Paragraph one.');
+    expect(full).toContain('- Technologies: React, Next.js');
+    expect(full).toContain('Long alpha text.');
+    expect(full).toContain('me@example.com');
   });
 });

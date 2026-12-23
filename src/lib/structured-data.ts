@@ -4,17 +4,24 @@ import { absoluteUrl } from '@/lib/seo';
 export const PERSON_NAME = 'Fernando Alarcon';
 export const SOCIAL_PROFILES = [
   'https://github.com/feralarcon1995',
-  'https://www.linkedin.com/in/feralarcon1995',
+  'https://www.linkedin.com/in/feralarcon1995/',
   'https://x.com/medicenferpy',
 ] as const;
 
 type Node = Record<string, unknown>;
 export type JsonLdGraph = { '@context': 'https://schema.org'; '@graph': Node[] };
 
+export type OrganizationInput = {
+  name: string;
+  url?: string;
+  /** Site-relative logo path (e.g. `/images/company_logo/x.jpg`) or absolute URL. */
+  logo?: string;
+};
+
 export type PersonInput = {
   email: string;
   knowsAbout: string[];
-  currentCompany?: { name: string; url?: string };
+  currentCompany?: OrganizationInput;
 };
 
 type TechEntry = string | { name: string; version?: string };
@@ -48,33 +55,47 @@ export function parseJournalStart(date: string): string | undefined {
 
 const personId = (siteUrl: string) => `${siteUrl}/#person`;
 const websiteId = (siteUrl: string) => `${siteUrl}/#website`;
+const toAbsolute = (siteUrl: string, path: string) => (/^https?:\/\//.test(path) ? path : `${siteUrl}${path}`);
+
+function organizationNode(siteUrl: string, org: OrganizationInput): Node {
+  return {
+    '@type': 'Organization',
+    name: org.name,
+    ...(org.url ? { url: org.url } : {}),
+    ...(org.logo ? { logo: { '@type': 'ImageObject', url: toAbsolute(siteUrl, org.logo) } } : {}),
+  };
+}
+
+function imageNode(url: string, caption?: string): Node {
+  return { '@type': 'ImageObject', url, contentUrl: url, ...(caption ? { caption } : {}) };
+}
 
 function personNode(siteUrl: string, person: PersonInput): Node {
   return {
     '@type': 'Person',
     '@id': personId(siteUrl),
     name: PERSON_NAME,
-    alternateName: 'medicenferpy',
+    alternateName: ['medicenferpy', 'Ferpy'],
+    description: 'Frontend Engineer based in Buenos Aires, Argentina, building web products since 2020.',
     jobTitle: 'Frontend Engineer',
-    email: person.email,
+    email: `mailto:${person.email}`,
     url: `${siteUrl}/`,
-    image: `${siteUrl}/images/me.png`,
+    image: imageNode(`${siteUrl}/images/me.png`, PERSON_NAME),
+    knowsLanguage: [...LOCALES],
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Buenos Aires',
       addressCountry: 'AR',
     },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'professional inquiries',
+      email: person.email,
+      availableLanguage: ['English', 'Spanish'],
+    },
     sameAs: [...SOCIAL_PROFILES],
     knowsAbout: person.knowsAbout,
-    ...(person.currentCompany
-      ? {
-          worksFor: {
-            '@type': 'Organization',
-            name: person.currentCompany.name,
-            ...(person.currentCompany.url ? { url: person.currentCompany.url } : {}),
-          },
-        }
-      : {}),
+    ...(person.currentCompany ? { worksFor: organizationNode(siteUrl, person.currentCompany) } : {}),
   };
 }
 
@@ -84,6 +105,7 @@ function websiteNode(siteUrl: string): Node {
     '@id': websiteId(siteUrl),
     url: `${siteUrl}/`,
     name: `${PERSON_NAME} — Portfolio`,
+    description: 'Portfolio of Fernando Alarcon, Frontend Engineer: projects, experience and contact.',
     inLanguage: [...LOCALES],
     publisher: { '@id': personId(siteUrl) },
   };
@@ -92,6 +114,7 @@ function websiteNode(siteUrl: string): Node {
 function breadcrumbNode(siteUrl: string, locale: Locale, homeName: string, name: string, path: string): Node {
   return {
     '@type': 'BreadcrumbList',
+    '@id': `${absoluteUrl(siteUrl, locale, path)}#breadcrumb`,
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: homeName, item: absoluteUrl(siteUrl, locale, '/') },
       { '@type': 'ListItem', position: 2, name, item: absoluteUrl(siteUrl, locale, path) },
@@ -106,19 +129,25 @@ export function buildHomeGraph(input: {
   locale: Locale;
   description: string;
   person: PersonInput;
+  /** Absolute URL of the page's Open Graph image. */
+  ogImage?: string;
 }): JsonLdGraph {
-  const { siteUrl, locale, description, person } = input;
+  const { siteUrl, locale, description, person, ogImage } = input;
+  const url = absoluteUrl(siteUrl, locale, '/');
   return graph([
     personNode(siteUrl, person),
     websiteNode(siteUrl),
     {
       '@type': 'ProfilePage',
-      url: absoluteUrl(siteUrl, locale, '/'),
+      '@id': `${url}#webpage`,
+      url,
       name: `${PERSON_NAME} — Portfolio`,
       description,
       inLanguage: locale,
       isPartOf: { '@id': websiteId(siteUrl) },
       mainEntity: { '@id': personId(siteUrl) },
+      about: { '@id': personId(siteUrl) },
+      ...(ogImage ? { primaryImageOfPage: imageNode(ogImage) } : {}),
     },
   ]);
 }
@@ -138,19 +167,25 @@ export function buildProjectGraph(input: {
 }): JsonLdGraph {
   const { siteUrl, locale, id, name, description, image, year, technologies, homeName, person } = input;
   const path = `/projects/${id}`;
+  const url = absoluteUrl(siteUrl, locale, path);
   const dateCreated = year.match(/\d{4}/)?.[0];
   return graph([
     personNode(siteUrl, person),
     breadcrumbNode(siteUrl, locale, homeName, name, path),
     {
       '@type': 'CreativeWork',
+      '@id': `${url}#project`,
       name,
       description,
-      url: absoluteUrl(siteUrl, locale, path),
+      url,
+      mainEntityOfPage: url,
       inLanguage: locale,
-      ...(image ? { image: `${siteUrl}${image}` } : {}),
+      ...(image ? { image: toAbsolute(siteUrl, image) } : {}),
       ...(dateCreated ? { dateCreated } : {}),
       author: { '@id': personId(siteUrl) },
+      creator: { '@id': personId(siteUrl) },
+      publisher: { '@id': personId(siteUrl) },
+      isPartOf: { '@id': websiteId(siteUrl) },
       keywords: technologies.join(', '),
     },
   ]);
@@ -162,28 +197,36 @@ export function buildJournalGraph(input: {
   slug: string;
   headline: string;
   description: string;
+  /** Representative image: site-relative path or absolute URL. */
   image?: string;
+  /** Employer or client the entry is about, with its logo. */
+  organization?: OrganizationInput;
   /** Original (English) date range, e.g. "Jun 2024 - Currently". */
   date: string;
   homeName: string;
   person: PersonInput;
 }): JsonLdGraph {
-  const { siteUrl, locale, slug, headline, description, image, date, homeName, person } = input;
+  const { siteUrl, locale, slug, headline, description, image, organization, date, homeName, person } = input;
   const path = `/journal/${slug}`;
+  const url = absoluteUrl(siteUrl, locale, path);
   const datePublished = parseJournalStart(date);
   return graph([
     personNode(siteUrl, person),
     breadcrumbNode(siteUrl, locale, homeName, headline, path),
     {
       '@type': 'Article',
+      '@id': `${url}#article`,
       headline,
       description,
-      url: absoluteUrl(siteUrl, locale, path),
+      url,
+      mainEntityOfPage: url,
       inLanguage: locale,
-      ...(image ? { image: `${siteUrl}${image}` } : {}),
+      ...(image ? { image: toAbsolute(siteUrl, image) } : {}),
       ...(datePublished ? { datePublished } : {}),
       author: { '@id': personId(siteUrl) },
       publisher: { '@id': personId(siteUrl) },
+      isPartOf: { '@id': websiteId(siteUrl) },
+      ...(organization ? { about: organizationNode(siteUrl, organization) } : {}),
     },
   ]);
 }

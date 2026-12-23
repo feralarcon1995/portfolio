@@ -42,7 +42,7 @@ describe('parseJournalStart', () => {
 });
 
 describe('buildHomeGraph', () => {
-  const graph = buildHomeGraph({ siteUrl, locale: 'es', description: 'Desc', person });
+  const graph = buildHomeGraph({ siteUrl, locale: 'es', description: 'Desc', person, ogImage: 'https://example.com/es/opengraph-image/default' });
 
   it('contains Person, WebSite and ProfilePage linked by @id', () => {
     expect(graph['@context']).toBe('https://schema.org');
@@ -50,15 +50,16 @@ describe('buildHomeGraph', () => {
     expect(p).toMatchObject({
       '@id': 'https://example.com/#person',
       name: 'Fernando Alarcon',
-      alternateName: 'medicenferpy',
-      email: 'me@example.com',
+      alternateName: ['medicenferpy', 'Ferpy'],
+      email: 'mailto:me@example.com',
+      contactPoint: { '@type': 'ContactPoint', email: 'me@example.com', availableLanguage: ['English', 'Spanish'] },
       address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
       worksFor: { '@type': 'Organization', name: 'Acme' },
       knowsAbout: ['React', 'Next.js'],
     });
     expect(p.sameAs).toEqual([
       'https://github.com/feralarcon1995',
-      'https://www.linkedin.com/in/feralarcon1995',
+      'https://www.linkedin.com/in/feralarcon1995/',
       'https://x.com/medicenferpy',
     ]);
     expect(find(graph, 'WebSite')).toMatchObject({
@@ -69,6 +70,7 @@ describe('buildHomeGraph', () => {
       url: 'https://example.com/es',
       inLanguage: 'es',
       mainEntity: { '@id': 'https://example.com/#person' },
+      primaryImageOfPage: { '@type': 'ImageObject', url: 'https://example.com/es/opengraph-image/default' },
     });
   });
 });
@@ -111,6 +113,7 @@ describe('buildJournalGraph', () => {
     headline: 'Acme · Bitácora',
     description: 'Did things',
     image: '/images/acme.webp',
+    organization: { name: 'Acme', url: 'https://acme.test', logo: '/images/acme-logo.jpg' },
     date: 'Jun 2024 - Currently',
     homeName: 'Inicio',
     person,
@@ -124,6 +127,7 @@ describe('buildJournalGraph', () => {
       inLanguage: 'es',
       image: 'https://example.com/images/acme.webp',
       author: { '@id': 'https://example.com/#person' },
+      about: { '@type': 'Organization', name: 'Acme', logo: { url: 'https://example.com/images/acme-logo.jpg' } },
     });
   });
 

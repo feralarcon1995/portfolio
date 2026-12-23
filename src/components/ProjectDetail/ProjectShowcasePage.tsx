@@ -235,7 +235,7 @@ export default function ProjectShowcasePage({ vm, nextProject, index = 0, total 
           <div data-hero-frame className={styles.frame}>
             <div data-hero-photo className={styles.photo}>
               <div data-hero-inner className={styles.photoInner}>
-                <Image src={vm.heroImage} alt="" fill priority sizes="100vw" className={styles.photoImg} />
+                <Image src={vm.heroImage} alt={title} fill priority sizes="100vw" className={styles.photoImg} />
               </div>
             </div>
           </div>

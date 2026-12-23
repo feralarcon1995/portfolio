@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { journalExperiences } from '@/data/journalExperiences';
 import { projectData } from '@/data/projectsData';
+import { journalSitemapImage } from '@/lib/person-data';
 import { getSiteUrl } from '@/lib/siteUrl';
 import { buildSitemapRoutes } from '@/lib/sitemap';
 
@@ -14,7 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         [p.heroImage, ...p.images.map((i) => i.src)].filter((src, i, all) => src && all.indexOf(src) === i).map((src) => `${base}${src}`),
       ]),
     ),
-    ...Object.fromEntries(journalExperiences.map((e) => [`/journal/${e.slug}`, [`${base}${e.image}`]])),
+    ...Object.fromEntries(
+      journalExperiences.map((e) => {
+        const image = journalSitemapImage(e);
+        return [`/journal/${e.slug}`, image ? [`${base}${image}`] : []];
+      }),
+    ),
   };
   return buildSitemapRoutes({
     base,
