@@ -5,16 +5,16 @@
   --main-color: #F2E5BF;
 
   /* ---- Design tokens (cream + red, Swiss grid) ---- */
-  --paper: #F2E5BF;
-  --paper-2: #EADBB0;
+  --paper: #f1ede0;
+  --paper-2: #e4dcc7;
   --ink: #1A1110;
   --ink-soft: #4A3A36;
   --line: rgba(26, 17, 16, 0.18);
-  --red: #C8291D;
-  --red-deep: #8E1B13;
+  --red: #5876b6;
+  --red-deep: #040733;
 
   --max: 1440px;
-  --gutter: clamp(16px, 4vw, 56px);
+  --gutter: clamp(20px, 4vw, 56px);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
