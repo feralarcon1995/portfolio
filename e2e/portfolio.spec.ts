@@ -3,7 +3,6 @@ import {
   collectErrors,
   contrast,
   openSettled,
-  over,
   parseColor,
   scrollThrough,
   scrollToTop,
@@ -203,65 +202,42 @@ test('preloader fully covers the viewport until the reveal starts', async ({ pag
   await page.waitForFunction(() => !document.querySelector('[data-preloader]'), null, { timeout: 2500 - 300 });
 });
 
-test('contact section has a readable contrast hierarchy', async ({ page }) => {
+test('contact: no form, the email and the channels are the prominent, readable links', async ({ page }) => {
   await openSettled(page, '/');
   const contact = page.locator('#contact');
   await contact.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1500);
+  await expect(contact.locator('form, input, textarea')).toHaveCount(0);
 
-  const data = await contact.evaluate((section) => {
-    const css = (el: Element, prop: string, pseudo?: string) => getComputedStyle(el, pseudo).getPropertyValue(prop);
-    // <PageBackground /> paints the body and sections go transparent: resolve the effective surface.
-    const own = css(section, 'background-color');
-    const surface = /rgba\(.*,\s*0\)$/.test(own) || own === 'transparent' ? css(document.body, 'background-color') : own;
-    const form = section.querySelector('form')!;
-    const pick = (el: Element) => ({ color: css(el, 'color'), bg: css(el, 'background-color') });
-    return {
-      surface,
-      formBg: css(form, 'background-color'),
-      labels: Array.from(section.querySelectorAll('label')).map((el) => pick(el)),
-      fields: Array.from(section.querySelectorAll('input[name="name"], input[name="email"], textarea')).map((el) => ({
-        ...pick(el),
-        placeholder: css(el, 'color', '::placeholder'),
-        borderWidth: parseFloat(css(el, 'border-top-width')),
-        borderColor: css(el, 'border-top-color'),
-        borderStyle: css(el, 'border-top-style'),
-        height: el.getBoundingClientRect().height,
-      })),
-      submit: (() => {
-        const el = section.querySelector<HTMLElement>('button[type="submit"]')!;
-        return { ...pick(el), borderWidth: parseFloat(css(el, 'border-top-width')), height: el.getBoundingClientRect().height };
-      })(),
-      title: pick(section.querySelector('h2')!),
-    };
-  });
+  const mail = contact.locator('a[href^="mailto:"]');
+  await expect(mail).toHaveAttribute('href', 'mailto:feralarcon1995@gmail.com');
+  await expect(mail).toBeVisible();
 
-  const surface = parseColor(data.surface);
-  expect(surface[3], 'contact surface must be opaque').toBe(1);
-  const panel = over(parseColor(data.formBg), surface);
-
-  expect(data.labels.length).toBe(3);
-  for (const l of data.labels) expect(contrast(parseColor(l.color), panel)).toBeGreaterThanOrEqual(4.5);
-
-  expect(data.fields.length).toBe(3);
-  for (const f of data.fields) {
-    const fieldBg = over(parseColor(f.bg), panel);
-    expect(f.borderWidth).toBeGreaterThanOrEqual(1);
-    expect(f.borderStyle).not.toBe('none');
-    // WCAG 1.4.11: control boundary >= 3:1 against its surroundings.
-    expect(contrast(over(parseColor(f.borderColor), panel), panel)).toBeGreaterThanOrEqual(3);
-    expect(contrast(parseColor(f.color), fieldBg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(over(parseColor(f.placeholder), fieldBg), fieldBg)).toBeGreaterThanOrEqual(4.5);
-    expect(f.height).toBeGreaterThanOrEqual(44);
+  const channels = contact.locator('a[target="_blank"]');
+  await expect(channels).toHaveCount(3);
+  for (const href of ['linkedin.com', 'github.com', 'x.com']) {
+    await expect(contact.locator(`a[href*="${href}"]`)).toHaveAttribute('rel', /noopener/);
   }
 
-  const submitBg = over(parseColor(data.submit.bg), panel);
-  expect(contrast(parseColor(data.submit.color), submitBg)).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(submitBg, panel), 'submit must stand out from the form panel').toBeGreaterThanOrEqual(3);
-  expect(data.submit.height).toBeGreaterThanOrEqual(44);
-
-  // Title is filled or outlined in cream on the opaque surface (never red-on-red).
-  expect(contrast(parseColor(data.title.color), surface)).toBeGreaterThanOrEqual(4.5);
+  const data = await contact.evaluate((section) => {
+    const css = (el: Element, prop: string) => getComputedStyle(el).getPropertyValue(prop);
+    const own = css(section, 'background-color');
+    const surface = /rgba\(.*,\s*0\)$/.test(own) || own === 'transparent' ? css(document.body, 'background-color') : own;
+    const links = Array.from(section.querySelectorAll<HTMLElement>('a, button'));
+    return {
+      surface,
+      links: links.map((el) => ({ color: css(el, 'color'), height: el.getBoundingClientRect().height, width: el.getBoundingClientRect().width })),
+    };
+  });
+  const surface = parseColor(data.surface);
+  expect(surface[3], 'contact surface must be opaque').toBe(1);
+  for (const link of data.links) {
+    expect(contrast(parseColor(link.color), surface)).toBeGreaterThanOrEqual(4.5);
+    expect(link.height).toBeGreaterThanOrEqual(44);
+  }
+  // No horizontal overflow from the big email.
+  const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+  expect(o.sw).toBeLessThanOrEqual(o.iw);
 });
 
 test('language switch navigates between en and es', async ({ page }) => {
@@ -367,73 +343,6 @@ test('exactly one pointer label: hovering a card then scrolling a new card under
     return document.querySelectorAll('[data-cursor-label]:not(a):not(div[data-cursor])').length;
   });
   expect(visible).toBe(1);
-});
-
-/** Replaces Cloudflare's script with a stub that immediately "solves" the challenge (no network, no real checks). */
-async function stubTurnstile(page: Page) {
-  await page.route('**/challenges.cloudflare.com/**', async (route) => {
-    const url = new URL(route.request().url());
-    const onload = url.searchParams.get('onload');
-    await route.fulfill({
-      contentType: 'application/javascript',
-      body: `window.turnstile={render:function(el,o){setTimeout(function(){o.callback&&o.callback('test-token')},30);return 'w1'},reset:function(){},remove:function(){},getResponse:function(){return 'test-token'},isExpired:function(){return false},execute:function(){}};${onload ? `window['${onload}']&&window['${onload}']();` : ''}`,
-    });
-  });
-}
-
-async function fillContact(page: Page) {
-  const contact = page.locator('#contact');
-  await contact.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1200);
-  await contact.locator('input[name="name"]').fill('QA Bot');
-  await contact.locator('input[name="email"]').fill('qa@example.com');
-  await contact.locator('textarea[name="message"]').fill('Automated end-to-end message, never delivered.');
-}
-
-test('contact: success sequence ends with "Message sent" visible (mocked API)', async ({ page }) => {
-  await stubTurnstile(page);
-  let posted = 0;
-  await page.route('**/api/contact', async (route) => {
-    posted++;
-    await new Promise((r) => setTimeout(r, 600));
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
-  });
-  await openSettled(page, '/');
-  await fillContact(page);
-  await page.locator('#contact button[type="submit"]').click();
-  // Sending: the button is a circle (<= 4rem wide) and the fields are locked.
-  await expect(page.locator('#contact [data-sending]')).toHaveCount(1);
-  await page.waitForTimeout(450);
-  const width = await page.locator('#contact button[type="submit"]').evaluate((el) => el.getBoundingClientRect().width);
-  expect(width).toBeLessThan(80);
-  await expect(page.locator('#contact input[name="name"]')).toHaveAttribute('readonly', '');
-  // Success.
-  await expect(page.locator('#contact [data-contact-confirm]')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#contact [data-contact-confirm] [data-confirm-word]').first()).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(3500);
-  const title = page.locator('#contact [data-contact-confirm]').getByText(/message sent|mensaje enviado|sent/i).first();
-  await expect(title).toBeAttached();
-  const words = await page.locator('#contact [data-confirm-word]').evaluateAll((els) =>
-    els.map((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m42),
-  );
-  expect(words.every((y) => Math.abs(y) < 1), 'confirmation words risen').toBe(true);
-  expect(posted).toBe(1);
-});
-
-test('contact: API failure shows an accessible inline message with the email (mocked API)', async ({ page }) => {
-  await stubTurnstile(page);
-  await page.route('**/api/contact', (route) =>
-    route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'rate_limited' }) }),
-  );
-  await openSettled(page, '/');
-  await fillContact(page);
-  await page.locator('#contact button[type="submit"]').click();
-  const alert = page.locator('#contact [role="alert"]');
-  await expect(alert).toBeVisible({ timeout: 10_000 });
-  await expect(alert).toContainText('feralarcon1995@gmail.com');
-  // The form stays usable (not in the sent state) so the visitor can retry.
-  await expect(page.locator('#contact [data-sent]')).toHaveCount(0);
-  await expect(page.locator('#contact button[type="submit"]')).toBeEnabled();
 });
 
 test('hero: greeting + two-line title, no availability text, no overflow, CTA scrolls to contact', async ({ page }) => {

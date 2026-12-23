@@ -5,7 +5,7 @@ import About from '@/components/About/About';
 import Experiencie from '@/components/Experiencie/Experiencie';
 import Projects from '@/components/Projects/Projects';
 import WorkReel from '@/components/WorkReel/WorkReel';
-import ContactForm from '@/components/Contact/contact-form';
+import Contact from '@/components/Contact/Contact';
 import Footer from '@/components/Footer/Footer';
 import Curtains, { type CurtainPair } from '@/components/motion/Curtains';
 import { projectData } from '@/data/projectsData';
@@ -74,7 +74,7 @@ export default async function HomePage({ params }: Props) {
       <Experiencie entries={localizeJournalList(journalExperiences, locale)} />
       <WorkReel shots={shots} count={projects.length} since={2020} />
       <Projects projects={projects} />
-      <ContactForm />
+      <Contact />
       <Footer />
     </>
   );

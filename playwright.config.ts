@@ -18,8 +18,6 @@ export default defineConfig({
     command: `npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
-    // Cloudflare documented always-pass test key so the contact form is submittable in the production build (the e2e mocks the API).
-    env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' },
     timeout: 400_000,
   },
   projects: [
