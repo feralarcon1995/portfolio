@@ -70,6 +70,18 @@
   font-size: var(--fs-xl);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+// Phones: the title shares the row with the count, so it scales with the viewport instead of the display size.
+@media (max-width: 599px) {
+  .titleRow {
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: min(var(--fs-display), 11vw);
+  }
 }
 
 // ---- Rows: the whole row is one link ----
@@ -272,24 +284,43 @@
   left: 0;
   z-index: 40;
   display: none;
-  width: 14vw;
-  max-width: 18vw;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--paper-2);
-  border: 1px solid var(--paper);
-  border-radius: 0.5rem;
-  opacity: 0;
+  width: clamp(8rem, 10vw, 11rem);
+  aspect-ratio: 1;
   pointer-events: none;
+  will-change: transform;
+}
+
+// White card: the company logos are square JPGs on white, so they blend in edge to edge.
+.previewCard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+// The logo fills the whole card edge to edge.
+.previewLogo {
+  position: absolute;
+  inset: 0;
 }
 
 .previewImage {
   object-fit: cover;
+  object-position: center;
   opacity: 0;
 }
 
-// Needs the lane column (>= 1100px) and a fine pointer.
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+// Logos on white: shown whole and centred, with breathing room (padding shrinks the content box `contain` uses).
+.previewContain {
+  padding: 14%;
+  object-fit: contain;
+}
+
+// Fine pointer + motion only (the card follows the pointer).
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .preview {
     display: block;
   }

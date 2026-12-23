@@ -22,6 +22,8 @@ export type JournalExperience = {
   description: string
   bodyParagraphs: string[]
   thumbnail: string
+  /** How the logo sits in the hover card: 'cover' fills it edge to edge (default), 'contain' shows the whole mark on white. */
+  thumbnailFit?: 'cover' | 'contain'
   image: string
   color: string
   location: string
@@ -54,6 +56,7 @@ export const journalExperiences: JournalExperience[] = [
       'Working under Scrum methodology, I collaborate closely with business stakeholders to understand rules, translate requirements into technical solutions, and ensure that each feature aligns with both user needs and business goals.',
     ],
     thumbnail: '/images/company_logo/comafi-logo.jpg',
+    thumbnailFit: 'contain',
     image: '/images/company_logo/comafi.webp',
     color: '#0e5c02de',
     location: 'Buenos Aires, AR',
@@ -81,7 +84,8 @@ export const journalExperiences: JournalExperience[] = [
       'The stack footprint was intentionally wide: Git workflows, semantic HTML, CSS architecture, JavaScript fundamentals, React for UI composition, plus Tailwind and Bootstrap where layout speed mattered.',
       'Beyond slides and demos, the focus was repeatable teaching patterns: exercises that scale, clear evaluation criteria, and guidance that helps tutors stay aligned across cohorts.',
     ],
-    thumbnail: '/images/exp.png',
+    thumbnail: '/images/company_logo/logo-ctc.svg',
+    thumbnailFit: 'contain',
     image: '/images/exp.png',
     color: '#2a1f3d',
     location: 'Buenos Aires, AR',

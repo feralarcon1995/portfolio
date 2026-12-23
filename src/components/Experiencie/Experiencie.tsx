@@ -43,61 +43,103 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
       })
     })
 
-    // Hover: a preview of the company follows the pointer while a row is hovered.
+    // Hover: the company logo trails the pointer on its side, with inertia and a velocity-driven distortion
+    // (stretch along the motion, skew and tilt), so it feels dragged through the page and settles flat at rest.
     mm.add(FINE_POINTER, () => {
       const list = scope.querySelector<HTMLElement>('[data-journal-list]')
       const preview = scope.querySelector<HTMLElement>('[data-journal-preview]')
+      const card = scope.querySelector<HTMLElement>('[data-journal-preview-card]')
       const images = gsap.utils.toArray<HTMLElement>('[data-journal-preview-img]', scope)
-      if (!list || !preview) return
+      if (!list || !preview || !card) return
 
-      // The preview never follows the pointer over the text: it docks in the row's empty "lane" column (see the grid),
-      // centred on the row, sized to the lane (max 18vw), no rotation.
-      gsap.set(preview, { xPercent: -50, yPercent: -50, scale: 0.92, opacity: 0 })
+      /** Gap between the pointer and the card's near edge. */
+      const GAP = 56
+      gsap.set(preview, { yPercent: -50 })
+      gsap.set(card, { scale: 0.6, opacity: 0 })
       gsap.set(images, { opacity: 0 })
-      let visible = false
 
-      const dock = (row: HTMLElement) => {
-        const lane = row.querySelector<HTMLElement>('[data-journal-lane]')
-        if (!lane || lane.offsetWidth === 0) return false
-        const laneRect = lane.getBoundingClientRect()
-        const width = Math.min(laneRect.width * 0.94, window.innerWidth * 0.18)
-        gsap.set(preview, {
-          width,
-          x: laneRect.left + laneRect.width / 2,
-          // Centred on the row HEAD (the lane), not on the whole row: the unfolded details sit below it.
-          y: Math.min(Math.max(laneRect.top + laneRect.height / 2, width * 0.375 + 8), window.innerHeight - width * 0.375 - 8),
-        })
-        return true
+      const pointer = { x: 0, y: 0 }
+      const pos = { x: 0, y: 0 }
+      const fx = { rotation: 0, skewX: 0, scaleX: 1, scaleY: 1 }
+      let visible = false
+      let running = false
+
+      const targetX = () => {
+        const size = preview.offsetWidth
+        // On the right of the pointer; flips to the left near the viewport's right edge.
+        return pointer.x + GAP + size > window.innerWidth - 8 ? pointer.x - GAP - size : pointer.x + GAP
       }
-      const show = (row: HTMLElement, index: number) => {
-        if (!dock(row)) return
-        gsap.to(images, { opacity: (i: number) => (i === index ? 1 : 0), duration: 0.35, ease: 'power2.out', overwrite: 'auto' })
-        if (!visible) {
-          visible = true
-          gsap.to(preview, { scale: 1, opacity: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' })
+
+      const tick = (_time: number, delta: number) => {
+        const frames = (delta * 60) / 1000
+        const lerp = (amount: number) => 1 - Math.pow(1 - amount, frames)
+        const prevX = pos.x
+        const prevY = pos.y
+        pos.x += (targetX() - pos.x) * lerp(0.16)
+        pos.y += (pointer.y - pos.y) * lerp(0.16)
+        // Velocity in px per 60fps frame.
+        const vx = (pos.x - prevX) / Math.max(frames, 0.001)
+        const vy = (pos.y - prevY) / Math.max(frames, 0.001)
+        const speed = Math.hypot(vx, vy)
+        const clamp = gsap.utils.clamp
+        const k = lerp(0.2)
+        fx.rotation += (clamp(-12, 12, vx * 0.5) - fx.rotation) * k
+        fx.skewX += (clamp(-16, 16, -vx * 0.7) - fx.skewX) * k
+        fx.scaleX += (1 + clamp(0, 0.22, speed * 0.008) - fx.scaleX) * k
+        fx.scaleY += (1 - clamp(0, 0.1, speed * 0.004) - fx.scaleY) * k
+        gsap.set(preview, { x: pos.x, y: pos.y })
+        gsap.set(card, fx)
+        // Stop the loop once hidden and settled.
+        if (!visible && speed < 0.05 && Number(gsap.getProperty(card, 'opacity')) === 0) stop()
+      }
+      const start = () => {
+        if (running) return
+        running = true
+        gsap.ticker.add(tick)
+      }
+      const stop = () => {
+        running = false
+        gsap.ticker.remove(tick)
+      }
+      const onMove = (event: PointerEvent) => {
+        pointer.x = event.clientX
+        pointer.y = event.clientY
+      }
+
+      const show = (index: number, event: PointerEvent) => {
+        onMove(event)
+        gsap.to(images, { opacity: (i: number) => (i === index ? 1 : 0), duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
+        if (visible) return
+        visible = true
+        if (!running) {
+          // Appear right where it belongs instead of flying in from the last spot.
+          pos.x = targetX()
+          pos.y = pointer.y
         }
+        start()
+        gsap.to(card, { scale: 1, opacity: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' })
       }
       const hide = () => {
         visible = false
-        gsap.to(preview, { scale: 0.92, opacity: 0, duration: 0.3, ease: 'power2.in', overwrite: 'auto' })
+        gsap.to(card, { scale: 0.6, opacity: 0, duration: 0.35, ease: 'power2.in', overwrite: 'auto' })
       }
 
       const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-journal-row]'))
       const cleanups: Array<() => void> = []
       rows.forEach((row, index) => {
-        const enter = () => show(row, index)
-        // Keep it docked while the page scrolls under a still pointer.
-        const follow = () => visible && dock(row)
+        const enter = (event: PointerEvent) => show(index, event)
         row.addEventListener('pointerenter', enter)
-        row.addEventListener('pointermove', follow)
-        row.addEventListener('pointerleave', hide)
-        cleanups.push(() => {
-          row.removeEventListener('pointerenter', enter)
-          row.removeEventListener('pointermove', follow)
-          row.removeEventListener('pointerleave', hide)
-        })
+        cleanups.push(() => row.removeEventListener('pointerenter', enter))
       })
-      cleanups.push(() => gsap.set([preview, ...images], { clearProps: 'all' }))
+      list.addEventListener('pointerleave', hide)
+      window.addEventListener('pointermove', onMove, { passive: true })
+      cleanups.push(() => {
+        list.removeEventListener('pointerleave', hide)
+        window.removeEventListener('pointermove', onMove)
+        stop()
+        gsap.killTweensOf([card, ...images])
+        gsap.set([preview, card, ...images], { clearProps: 'all' })
+      })
       return () => cleanups.forEach((fn) => fn())
     })
   })
@@ -155,18 +197,23 @@ export default function Experiencie({ entries }: { entries: JournalExperience[] 
           ))}
         </ol>
 
+        {/* Outer layer follows the pointer; the card inside carries the distortion and the show/hide scale. */}
         <div data-journal-preview className={styles.preview} aria-hidden="true">
-          {entries.map((exp) => (
-            <Image
-              key={exp.slug}
-              data-journal-preview-img
-              src={exp.image}
-              alt=""
-              fill
-              sizes="320px"
-              className={styles.previewImage}
-            />
-          ))}
+          <div data-journal-preview-card className={styles.previewCard}>
+            <div className={styles.previewLogo}>
+              {entries.map((exp) => (
+                <Image
+                  key={exp.slug}
+                  data-journal-preview-img
+                  src={exp.thumbnail}
+                  alt=""
+                  fill
+                  sizes="200px"
+                  className={`${styles.previewImage} ${exp.thumbnailFit === 'contain' ? styles.previewContain : ''}`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

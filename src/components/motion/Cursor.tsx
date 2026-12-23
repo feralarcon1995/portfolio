@@ -6,6 +6,10 @@ import { useGsap } from '@/lib/motion/use-gsap';
 import styles from './Cursor.module.scss';
 
 const HOVERABLE = "a, button, [role='button'], summary, [data-cursor]";
+/** Ring diameters (px): resting, over a hoverable, over a hoverable with a label. */
+const RING_REST = 36;
+const RING_HOVER = 56;
+const RING_LABEL = 84;
 
 /**
  * Dot + ring cursor. Mount once (layout level). Renders nothing visible on coarse pointers
@@ -63,18 +67,14 @@ export default function Cursor() {
         // Cream cursor on red / ink surfaces so it never disappears into the accent color.
         const onDark = !!origin?.closest("[data-bg='red'], [data-bg='ink'], [data-cursor-tone='light']");
         scope.toggleAttribute('data-tone-light', onDark);
-        gsap.to(ring, {
-          scale: target ? (text ? 2.6 : 1.9) : 1,
-          backgroundColor: target
-            ? onDark
-              ? 'rgba(242, 229, 191, 0.2)'
-              : 'rgba(200, 41, 29, 0.18)'
-            : 'rgba(200, 41, 29, 0)',
-          duration: 0.4,
-          ease: 'expo.out',
-          overwrite: 'auto',
-        });
-        gsap.to(dot, { scale: target ? 0.4 : 1, duration: 0.3, overwrite: 'auto' });
+        // State drives the colors in CSS (theme tokens); GSAP only tweens the size.
+        const state = target ? (text ? 'label' : 'hover') : 'rest';
+        scope.dataset.state = state;
+        // Size (never scale) so the border and the label are rasterized at their final size and stay crisp.
+        const size = state === 'label' ? RING_LABEL : state === 'hover' ? RING_HOVER : RING_REST;
+        gsap.to(ring, { width: size, height: size, scale: 1, duration: 0.4, ease: 'expo.out', overwrite: 'auto' });
+        // The dot would sit on top of the label: it disappears when there is text, shrinks on plain hover.
+        gsap.to(dot, { scale: state === 'label' ? 0 : state === 'hover' ? 0.5 : 1, duration: 0.3, overwrite: 'auto' });
       };
       const onOver = (event: PointerEvent) => apply(event.target as Element | null);
 

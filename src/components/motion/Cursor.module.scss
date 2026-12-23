@@ -1,8 +1,19 @@
+// Dot + ring cursor. Colors come from theme tokens and the root's data-state (rest | hover | label) and
+// data-tone-light (on red / ink surfaces). GSAP only moves it and tweens the ring's size (never scale, so the
+// border and the label are always rasterized at their real size).
 .root {
+  --cursor-accent: var(--red, #c8291d);
+  --cursor-on-accent: var(--paper, #f2e5bf);
+
   pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: 9999;
+}
+
+.root[data-tone-light] {
+  --cursor-accent: var(--paper, #f2e5bf);
+  --cursor-on-accent: var(--ink, #1a1110);
 }
 
 .dot,
@@ -18,7 +29,8 @@
 .dot {
   width: 8px;
   height: 8px;
-  background: var(--red, #c8291d);
+  background: var(--cursor-accent);
+  transition: background-color 0.3s ease;
 }
 
 .ring {
@@ -27,38 +39,39 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--red, #c8291d);
+  overflow: hidden;
+  border: 1px solid var(--cursor-accent);
+  background-color: transparent;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 
-.root[data-tone-light] {
-  .dot {
-    background: var(--paper, #f2e5bf);
-  }
-
-  .ring {
-    border-color: var(--paper, #f2e5bf);
-  }
-
-  .label {
-    color: var(--paper, #f2e5bf);
-  }
+.root[data-state='hover'] .ring {
+  background-color: color-mix(in srgb, var(--cursor-accent) 14%, transparent);
 }
 
-.dot {
-  transition: background-color 0.3s ease;
-}
-
-.ring {
-  transition: border-color 0.3s ease;
+// Labelled: a solid disc with high-contrast text (accent fill, text in the opposite token).
+.root[data-state='label'] .ring {
+  background-color: var(--cursor-accent);
 }
 
 .label {
-  font-family: var(--font-bricolage);
-  font-size: 0.3rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  // Optical centering: tracking adds trailing space after the last letter.
+  padding-left: 0.14em;
   text-transform: uppercase;
-  color: var(--ink, #1a1110);
+  white-space: nowrap;
+  color: var(--cursor-on-accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.root[data-state='label'] .label {
+  opacity: 1;
+  transition-delay: 0.12s;
 }
 
 // Hidden entirely on touch / non-hover devices and under reduced motion.
